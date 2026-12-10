@@ -9,7 +9,7 @@ function createEngine(){
   const ibu=dm("4b75bd6f-5455-4237-991c-eacc0fdcf709");
   const fda="https://www.fda.gov/safety/medical-product-safety-information/neurontin-gralise-horizant-gabapentin-and-lyrica-lyrica-cr-pregabalin-drug-safety-communication";
   const para=dm("537219ac-552a-a30e-e063-6394a90aa9d1");
-  const rule=(id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations)=>({id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations,severity:"not-graded",criteria:{route:"oral",confirmedIngredients:true,distinctRecords:type==="interaction"||type==="duplicate",conditionSource:condition?"clinician":null}});
+  const rule=(id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations)=>({id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations,severity:"not-graded",criteria:{route:"oral",confirmedIngredients:true,distinctRecords:type==="duplicate",conditionSource:condition?"clinician":null}});
   const rules=[
     rule("MS-DDI-001","interaction",["ibuprofen","warfarin"],null,null,"Ibuprofeno y warfarina","Esta combinación puede aumentar el riesgo de sangrado, especialmente en el estómago o intestino. Consulta con tu médico o farmacéutico antes de tomar el nuevo medicamento.","La información de prescripción describe un mayor riesgo de hemorragia gastrointestinal con el uso concomitante.","Estoy tomando warfarina. ¿Qué opciones tengo para aliviar el dolor sin aumentar el riesgo de sangrado?",ref("Ibuprofen tablets",ibu,"Precautions — Drug interactions — Warfarin-type anticoagulants","2025-10-27"),"No estima riesgo individual ni dosis; aplica a uso oral concomitante."),
     ...["gabapentin","pregabalin"].map((g,i)=>rule("MS-DDI-00"+(i+2),"interaction",[g,"morphine"],null,null,(i?"Pregabalina":"Gabapentina")+" y morfina","Esta combinación puede causar somnolencia intensa y problemas graves de respiración. Coméntala con tu médico o farmacéutico.","La FDA identifica a los opioides como factor de riesgo de depresión respiratoria durante el uso de gabapentinoides.","¿Cómo podemos revisar el riesgo de somnolencia y problemas para respirar con mis medicamentos?",ref("FDA: Serious breathing problems",fda,"Issue; Recommendation","2019-12-19","FDA"),"Solo morfina oral en esta demostración; otros opioides no están cubiertos.")),
@@ -26,7 +26,7 @@ function createEngine(){
   function strength(value,unit){
     const v=String(value??"").trim().replace(",",".");const u=String(unit??"").trim().replace(/μ/g,"µ");
     if(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(Number(v))||Number(v)<=0||!["mg","g","µg","mcg","mg/mL","mg/5 mL","mL","UI","µg/dosis","UI/mL","%","mmol","mEq"].includes(u))return null;
-    const factor=u==="g"?1000:u==="µg"||u==="mcg"?0.001:1;return {value:Number(v),unit:u,normalizedValue:Number(v)*factor,normalizedUnit:factor!==1?"mg":u};
+    const factor=u==="g"?1000:u==="µg"||u==="mcg"?0.001:1;if(!Number.isFinite(Number(v)*factor))return null;return {value:Number(v),unit:u,normalizedValue:Number(v)*factor,normalizedUnit:factor!==1?"mg":u};
   }
   function route(m){const k=key(m.route);if(k)return ["oral","via oral","by mouth"].includes(k)?"oral":"other";return ["tableta","tabletas","tablet","tablets","capsula","capsulas","capsule","capsules"].includes(key(m.form))?"oral":"unknown";}
   const supported=new Set(Object.values(aliases));
@@ -58,8 +58,8 @@ function createEngine(){
       const history=input.history;
       const conditions=Array.isArray(history?.conditions)?history.conditions:[];
       const allergies=Array.isArray(history?.allergies)?history.allergies:[];
-      const acceptedCondition=c=>c&&c.source==="clinician"&&c.confirmed===true&&["copd","nsaid-induced-asthma"].includes(c.code);
-      const acceptedAllergy=a=>a&&a.confirmed===true&&["clinician","patient"].includes(a.source)&&normalize(a.ingredient);
+      const acceptedCondition=c=>c&&c.source==="clinician"&&c.confirmed===true&&c.present!==false&&["copd","nsaid-induced-asthma"].includes(c.code)&&!conditions.some(other=>other?.code===c.code&&other.source==="clinician"&&other.present===false);
+      const acceptedAllergy=a=>a&&a.confirmed===true&&a.present!==false&&["clinician","patient"].includes(a.source)&&normalize(a.ingredient)&&!allergies.some(other=>normalize(other?.ingredient)===normalize(a.ingredient)&&["clinician","patient"].includes(other.source)&&other.present===false);
       if(history?.conditionsReviewed!==true||!Array.isArray(history.conditions)||conditions.some(c=>!acceptedCondition(c)))info("history:conditions","insufficient","Los antecedentes médicos están incompletos o requieren confirmación.");
       if(history?.allergiesReviewed!==true||!Array.isArray(history.allergies)||allergies.some(a=>!acceptedAllergy(a)))info("history:allergies","insufficient","Falta confirmar los antecedentes de alergias.");
       const candidates=n=>meds.filter(m=>m.ingredients.some(a=>a.ingredient===n));
@@ -81,12 +81,12 @@ function createEngine(){
     }catch{return {status:"unavailable",findings:[],version,limitation,message:"No pudimos revisar tus medicamentos en este momento. Inténtalo de nuevo o consulta a tu farmacéutico.",complete:false};}
   }
   function scannerAdapter({candidate,medications,conditions,history}){
-    const result=evaluate({medications:[...medications.filter(m=>m.id!==candidate.id||!candidate.id),{...candidate,id:candidate.id||"scanner-candidate"}],history:history||{conditions,conditionsReviewed:false,allergiesReviewed:false}});
+    if(!candidate||!Array.isArray(medications))return evaluate(null); let candidateId=candidate.id||"scanner-candidate"; if(!candidate.id)while(medications.some(m=>m.id===candidateId))candidateId+="-new"; const result=evaluate({medications:[...medications.filter(m=>m.id!==candidateId),{...candidate,id:candidateId}],history:history||{conditions,conditionsReviewed:false,allergiesReviewed:false}});
     // Scanner v0 accepts only four types and empty findings on non-findings states.
     return {...result,allFindings:result.findings,findings:result.status==="findings"?result.findings.map(f=>({...f,clinicalType:f.type,type:f.type==="duplicate"?"precaution":f.type==="unsupported"?"insufficient":f.type})):[]};
   }
   function voiceFinding(result,id){
-    if(!result||result.status!=="findings")return {available:false,message:result?.message||"No hay una alerta verificada para explicar.",limitation};
+    if(!result||result.version!==version||result.status!=="findings")return {available:false,message:result?.message||"No hay una alerta verificada para explicar.",limitation};
     const f=result.findings.find(f=>f.id===id&&validRule(Object.fromEntries(Object.keys(rules[0]).map(k=>[k,f[k]]))));
     if(!f)return {available:false,message:"No hay una alerta verificada para explicar.",limitation};
     return {available:true,finding:JSON.parse(JSON.stringify(f)),limitation,policy:"Explica solo esta alerta; no cambies su clasificación, no agregues hallazgos ni recomiendes iniciar, suspender o ajustar medicamentos."};
