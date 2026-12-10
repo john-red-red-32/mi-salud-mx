@@ -5,7 +5,7 @@ import {mountMedicationScanner,type ScannerRecord} from '../../../features/medic
 import {safetyEngine,type Finding} from '../../../features/medication-safety/core.mjs';
 import {createSafetyHandoff} from '../../../features/medication-safety/handoff.mjs';
 import {createVoiceView} from '../voice/index.js';
-import {makeDemoServices} from '../voice/engine.js';
+import {integratedVoiceServices} from '../voice/runtime.js';
 import {updateInventory,DEMO_NOW} from '../appointments/service.js';
 type Extended=Store & {scannerV1?:ScannerRecord[]};
 let startScanner=false;
@@ -28,7 +28,7 @@ export const view:FeatureView=ctx=>{
  const root=el('div','stack');const records=scannerRecords(ctx.data);
  let serialized=JSON.stringify(records);
  const storage={getItem:()=>serialized,setItem:(_key:string,value:string)=>{serialized=value;}};
- const handoff=createSafetyHandoff(safetyEngine,{patientId:ctx.data.patient.id,fictional:ctx.data.patient.fictional,baseServices:makeDemoServices(ctx.data)});
+ const handoff=createSafetyHandoff(safetyEngine,{patientId:ctx.data.patient.id,fictional:ctx.data.patient.fictional,baseServices:integratedVoiceServices(ctx.data)});
  const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,previewOnly:location.hostname.endsWith('.workers.dev')||location.hostname.endsWith('.pages.dev'),
  safetyAdapter:request=>handoff.scannerAdapter({candidate:request.candidate,medications:request.medications}),
  onExplain:raw=>{const result=handoff.open(raw as Finding);if(!result){root.prepend(alert('No hay una alerta verificada para explicar.'));return;}mount.destroy();root.replaceChildren(button('Volver a mis medicamentos',()=>ctx.go('medications'),'button secondary'),createVoiceView(result)(ctx));},
