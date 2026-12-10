@@ -1,6 +1,6 @@
 import type {Store} from './contracts.js';
-import {makeRepository,sleepSummary,formatDate} from './demo.js';
-import {el,button,card,alert,empty,loading,field,modal,trend} from './ui.js';
+import {makeRepository} from './demo.js';
+import {el,button,card,alert,loading,field,modal} from './ui.js';
 import {featureViews} from './features/index.js';
 import {requestScanner} from './features/medications/index.js';
 import {loadAgenda} from './features/referrals/index.js';
@@ -11,7 +11,6 @@ let storage:Storage|undefined;try{storage=window.localStorage;}catch{/* private 
 const repo=makeRepository(storage);let data:Store;const root=document.querySelector<HTMLElement>('#app')!;
 const go=(id:string)=>{if(location.hash==='#/'+id)render();else location.hash='/'+id;};
 function scan(){requestScanner();go('medications');}
-function call(){go('voice');}
 function home(){return dashboard({data:structuredClone(data),go,scan,update});}
 function profile(){const name=field('Nombre de demostración',data.patient.name);const form=el('form','stack',name.node);const submit=button('Guardar cambios',()=>{if(!name.input.reportValidity())return;data.patient.name=name.input.value.trim()||'Mariana';void repo.save(data).then(render);});name.input.required=true;name.input.maxLength=40;if(location.hostname.endsWith('.pages.dev')||location.hostname.endsWith('.workers.dev')){name.input.readOnly=true;submit.disabled=true;}form.append(submit);form.addEventListener('submit',e=>{e.preventDefault();submit.click();});return card(el('h2','','Tu perfil de demostración'),alert('Usa únicamente datos ficticios. No ingreses información médica real.'),form,button('Restablecer demostración',()=>{modal('Restablecer datos',el('div','',el('p','','Se eliminarán los cambios locales.'),button('Restablecer',()=>{document.querySelector('dialog')?.close();void repo.reset().then(async s=>{data=s;enrichDemo(data);await repo.save(data);render();});})));},'button secondary'));}
 let writeQueue=Promise.resolve();
