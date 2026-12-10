@@ -25,7 +25,7 @@ try{for(const width of [390,1280]){
   if(route==='profile')await page.waitForFunction(()=>document.querySelector('.mi-profile-portrait')?.naturalWidth>0);
   await page.screenshot({path:'design-system-screenshots/'+label+'-'+width+'-'+route+'.png',fullPage:false});
  }
- await go('home');await page.getByRole('button',{name:'Buscar sección',exact:true}).click();await page.getByRole('textbox',{name:'Buscar sección'}).fill('analisis');await page.getByRole('dialog').getByRole('button',{name:'Mis análisis',exact:true}).click();await page.locator('main[data-route="labs"]').waitFor();
+ await go('home');await page.getByRole('button',{name:'Buscar sección',exact:true}).click();await page.getByRole('searchbox',{name:'Buscar sección'}).fill('analisis');await page.getByRole('dialog').getByRole('button',{name:'Mis análisis',exact:true}).click();await page.locator('main[data-route="labs"]').waitFor();
  await page.getByRole('button',{name:'Acciones rápidas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Agregar un documento',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Confirmar y guardar',exact:true}).waitFor();await close();
  await page.getByRole('button',{name:'Acciones rápidas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Organizar una cita',exact:true}).click();await page.getByRole('dialog').waitFor();await close();
  await page.getByRole('button',{name:'Centro de avisos',exact:true}).click();await page.locator('[data-action="notifications"]').waitFor();
