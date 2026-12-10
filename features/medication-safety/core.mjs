@@ -1,0 +1,99 @@
+/* Mi Salud isolated clinical engine. No network, AI or commercial dependency. */
+function createEngine(){
+  const version="2026.12.10-1";
+  const coverage="No encontramos alertas relacionadas en las referencias disponibles. Esto no confirma que el medicamento sea seguro para ti.";
+  const limitation="Biblioteca de demostración limitada a reglas seleccionadas. No sustituye una revisión completa de tus medicamentos.";
+  const verifyDate="2026-12-10";
+  const dm=(id)=>"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="+id;
+  const ref=(title,url,section,date,organisation="Biblioteca Nacional de Medicina de EE. UU. (DailyMed)")=>({title,url,section,date,organisation,jurisdiction:"Estados Unidos",verifiedAt:verifyDate,applicability:"Referencia estadounidense; no confirma autorización ni formulación mexicana."});
+  const ibu=dm("4b75bd6f-5455-4237-991c-eacc0fdcf709");
+  const fda="https://www.fda.gov/safety/medical-product-safety-information/neurontin-gralise-horizant-gabapentin-and-lyrica-lyrica-cr-pregabalin-drug-safety-communication";
+  const para=dm("537219ac-552a-a30e-e063-6394a90aa9d1");
+  const rule=(id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations)=>({id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations,severity:"not-graded",criteria:{route:"oral",confirmedIngredients:true,distinctRecords:type==="interaction"||type==="duplicate",conditionSource:condition?"clinician":null}});
+  const rules=[
+    rule("MS-DDI-001","interaction",["ibuprofen","warfarin"],null,null,"Ibuprofeno y warfarina","Esta combinación puede aumentar el riesgo de sangrado, especialmente en el estómago o intestino. Consulta con tu médico o farmacéutico antes de tomar el nuevo medicamento.","La información de prescripción describe un mayor riesgo de hemorragia gastrointestinal con el uso concomitante.","Estoy tomando warfarina. ¿Qué opciones tengo para aliviar el dolor sin aumentar el riesgo de sangrado?",ref("Ibuprofen tablets",ibu,"Precautions — Drug interactions — Warfarin-type anticoagulants","2025-10-27"),"No estima riesgo individual ni dosis; aplica a uso oral concomitante."),
+    ...["gabapentin","pregabalin"].map((g,i)=>rule("MS-DDI-00"+(i+2),"interaction",[g,"morphine"],null,null,(i?"Pregabalina":"Gabapentina")+" y morfina","Esta combinación puede causar somnolencia intensa y problemas graves de respiración. Coméntala con tu médico o farmacéutico.","La FDA identifica a los opioides como factor de riesgo de depresión respiratoria durante el uso de gabapentinoides.","¿Cómo podemos revisar el riesgo de somnolencia y problemas para respirar con mis medicamentos?",ref("FDA: Serious breathing problems",fda,"Issue; Recommendation","2019-12-19","FDA"),"Solo morfina oral en esta demostración; otros opioides no están cubiertos.")),
+    ...["gabapentin","pregabalin"].map((g,i)=>rule("MS-PRE-00"+(i+1),"precaution",[g],"copd",null,(i?"Pregabalina":"Gabapentina")+" y EPOC","Si tienes EPOC, este medicamento puede aumentar el riesgo de problemas graves de respiración. Coméntalo con tu médico o farmacéutico.","La FDA identifica la EPOC como factor de riesgo de problemas respiratorios con gabapentinoides.","¿Cómo afecta mi EPOC al uso de este medicamento?",ref("FDA: Serious breathing problems",fda,"Issue; Recommendation","2019-12-19","FDA"),"Solo diagnóstico de EPOC registrado por profesional; no incluye ronquidos ni inferencias de relojes.")),
+    rule("MS-CON-001","contraindication",["ibuprofen"],"nsaid-induced-asthma",null,"Ibuprofeno y asma desencadenada por AINE","La referencia indica una contraindicación si has tenido asma provocada por aspirina u otros antiinflamatorios no esteroideos. Revisa esta alerta con tu médico o farmacéutico antes de tomar el nuevo medicamento.","Se han descrito reacciones graves de hipersensibilidad en pacientes con asma desencadenada por AINE.","Tengo antecedentes de asma provocada por antiinflamatorios. ¿Cómo revisamos este medicamento?",ref("Ibuprofen tablets",ibu,"Contraindications","2025-10-27"),"No se activa por asma común ni por cirugía previa."),
+    rule("MS-CON-002","contraindication",["ibuprofen"],null,"ibuprofen","Ibuprofeno y alergia registrada","La referencia indica una contraindicación si tienes alergia conocida al ibuprofeno. Consulta esta alerta antes de tomar el nuevo medicamento.","La hipersensibilidad conocida al ibuprofeno está contraindicada en la ficha de referencia.","Tengo registrada una alergia al ibuprofeno. ¿Podemos revisar este medicamento?",ref("Ibuprofen tablets",ibu,"Contraindications","2025-10-27"),"Solo alergia confirmada al principio activo; no interpreta síntomas ni excipientes."),
+    rule("MS-DUP-001","duplicate",["acetaminophen"],null,null,"Paracetamol repetido","Dos productos registrados contienen paracetamol. Usarlos juntos puede aumentar el riesgo de daño al hígado. Revisa tus productos con tu farmacéutico.","El etiquetado advierte contra el uso simultáneo de otros productos que contienen acetaminofén.","¿Estos productos contienen el mismo principio activo y cómo revisamos su uso?",ref("Acetaminophen 500 mg",para,"Drug Facts — Warnings; Do not use","2026-06-04"),"Detecta presencia repetida, no calcula dosis diaria ni confirma sobredosis.")
+  ];
+  const aliases=Object.freeze({ibuprofen:"ibuprofen",ibuprofeno:"ibuprofen",warfarin:"warfarin",warfarina:"warfarin","warfarin sodium":"warfarin","warfarina sodica":"warfarin",gabapentin:"gabapentin",gabapentina:"gabapentin",pregabalin:"pregabalin",pregabalina:"pregabalin",morphine:"morphine",morfina:"morphine","morphine sulfate":"morphine","sulfato de morfina":"morphine",acetaminophen:"acetaminophen",acetaminofen:"acetaminophen",paracetamol:"acetaminophen"});
+  const key=v=>typeof v==="string"?v.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," "):"";
+  const normalize=name=>Object.hasOwn(aliases,key(name))?aliases[key(name)]:null;
+  const brandHints=Object.freeze({"advil tablets":{ingredient:"ibuprofen",reference:dm("3ca752d8-957c-21b4-e063-6294a90a5285")},"tylenol regular strength":{ingredient:"acetaminophen",reference:dm("1622f694-4d63-4c56-8737-fae31f0ecfb7")}});
+  function suggestBrand(brand){const hint=Object.hasOwn(brandHints,key(brand))?brandHints[key(brand)]:null;return hint?{...hint,requiresConfirmation:true,jurisdiction:"Estados Unidos"}:null;}
+  function strength(value,unit){
+    const v=String(value??"").trim().replace(",",".");const u=String(unit??"").trim().replace(/μ/g,"µ");
+    if(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(Number(v))||Number(v)<=0||!["mg","g","µg","mcg","mg/mL","mg/5 mL","mL","UI","µg/dosis","UI/mL","%","mmol","mEq"].includes(u))return null;
+    const factor=u==="g"?1000:u==="µg"||u==="mcg"?0.001:1;return {value:Number(v),unit:u,normalizedValue:Number(v)*factor,normalizedUnit:factor!==1?"mg":u};
+  }
+  function route(m){const k=key(m.route);if(k)return ["oral","via oral","by mouth"].includes(k)?"oral":"other";return ["tableta","tabletas","tablet","tablets","capsula","capsulas","capsule","capsules"].includes(key(m.form))?"oral":"unknown";}
+  const supported=new Set(Object.values(aliases));
+  const referenceKeys=new Set(rules.map(x=>JSON.stringify(x)));
+  function validRule(x){return !!x&&referenceKeys.has(JSON.stringify(x))&&!!x.reference?.section&&/^https:\/\//.test(x.reference.url)&&x.reference.verifiedAt===verifyDate;}
+  function evaluate(input,library=rules){
+    try{
+      if(!input||!Array.isArray(input.medications)||!Array.isArray(library)||library.length!==rules.length||new Set(library.map(x=>x.id)).size!==rules.length||!library.every(validRule))throw Error("invalid reference or request");
+      const findings=[],seen=new Set(), meds=[], active=input.medications.filter(x=>x?.archived!==true), ids=new Set();
+      const add=f=>{if(!seen.has(f.id)){seen.add(f.id);findings.push(f);}};
+      const info=(id,type,explanation)=>add({id,type,combination:type==="unsupported"?"Medicamento fuera de cobertura":"Información por confirmar",explanation,rationale:"La biblioteca no permite completar esta parte de la revisión.",question:"¿Podemos revisar los datos de mis medicamentos y antecedentes?",reference:null,limitations:limitation,severity:"not-graded",medications:[]});
+      for(const m of active){
+        if(!m||typeof m.id!=="string"||!m.id.trim()||ids.has(m.id))throw Error("invalid or duplicate medication ID");
+        ids.add(m.id);
+        if(m.confirmed!==true||!Array.isArray(m.ingredients)||!m.ingredients.length){info("unconfirmed:"+m.id,"insufficient","Confirma los principios activos y sus concentraciones.");continue;}
+        const r=route(m);if(r!=="oral")info("route:"+m.id,"insufficient","Confirma la vía de administración; esta biblioteca solo cubre uso oral.");
+        const entries=[];
+        for(const [i,a] of m.ingredients.entries()){
+          const n=normalize(a?.name), s=strength(a?.strength,a?.unit);
+          if(!s){info("strength:"+m.id+":"+i,"insufficient","Falta confirmar una concentración y unidad válidas.");}
+          if(!n||!supported.has(n)){info("unsupported:"+m.id+":"+i,"unsupported","Este principio activo no está cubierto por las referencias disponibles.");continue;}
+          if(a.confirmed===false){info("ingredient:"+m.id+":"+i,"insufficient","Confirma el principio activo.");continue;}
+          if(s&&r==="oral")entries.push({ingredient:n,originalName:a.name,strength:s});
+        }
+        if(new Set(entries.map(e=>e.ingredient)).size!==entries.length){info("conflict:"+m.id,"insufficient","Hay principios activos repetidos dentro del mismo registro. Revisa la captura.");continue;}
+        meds.push({id:m.id,brand:typeof m.brand==="string"?m.brand:"",route:r,ingredients:entries});
+      }
+      if(!active.length)info("medications:missing","insufficient","Agrega y confirma tus medicamentos.");
+      const history=input.history;
+      const conditions=Array.isArray(history?.conditions)?history.conditions:[];
+      const allergies=Array.isArray(history?.allergies)?history.allergies:[];
+      const acceptedCondition=c=>c&&c.source==="clinician"&&c.confirmed===true&&["copd","nsaid-induced-asthma"].includes(c.code);
+      const acceptedAllergy=a=>a&&a.confirmed===true&&["clinician","patient"].includes(a.source)&&normalize(a.ingredient);
+      if(history?.conditionsReviewed!==true||!Array.isArray(history.conditions)||conditions.some(c=>!acceptedCondition(c)))info("history:conditions","insufficient","Los antecedentes médicos están incompletos o requieren confirmación.");
+      if(history?.allergiesReviewed!==true||!Array.isArray(history.allergies)||allergies.some(a=>!acceptedAllergy(a)))info("history:allergies","insufficient","Falta confirmar los antecedentes de alergias.");
+      const candidates=n=>meds.filter(m=>m.ingredients.some(a=>a.ingredient===n));
+      for(const x of library){
+        const a=candidates(x.ingredients[0]);if(!a.length)continue;
+        let match=[];
+        if(x.type==="interaction"){
+          const b=candidates(x.ingredients[1]);const pairs=a.flatMap(m=>b.filter(n=>n.id!==m.id).map(n=>[m,n]));
+          // One confirmed combination product also establishes concurrent ingredients.
+          const same=a.filter(m=>b.some(n=>n.id===m.id));if(pairs.length||same.length)match=[...a,...b];
+        }else if(x.type==="duplicate"){if(a.length>1)match=a;}
+        else if(x.condition&&conditions.some(c=>acceptedCondition(c)&&c.code===x.condition))match=a;
+        else if(x.allergy&&allergies.some(a=>acceptedAllergy(a)&&normalize(a.ingredient)===x.allergy))match=a;
+        if(match.length)add({...x,medications:[...new Map(match.map(m=>[m.id,m])).values()].sort((a,b)=>a.id.localeCompare(b.id))});
+      }
+      const clinical=findings.some(f=>["interaction","precaution","contraindication","duplicate"].includes(f.type));
+      const status=clinical?"findings":findings.length?"insufficient":"no-match";
+      return {status,findings,version,limitation,message:status==="no-match"?coverage:status==="insufficient"?"No se pudo completar la revisión con los datos y referencias disponibles.": "Encontramos información que conviene revisar.",complete:false};
+    }catch{return {status:"unavailable",findings:[],version,limitation,message:"No pudimos revisar tus medicamentos en este momento. Inténtalo de nuevo o consulta a tu farmacéutico.",complete:false};}
+  }
+  function scannerAdapter({candidate,medications,conditions,history}){
+    const result=evaluate({medications:[...medications.filter(m=>m.id!==candidate.id||!candidate.id),{...candidate,id:candidate.id||"scanner-candidate"}],history:history||{conditions,conditionsReviewed:false,allergiesReviewed:false}});
+    // Scanner v0 accepts only four types and empty findings on non-findings states.
+    return {...result,allFindings:result.findings,findings:result.status==="findings"?result.findings.map(f=>({...f,clinicalType:f.type,type:f.type==="duplicate"?"precaution":f.type==="unsupported"?"insufficient":f.type})):[]};
+  }
+  function voiceFinding(result,id){
+    if(!result||result.status!=="findings")return {available:false,message:result?.message||"No hay una alerta verificada para explicar.",limitation};
+    const f=result.findings.find(f=>f.id===id&&validRule(Object.fromEntries(Object.keys(rules[0]).map(k=>[k,f[k]]))));
+    if(!f)return {available:false,message:"No hay una alerta verificada para explicar.",limitation};
+    return {available:true,finding:JSON.parse(JSON.stringify(f)),limitation,policy:"Explica solo esta alerta; no cambies su clasificación, no agregues hallazgos ni recomiendes iniciar, suspender o ajustar medicamentos."};
+  }
+  // Freeze source objects to prevent accidental modifications by consuming UI.
+  function freeze(o){if(o&&typeof o==="object"&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o);}return o;}
+  rules.forEach(freeze);freeze(rules);
+  return {version,coverage,limitation,rules,normalize,strength,suggestBrand,evaluate,scannerAdapter,voiceFinding};
+}
+export const safetyEngine = createEngine();
