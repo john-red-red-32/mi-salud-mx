@@ -18,7 +18,7 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
   if(['quantity','remaining','dailyUse'].includes(k))input.inputMode='decimal';
   input.addEventListener('input',()=>{draft[k]=input.value;invalidate(false)});wrap.append(input);parent.append(wrap);return input;
  }
- function invalidate(ingredient=true){result=null;epoch++;busy=false;const panel=shell.querySelector('.ms-result');if(panel)panel.replaceChildren();if(ingredient){checked=false;const cb=shell.querySelector('#ms-confirm');if(cb)cb.checked=false;}const sb=shell.querySelector('#ms-save');if(sb)sb.disabled=!checked;const check=shell.querySelector('#ms-check');if(check)check.disabled=!checked}
+ function invalidate(ingredient=true){result=null;epoch++;busy=false;const panel=shell.querySelector('.ms-result');if(panel)panel.replaceChildren();if(ingredient){checked=false;const cb=shell.querySelector('#ms-confirm');if(cb)cb.checked=false;}const sb=shell.querySelector('#ms-save');if(sb)sb.disabled=true;const check=shell.querySelector('#ms-check');if(check){check.disabled=!checked;check.textContent='Revisar seguridad'}}
  function list(){
   shell.append(el('p','TU SALUD, EN UN SOLO LUGAR.','ms-kicker'),el('h1','Mis medicamentos'),el('p','Organiza tus medicamentos y consulta tu información cuando la necesites.','ms-muted'));
   const actions=el('div',undefined,'ms-actions');actions.append(button('＋ Escanear medicamento',()=>go('scan'),'primary'),button('Agregar manualmente',()=>go('edit')));shell.append(actions);
@@ -61,7 +61,7 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
   const wrap=el('label',undefined,'ms-confirm');const cb=el('input');cb.type='checkbox';cb.id='ms-confirm';cb.checked=checked;cb.addEventListener('change',()=>{checked=cb.checked;invalidate(false)});wrap.append(cb,el('span','Confirmo que revisé cada principio activo, concentración y unidad en el empaque o receta.'));shell.append(wrap);
   const check=button(busy?'Consultando…':'Revisar seguridad',async()=>{const errs=C.errors(draft);if(errs.length)return fail(Error(errs.join(' ')));const token=++epoch;busy=true;error='';render();try{const value=await C.safety(draft,checked,store.load(),conditions,safetyAdapter);if(token===epoch){result=value;busy=false;render()}}catch(e){if(token===epoch){busy=false;fail(e)}}},'primary');check.id='ms-check';check.disabled=!checked||busy;shell.append(check);
   const panel=el('div',undefined,'ms-result');safetyPanel(panel);shell.append(panel);
-  const save=button('Guardar medicamento',()=>{try{C.save(store,draft,checked,draft.id);notify();go('list')}catch(e){fail(e)}},'primary');save.id='ms-save';save.disabled=!checked;shell.append(save,button('Cancelar',()=>go('list')));
+  const save=button('Guardar medicamento',()=>{try{if(!result)throw Error('Primero revisa la seguridad.');C.save(store,draft,checked,draft.id);notify();go('list')}catch(e){fail(e)}},'primary');save.id='ms-save';save.disabled=!checked||!result;shell.append(save,button('Cancelar',()=>go('list')));
  }
  function render(){if(disposed)return;shell.replaceChildren();if(error){const msg=el('p',error,'ms-error');msg.setAttribute('role','alert');shell.append(msg)}if(view==='list')list();else if(view==='scan')scan();else edit()}
  render();return {getMedications:()=>store.load(),openScanner:()=>go('scan'),destroy(){disposed=true;stop();revoke();shell.remove()}};
