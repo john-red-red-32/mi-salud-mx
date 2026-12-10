@@ -1,0 +1,7 @@
+import {view as medications} from './medications/index.js';
+import {view as labs,records} from './records/index.js';
+import {view as appointments} from './appointments/index.js';
+import {view as wearable} from './wearable/index.js';
+import {view as research} from './research/index.js';
+import {view as voice} from './voice/index.js';
+export const featureViews={medications,labs,records,appointments,wearable,research,voice};

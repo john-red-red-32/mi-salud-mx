@@ -1,0 +1,1 @@
+{"name":"mi-salud-mx","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"npm run build && node scripts/serve.mjs","typecheck":"tsc --noEmit","lint":"node scripts/lint.mjs","build":"tsc && node scripts/build.mjs","test":"npm run build && node --test tests/*.test.mjs","check":"npm run lint && npm run typecheck && npm test"},"devDependencies":{"typescript":"5.8.3"}}
