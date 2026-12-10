@@ -20,7 +20,7 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npm run check
       - run: npm install --no-save --package-lock=false playwright
-      - run: npx playwright install chromium
+      - run: npx playwright install --with-deps chromium
       - name: Verify deployed Cloudflare preview
         env:
           PREVIEW_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
