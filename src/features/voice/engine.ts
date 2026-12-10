@@ -5,12 +5,12 @@ export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetai
 export type Finding=typeof fixture.finding;
 export type Insight=typeof fixture.insight;
 export type Card={title:string;body:string;url?:string;source?:string};
-export type Result={status:'ok';text:string;card?:Card}|{status:'missing'|'unsupported'|'unavailable';text:string};
+export type Result={status:'ok';text:string;card?:Card;data?:unknown}|{status:'missing'|'unsupported'|'unavailable';text:string};
 export type Services={read:(tool:Tool,id?:string)=>Result};
 export type Pending='question'|'summary'|null;
 export type Reply={text:string;card?:Card;pending:Pending};
 export const noData=(status:'missing'|'unsupported'|'unavailable'='missing'):Result=>({status,text:status==='unavailable'?'No pude consultar esa información por ahora.':status==='unsupported'?'Esa función aún no está disponible.':'No tengo información confirmada sobre eso.'});
-const ok=(text:string,card?:Card):Result=>({status:'ok',text,card});
+const ok=(text:string,card?:Card,data?:unknown):Result=>({status:'ok',text,card,data});
 const fixtureSource='Datos ficticios · instantánea del módulo correspondiente · 10 dic 2026';
 const validFinding=(f:Finding)=>!!f&&['interaction','contraindication','precaution','duplicate'].includes(f.type)&&!!f.reference?.verifiedAt&&/^https:\/\//.test(f.reference.url)&&!!f.explanation&&!!f.question&&f.criteria.confirmedIngredients===true;
 export function makeDemoServices(data:Store,scenario:'safety'|'fatigue'|'general'='general'):Services{
@@ -26,13 +26,13 @@ export function makeDemoServices(data:Store,scenario:'safety'|'fatigue'|'general
  case 'getMedicationDetails':{const m=meds.find(x=>x.id===id);return m?ok(m.name+': '+m.ingredients.map(x=>x.name+' '+x.strength+' '+x.unit).join(', ')+(m.schedule?' · Instrucción registrada: '+m.schedule:' · Sin horario confirmado.')):noData();}
  case 'getMedicationSafetyFinding':
  if(scenario!=='safety'||id!==f.id||!validFinding(f))return noData();
- return ok(f.explanation,{title:f.combination+' · Interacción',body:f.explanation+' '+f.limitations+' '+f.reference.applicability,url:f.reference.url,source:f.reference.title+' · '+f.reference.section+' · '+f.reference.verifiedAt});
+ return ok(f.explanation,{title:f.combination+' · Interacción',body:f.explanation+' '+f.limitations+' '+f.reference.applicability,url:f.reference.url,source:f.reference.title+' · '+f.reference.section+' · '+f.reference.verifiedAt},{finding:f,confirmation:'confirmed-fictional',source:'medication-safety',capturedAt:fixture.generatedAt});
  case 'preparePharmacistQuestion':return scenario==='safety'&&id===f.id&&validFinding(f)?ok('Claro. Te preparé una pregunta.',{title:'Pregunta para tu farmacéutico',body:f.question,url:f.reference.url,source:fixtureSource}):noData();
  case 'getLaboratoryResults':
- case 'getLaboratoryTrend':if(scenario!=='fatigue'||(id&&id!=='hemoglobin'&&!i.trend.some(x=>x.id===id)))return noData();return ok(i.trend.map(x=>x.date+': '+x.value+' '+x.unit).join('; '),{title:'Hemoglobina · resultados ficticios',body:i.trend.map(x=>x.date+' · '+x.value+' '+x.unit+' · '+x.source+' ('+x.id+')').join('\n'),source:fixtureSource});
- case 'getWearableSummary':if(scenario!=='fatigue'||(id&&id!=='sleep-week'))return noData();return ok(i.observations.slice(0,2).join(' '),{title:'Sueño registrado · simulación',body:i.observations.slice(0,2).join(' ')+' '+i.limitations[1],source:i.wearable.sources.join(', ')+' · '+i.wearable.from+' a '+i.wearable.to});
- case 'getContextualInsight':if(scenario!=='fatigue'||(id&&id!=='fatigue-demo'))return noData();return ok(i.observations.join(' ')+' '+i.limitations.join(' '),{title:'Observaciones para tu consulta',body:[...i.observations,...i.missing,...i.limitations].join('\n'),source:fixtureSource});
- case 'prepareConsultationSummary':return scenario==='fatigue'&&(!id||id==='fatigue-demo')?ok('Te preparé un resumen para llevar a tu consulta.',{title:'Resumen para consulta',body:fixture.summary,source:fixtureSource}):noData();
+ case 'getLaboratoryTrend':if(scenario!=='fatigue'||(id&&id!=='hemoglobin'&&!i.trend.some(x=>x.id===id)))return noData();return ok(i.trend.map(x=>x.date+': '+x.value+' '+x.unit).join('; '),{title:'Hemoglobina · resultados ficticios',body:i.trend.map(x=>x.date+' · '+x.value+' '+x.unit+' · '+x.source+' ('+x.id+')').join('\n'),source:fixtureSource},{measurements:i.trend,confirmation:'confirmed-fictional',source:'wearable-insights / core fixture'});
+ case 'getWearableSummary':if(scenario!=='fatigue'||(id&&id!=='sleep-week'))return noData();return ok(i.observations.slice(0,2).join(' '),{title:'Sueño registrado · simulación',body:i.observations.slice(0,2).join(' ')+' '+i.limitations[1],source:i.wearable.sources.join(', ')+' · '+i.wearable.from+' a '+i.wearable.to},{...i.wearable,confirmation:'simulated-observation'});
+ case 'getContextualInsight':if(scenario!=='fatigue'||(id&&id!=='fatigue-demo'))return noData();return ok(i.observations.slice(0,2).join(' ')+' '+(i.trend.length>1?'La hemoglobina cambió de '+i.trend[0].value+' a '+i.trend[i.trend.length-1].value+' g/dL. ':'')+i.limitations.join(' '),{title:'Observaciones para tu consulta',body:[...i.observations,...i.missing,...i.limitations].join('\n'),source:fixtureSource},{observations:i.observations,missing:i.missing,limitations:i.limitations,trend:i.trend,wearable:i.wearable});
+ case 'prepareConsultationSummary':return scenario==='fatigue'&&(!id||id==='fatigue-demo')?ok('Te preparé un resumen para llevar a tu consulta.',{title:'Resumen para consulta',body:fixture.summary,source:fixtureSource},{summary:fixture.summary,source:'wearable-insights',capturedAt:fixture.generatedAt}):noData();
  case 'getMedicalRecords':return list(own(data.documents).filter(d=>d.classification==='confirmed'&&(!id||d.id===id)).map(d=>d.title+' · '+d.date));
  case 'getUpcomingAppointments':return list(own(data.appointments).filter(a=>(!id||a.id===id)&&Date.parse(a.startsAt)>=Date.parse('2026-12-10T15:00:00-06:00')).sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).map(a=>a.title+' · '+new Date(a.startsAt).toLocaleString('es-MX',{timeZone:'America/Mexico_City'})));
  case 'getResearchInterests':return noData('unsupported');
