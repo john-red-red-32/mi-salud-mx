@@ -4,4 +4,5 @@ import {view as appointments} from './appointments/index.js';
 import {view as wearable} from './wearable/index.js';
 import {view as research} from './research/index.js';
 import {view as voice} from './voice/index.js';
-export const featureViews={medications,labs,records,appointments,wearable,research,voice};
+import {view as commercial,partnerDemo} from './referrals/index.js';
+export const featureViews={medications,labs,records,appointments,wearable,research,voice,commercial,partnerDemo};
