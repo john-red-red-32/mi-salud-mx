@@ -51,6 +51,9 @@ function runTests(e){
   test("scanner adapter",()=>{const {id,...candidate}=ibu;const r=e.scannerAdapter({candidate,medications:[war]});return r.status==="findings"&&r.findings.some(f=>f.id==="MS-DDI-001"&&f.reference.url);});
   test("scanner insufficient contract",()=>{const r=e.scannerAdapter({candidate:ibu,medications:[]});return r.status==="insufficient"&&r.findings.length===0&&r.allFindings.length>0;});
   test("voice rejects altered conclusion",()=>{const r=check([ibu,war]);r.findings[0].explanation="unsafe altered";return !e.voiceFinding(r,"MS-DDI-001").available;});
+  test("conflicting diagnosis suppressed",()=>!has(check([ibu],{...hist,conditions:[{code:"nsaid-induced-asthma",source:"clinician",confirmed:true},{code:"nsaid-induced-asthma",source:"clinician",confirmed:true,present:false}]}),"MS-CON-001"));
+  test("conflicting allergy suppressed",()=>!has(check([ibu],{...hist,allergies:[{ingredient:"ibuprofen",source:"patient",confirmed:true},{ingredient:"ibuprofen",source:"clinician",confirmed:true,present:false}]}),"MS-CON-002"));
+  test("scanner adapter invalid request",()=>e.scannerAdapter({candidate:null,medications:[]}).status==="unavailable");
   return results;
 }
 const results=runTests(safetyEngine); for(const result of results) console.log((result.pass?'PASS ':'FAIL ')+result.name+(result.error?' '+result.error:'')); if(results.some(r=>!r.pass)) process.exitCode=1; console.log(results.filter(r=>r.pass).length+'/'+results.length+' passed');
