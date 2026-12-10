@@ -39,7 +39,8 @@ try{
   await dialog().getByRole('button',{name:'Preparar solicitud (simulación)'}).first().click();await page.getByRole('heading',{name:'Mis solicitudes'}).waitFor();assert.match(await page.locator('body').innerText(),/Por confirmar/);
   await route('labs');await page.getByRole('button',{name:'Próximos análisis',exact:true}).click();assert.equal(await page.locator('.lab-row').count(),2);
   await route('profile');await page.getByRole('button',{name:'Restablecer demostración'}).click();await dialog().getByRole('button',{name:'Restablecer',exact:true}).click();
-  await route('labs');assert.equal(await page.locator('.lab-row').count(),13);assert.deepEqual(errors,[]);
-  console.log('PASS health UX '+label+' '+width+'px: deployed commit, portrait overlap, responsive grid, priorities, medication summary, 13 labs, filters, reference/source, help, repeat booking and reset.');await page.close();
+  await route('labs');assert.equal(await page.locator('.lab-row').count(),13);
+  await route('records');await page.getByRole('button',{name:'Cargar informe de Mariana',exact:true}).click();await dialog().getByRole('button',{name:'Confirmar y guardar',exact:true}).click();await page.getByRole('heading',{name:'Control de laboratorio de muestra',exact:true}).waitFor();assert.deepEqual(errors,[]);
+  console.log('PASS health UX '+label+' '+width+'px: deployed commit, portrait overlap, responsive grid, priorities, medication summary, 13 labs, filters, reference/source, help, repeat booking, reset and additional document upload.');await page.close();
  }
 }finally{await browser.close();}
