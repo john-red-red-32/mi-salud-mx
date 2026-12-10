@@ -26,7 +26,7 @@ try {
   await page.getByText('30 días',{exact:true}).waitFor();
   await page.reload();
   await page.getByText('30 días',{exact:true}).waitFor();
-  await page.getByRole('button',{name:'Reiniciar agenda demo'}).click();
+  await page.locator('.agenda-intro').getByText('Más opciones',{exact:true}).click();await page.getByRole('button',{name:'Reiniciar agenda demo'}).click();
   await page.getByRole('dialog').getByRole('button',{name:'Confirmar',exact:true}).click();
   await page.getByText('6 días',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
