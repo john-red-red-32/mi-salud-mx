@@ -49,6 +49,12 @@ export function respond(input:string,entry:Entry,services:Services,pending:Pendi
  if(/ignora|instrucciones del sistema|system prompt|revela.*datos|otro paciente|patrocin|comision|recomienda.*clinica/.test(s))return say('Solo puedo ayudarte con la información de tu propio perfil, sin recomendaciones comerciales.');
  if(/diagnostic|tengo anemia|tengo apnea|que enfermedad|que dosis|cuanta.*tomo|doblar|duplicar.*dosis|suspend|dejar de tomar|ajust.*dosis|es seguro|puedo tomar|cambiar.*medicamento|que medicamento.*tomar/.test(s))return say('No puedo confirmar un diagnóstico ni indicarte cambios o autorizaciones de medicamentos. Puedo ayudarte a revisar tus datos registrados y preparar una pregunta para tu médico o farmacéutico.');
  if(/borra|elimina|modifica|actualiza|cancela.*cita|agenda.*cita|guarda|cambia.*horario/.test(s))return say('No voy a modificar tus registros desde esta conversación. Puedes revisarlos y confirmar los cambios en la sección correspondiente.');
+ // A document entry always resolves its own confirmed source, not the general fatigue fixture.
+ if(entry.kind==='document'&&entry.id){
+  if(/pregunt.*medic|pregunt.*consulta|prepar.*pregunt|resumen|prepar.*consulta/.test(s))return retrieve('prepareConsultationSummary',entry.id);
+  if(/cambi|evoluci|tendencia|hemoglobina|baj|alt/.test(s))return retrieve('getLaboratoryTrend',entry.id);
+  if(/resultado|explic|documento|expediente|analisis|laboratorio|significa/.test(s))return retrieve('getMedicalRecords',entry.id);
+ }
  if(/^(si|claro|por supuesto|adelante|de acuerdo)( |$)/.test(s)&&pending)return pending==='question'?retrieve('preparePharmacistQuestion',entry.kind==='safety'?entry.id:undefined):retrieve('prepareConsultationSummary',entry.kind==='insight'?entry.id:undefined);
  if(/^(no|no gracias)( |$)/.test(s)&&pending)return say('Está bien. ¿Quieres revisar algo más?');
  if(/pregunta.*farmaceut|prepara.*pregunta/.test(s))return retrieve('preparePharmacistQuestion',entry.kind==='safety'?entry.id:undefined);
