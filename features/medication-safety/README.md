@@ -12,7 +12,7 @@ python3 -m http.server 8000
 Open http://localhost:8000/features/medication-safety/demo.html. Select Mariana, then “Ver evidencia clínica” and “Explícame esta alerta”. The latter displays the exact structured voice payload, not a real phone call. The other menu entries demonstrate respiratory risk, duplicate paracetamol, contraindication, insufficient information and no matching rule. Do not expose this demonstration publicly as medical advice.
 
 ## Contracts
-Framework-independent ESM implementation with TypeScript declarations (core.d.mts and ui.d.mts). No application foundation is recreated. Core branch contained only README when inspected; scanner contract was inspected in feat/medication-scanner. Once platform contracts stabilise, adapt the module boundary rather than change clinical rules.
+Framework-independent ESM implementation with TypeScript declarations (core.d.mts and ui.d.mts). No application foundation is recreated. Core branch initially contained only README. Its subsequent contracts and AGENTS.md were reviewed, the published baseline was merged into this feature branch, and PR #3 was retargeted to feat/core-platform. Scanner contract was inspected and tested against feat/medication-scanner.
 
 ```ts
 import { safetyEngine } from './features/medication-safety/core.mjs';
@@ -78,3 +78,17 @@ No commercial contracts, data scraping, API keys, or fees incurred.
 
 ## Verification
 47 core assertions executed against source in a JavaScript runtime; 6 UI assertions executed using a minimal DOM double (not a browser); cross-feature integration executed against fetched scanner source, and it returned findings with MS-DDI-001. No browser screenshot or full platform build was executed: direct git access from local container failed DNS, and platform was still being developed. Node test commands are provided for reproducible execution. Type declarations were authored, not compiler-checked in that initial runtime. No clinician sign-off. No production deployment.
+
+## Core platform handover (after baseline publication)
+Strict TypeScript adapter: `src/features/safety/adapter.ts`. It accepts the real CoreMedication shape and explicit supplemental route/form and history metadata, then calls a supplied SafetyProvider. No automatic route assumption for core records.
+
+```ts
+import {makeCoreSafetyAdapter} from './features/safety/adapter.js';
+// Provide the locally packaged engine at composition time.
+const service = makeCoreSafetyAdapter(safetyEngine);
+const report = await service.evaluateDetailed({medications, medicationContext, history});
+```
+
+Core contract gaps for coordination: Medication currently lacks route/form; Store lacks confirmed conditions/allergies and reviewed flags; SafetyFinding.kind omits duplicate/unsupported and severity excludes not-graded; SafetyService returns only an array, losing unavailable/no-match status. Do not map unknown severity to moderate/high or strip statuses. Use evaluateDetailed until core expands the contract. The static core build currently copies only index.html and styles.css; copy features/medication-safety/core.mjs, ui.mjs and safety.css to dist/features/medication-safety at build time, or integrate via an agreed bundling approach. Do not independently change core-owned build or shared contracts. Adapter is injectable so this does not block isolated tests. Core UI still needs composition wiring; no core screen was overwritten.
+
+Additional verification: strict TypeScript 5.8.3 compilation of the adapter with the relevant core contract excerpt and declaration file passed in a local temporary project. Four additional adapter assertions executed against compiled adapter logic, fetched actual core fixture and fetched actual engine: all passed. 47 core + 6 UI + 4 adapter = 57 assertions; separate scanner compatibility smoke test passed. Full application npm run check and browser checks not executed in this environment. A Node-native adapter test is committed under tests/ for the core CI. No full platform build claimed.
