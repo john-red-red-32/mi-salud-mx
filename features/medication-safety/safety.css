@@ -1,0 +1,15 @@
+.ms-safety{--sage:#36594b;--ivory:#faf7ef;--ink:#29362f;--muted:#546258;font-family:system-ui,sans-serif;color:var(--ink);background:var(--ivory);padding:1.25rem;border-radius:1.25rem;max-width:46rem;line-height:1.55}
+.ms-safety h2,.ms-safety h3{font-family:Georgia,serif;font-weight:500;line-height:1.2;margin:.35rem 0 .75rem;color:var(--sage)}
+.ms-safety-card{background:#fffdf8;border:1px solid #e1ded2;border-left:4px solid #a87842;padding:1rem;margin:1rem 0;border-radius:.9rem}
+.ms-safety-card[data-category="contraindication"]{border-left-color:#98564e}
+.ms-safety-card[data-category="insufficient"],.ms-safety-card[data-category="unsupported"]{border-left-color:#899087}
+.ms-safety-kind{font-size:.8rem;letter-spacing:.04em;font-weight:700;color:#76532c;margin:0}
+.ms-safety-card[data-category="contraindication"] .ms-safety-kind{color:#864740}
+.ms-safety-question{background:#f1eee5;padding:.8rem;border-radius:.6rem;margin:1rem 0}
+.ms-safety-question p{margin:.35rem 0}
+.ms-safety-evidence{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.ms-safety-evidence summary{cursor:pointer;font-weight:600;color:var(--sage);padding:.4rem 0}
+.ms-safety a{color:var(--sage);text-decoration:underline}
+.ms-safety-explain{font:inherit;background:var(--sage);color:white;border:none;border-radius:.65rem;padding:.75rem 1rem;margin-top:.8rem;cursor:pointer}
+.ms-safety :focus-visible{outline:3px solid #b47e3b;outline-offset:3px}
+.ms-safety-coverage{font-size:.88rem;border-top:1px solid #dcd8cc;padding-top:.8rem;color:var(--muted)}
