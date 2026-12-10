@@ -12,13 +12,14 @@ function createMedicationCore() {
     result.ingredients=raw.ingredients.map(x=>({name:clean(x?.name),strength:clean(typeof x?.strength==="number"?String(x.strength):x?.strength),unit:units.includes(x?.unit)?x.unit:""}));
     if(!result.ingredients.length)result.ingredients=empty().ingredients;
     result.source=raw.source==="demo"?"demo":"extracted";
+    result.originalExtraction=JSON.parse(JSON.stringify({brand:result.brand,generic:result.generic,ingredients:result.ingredients,form:result.form,manufacturer:result.manufacturer,quantity:result.quantity,expiry:result.expiry}));
     return result;
   }
   function errors(d) {
     const e=[];
     if(!d.ingredients?.length||d.ingredients.length>12)e.push("Agrega al menos un principio activo.");
     for(const [i,x] of (d.ingredients||[]).entries()){
-      if(!clean(x.name))e.push("Principio activo "+(i+1)+": falta el nombre.");
+      if(!clean(x.name)||/^(?:[?\s-]+|desconocido|ilegible|no identificado)$/i.test(clean(x.name)))e.push("Principio activo "+(i+1)+": falta el nombre.");
       if(!/^\d+(?:[.,]\d+)?$/.test(clean(x.strength))||!(Number(x.strength.replace(",","."))>0)||!Number.isFinite(Number(x.strength.replace(",","."))))e.push("Principio activo "+(i+1)+": concentración no válida.");
       if(!units.includes(x.unit))e.push("Principio activo "+(i+1)+": confirma la unidad.");
     }
