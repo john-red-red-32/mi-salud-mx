@@ -15,7 +15,7 @@ await test("multiple categories",()=>eq(draft.suggested,["Laboratorio","Hematolo
 await test("corrected fields preserve original",()=>{let x=commit(state,draft,{...f,title:"Corregido"},["Laboratorio"],"corr");eq(x.documents.at(-1).extracted.title,"Biometría hemática");eq(x.documents.at(-1).confirmed.title,"Corregido");eq(x.documents.at(-1).originals[0],orig);});
 await test("duplicate original",()=>rejects(()=>commit(full,draft,f,[],"another")));
 await test("duplicate measurement different original/manual",()=>rejects(()=>commit(full,manual,f,[],"another")));
-await test("unit conversion g/L",()=>eq(normalizeMeasurement({...f.measurements[0],value:"112",unit:"g/L"},full.documents.at(-1),"x").normalized.value,11.200000000000001));
+await test("unit conversion g/L",()=>eq(normalizeMeasurement({...f.measurements[0],value:"112",unit:"g/L"},full.documents.at(-1),"x").normalized.value,11.2));
 await test("incompatible unit segregated",()=>{let x=commit(state,manual,{...f,measurements:[{...f.measurements[0],unit:"mmol/L"}]},[],"other");eq(trend(x,"MARIANA-DEMO","hb","g/dL").measurements.length,3);});
 await test("qualitative not plotted",()=>eq(normalizeMeasurement({...f.measurements[0],kind:"qualitative",value:"Negativo"},full.documents.at(-1),"x").normalized,null));
 await test("unknown analyte not merged",()=>eq(identity("Neutrófilos"),null));
@@ -31,5 +31,5 @@ await test("injected document instructions inert",async()=>{let p={...pdf,base64
 await test("recorded conditions not established",()=>{let x=commit(state,manual,{...f,conditions:["Condición documentada"]},[],"cond");eq(context(x,"MARIANA-DEMO").establishedConditions,[]);});
 await test("oversize",()=>rejects(()=>prepare([{...orig,base64:"A".repeat(2800004)}])));
 await test("archive and custom categories",()=>{let x=tagDocument(full,"dec",["Personal","Laboratorio"],true);eq(x.documents.at(-1).tags,["Personal","Laboratorio"]);eq(x.documents.at(-1).archived,true);});
-return results;}
+await test("duplicate page selection",()=>rejects(()=>prepare([orig,orig]))); await test("prototype names not analytes",()=>eq(identity("constructor"),null)); await test("malformed extraction fallback",async()=>eq((await prepare([orig],()=>({mode:"live",fields:{measurements:"bad"}}))).mode,"manual")); await test("adapter unknown fields ignored",async()=>{let d=await prepare([orig],()=>({mode:"live",fields:{...f,establishedConditions:["invented"],measurements:[{...f.measurements[0],confirmationStatus:"confirmed"}]}}));eq(d.extracted.establishedConditions,undefined);eq(d.extracted.measurements[0].confirmationStatus,undefined);}); return results;}
 const results=await runTests(); console.table(results); if(results.some(r=>!r.pass)) process.exitCode=1;
