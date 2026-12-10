@@ -27,12 +27,15 @@ jobs:
           node tests/deskathon-preview-browser.mjs
           node tests/health-ux-browser.mjs
           node tests/design-system-browser.mjs
+          node tests/mobile-refinement-browser.mjs
+          node tests/commercial-browser.mjs
+          node tests/appointments-browser.mjs
       - name: Hosted branch preview browser walkthrough
         env:
           DESKATHON_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
         run: |
           for i in {1..8}; do
-            if node tests/deskathon-preview-browser.mjs && node tests/health-ux-browser.mjs && node tests/design-system-browser.mjs; then exit 0; fi
+            if node tests/deskathon-preview-browser.mjs && node tests/health-ux-browser.mjs && node tests/design-system-browser.mjs && node tests/mobile-refinement-browser.mjs; then exit 0; fi
             sleep 15
           done
           exit 1
@@ -44,3 +47,4 @@ jobs:
           path: |
             health-ux-screenshots/
             design-system-screenshots/
+            mobile-refinement-screenshots/
