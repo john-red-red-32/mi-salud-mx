@@ -1,6 +1,7 @@
+import {integratedVoiceServices} from './runtime.js';
 import type {FeatureView} from '../shared.js';
 import {el,button,card} from '../../ui.js';
-import {makeDemoServices,respond,noData,type Entry,type Services,type Pending,type Card} from './engine.js';
+import {respond,noData,type Entry,type Services,type Pending,type Card} from './engine.js';
 import type {Provider,Session,State} from './elevenlabs.js';
 type Scenario='safety'|'fatigue'|'general';
 type Options={entry?:Entry;services?:Services;provider?:Provider};
@@ -10,6 +11,7 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  const title=el('h2','','Habla con Mi Salud'),sub=el('p','muted','Tu información, en una conversación.');
  const mode=el('select'),demoOption=el('option','','Demostración escrita'),liveOption=el('option','','ElevenLabs · voz en vivo');demoOption.value='demo';liveOption.value='live';mode.append(demoOption,liveOption);
  const scenario=el('select');for(const [value,label] of [['general','Conversación general'],['safety','A · Alerta de medicamento'],['fatigue','B · Cansancio y sueño']]){const o=el('option','',label);o.value=value;scenario.append(o);}
+ if(options.entry?.kind==='safety')scenario.value='safety';else if(options.entry?.kind==='insight')scenario.value='fatigue';
  const disclosure=el('p','muted','Simulación con datos ficticios. No se usa el micrófono ni se envía información a ElevenLabs.');
  const consent=el('input');consent.type='checkbox';const consentLabel=el('label','field',consent,'Acepto que ElevenLabs procese el audio y el contexto ficticio de esta conversación.');consentLabel.hidden=true;
  const speech=el('input');speech.type='checkbox';const speechLabel=el('label','field',speech,'Leer respuestas con una voz local del navegador (si está disponible).');
@@ -22,7 +24,7 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  const cards=el('div');cards.style.cssText='display:grid;gap:10px;';
  const form=el('form');form.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';const input=el('input');input.placeholder='Escribe tu pregunta…';input.setAttribute('aria-label','Tu pregunta');input.maxLength=500;input.style.flex='1';const send=el('button','button','Enviar');send.type='submit';form.append(input,send);
  const suggestions=el('div');suggestions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
- let state:State='idle',active=false,starting=false,session:Session|undefined,muted=false,pending:Pending=null,started=0,clock:number|undefined,epoch=0,spoken:SpeechSynthesisUtterance|undefined,entry:Entry=options.entry||{kind:'dashboard'},services:Services=options.services||makeDemoServices(ctx.data);
+ let state:State='idle',active=false,starting=false,session:Session|undefined,muted=false,pending:Pending=null,started=0,clock:number|undefined,epoch=0,spoken:SpeechSynthesisUtterance|undefined,entry:Entry=options.entry||{kind:'dashboard'},services:Services=options.services||integratedVoiceServices(ctx.data);
  const control=el('div');control.style.cssText='display:flex;justify-content:center;gap:8px;flex-wrap:wrap;';
  const start=button('Iniciar conversación',()=>{void begin();}),end=button('Terminar',()=>{void finish();},'button secondary'),mute=button('Silenciar micrófono',()=>{if(!session)return;try{session.mute(!muted);muted=!muted;mute.textContent=muted?'Activar micrófono':'Silenciar micrófono';}catch{setState('error');}},'button secondary');
  const reset=button('Borrar conversación',()=>{void resetSession();},'button secondary');control.append(start,mute,end,reset);
@@ -34,7 +36,7 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  function speak(text:string){cancelSpeech();if(!speech.checked||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return;const local=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith('es'));const voice=local.find(v=>v.lang.toLowerCase()==='es-mx')||local[0];if(!voice){status.textContent='No hay voz local en español. Puedes seguir leyendo.';return;}const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;spoken=u;u.onstart=()=>{if(spoken===u&&active)setState('speaking');};u.onend=u.onerror=()=>{if(spoken===u){spoken=undefined;if(active)setState('listening');}};window.speechSynthesis.speak(u);}
  function stopClock(){if(clock!==undefined){window.clearInterval(clock);clock=undefined;}}
  function startClock(){started=Date.now();timer.textContent='00:00';stopClock();clock=window.setInterval(()=>{const s=Math.floor((Date.now()-started)/1000);timer.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},250);}
- function selectEntry(){const s=scenario.value as Scenario;entry=options.entry||(s==='safety'?{kind:'safety',id:'MS-DDI-001'}:s==='fatigue'?{kind:'insight',id:'fatigue-demo'}:{kind:'dashboard'});services=options.services||(options.entry?{read:()=>noData('unavailable')}:makeDemoServices(ctx.data,s));}
+ function selectEntry(){const s=scenario.value as Scenario;entry=options.entry||(s==='safety'?{kind:'safety',id:'MS-DDI-001'}:s==='fatigue'?{kind:'insight',id:'fatigue-demo'}:{kind:'dashboard'});services=options.services||(options.entry?{read:()=>noData('unavailable')}:integratedVoiceServices(ctx.data));}
  function modeChanged(){const live=mode.value==='live';consentLabel.hidden=!live;speechLabel.hidden=live;disclosure.textContent=live?'Proveedor externo: ElevenLabs puede procesar audio y transcripciones. Solo datos ficticios. '+(options.provider&&options.services?'Se requiere autorización.':'La conexión en vivo aún no está configurada. Puedes usar la demostración.'):'Simulación con datos ficticios. No se usa el micrófono ni se envía información a ElevenLabs.';refresh();}
  async function begin(){if(active||starting)return;selectEntry();pending=null;const attempt=++epoch;starting=true;setState('connecting');
  if(mode.value==='live'){
@@ -47,7 +49,7 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  async function resetSession(){await finish('idle');transcript.replaceChildren();cards.replaceChildren();timer.textContent='00:00';input.value='';consent.checked=false;}
  function submit(text:string){text=text.trim();if(!active||!text)return;input.value='';if(mode.value==='live'){try{session?.send(text);}catch{void finish('error');}return;}cancelSpeech();message('user',text);setState('thinking');const answer=respond(text,entry,services,pending);pending=answer.pending;message('agent',answer.text);if(answer.card)showCard(answer.card);setState('listening');speak(answer.text);}
  form.addEventListener('submit',e=>{e.preventDefault();submit(input.value);});
- function updateSuggestions(){suggestions.replaceChildren();const questions=scenario.value==='safety'||options.entry?.kind==='safety'?['¿Por qué me salió esta alerta?','Sí, por favor']:scenario.value==='fatigue'||options.entry?.kind==='insight'?['Últimamente me siento muy cansada, aunque duermo bastante.','Sí, por favor']:['¿Qué medicamentos tengo registrados?','¿Cuándo es mi próxima cita?'];for(const q of questions)suggestions.append(button(q,()=>submit(q),'button secondary'));refresh();}
+ function updateSuggestions(){suggestions.replaceChildren();const questions=scenario.value==='safety'||options.entry?.kind==='safety'?['¿Por qué me salió esta alerta?','Sí, por favor']:scenario.value==='fatigue'||options.entry?.kind==='insight'?['Últimamente me siento muy cansada, aunque duermo bastante.','Sí, por favor']:options.entry?.kind==='research'?['Explícame esta publicación','¿Qué investigaciones hay?']:['¿Qué medicamentos tengo registrados?','¿Cuándo es mi próxima cita?','Últimamente me siento muy cansada, aunque duermo bastante.'];for(const q of questions)suggestions.append(button(q,()=>submit(q),'button secondary'));refresh();}
  scenario.addEventListener('change',()=>{selectEntry();updateSuggestions();});mode.addEventListener('change',modeChanged);
  root.append(title,sub,el('label','field','Modo de conversación',mode),el('label','field','Tema de demostración',scenario),disclosure,consentLabel,speechLabel,hero,control,subtitlesLabel,transcript,cards,suggestions,form);
  // Stop microphone, speech and timers when core navigates away.
