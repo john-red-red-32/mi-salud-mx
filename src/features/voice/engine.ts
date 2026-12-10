@@ -1,7 +1,7 @@
 import {fixture} from './fixture.js';
 import type {Store} from '../../contracts.js';
 export type Entry={kind:'dashboard'|'safety'|'medication'|'lab'|'trend'|'document'|'wearable'|'insight'|'appointment'|'research';id?:string};
-export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetails'|'getMedicationSafetyFinding'|'getLaboratoryResults'|'getLaboratoryTrend'|'getMedicalRecords'|'getWearableSummary'|'getContextualInsight'|'getUpcomingAppointments'|'getResearchInterests'|'preparePharmacistQuestion'|'prepareConsultationSummary';
+export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetails'|'getMedicationSafetyFinding'|'getLaboratoryResults'|'getLaboratoryTrend'|'getMedicalRecords'|'getWearableSummary'|'getContextualInsight'|'getUpcomingAppointments'|'getResearchInterests'|'getRefillEstimate'|'preparePharmacistQuestion'|'prepareConsultationSummary';
 export type Finding=typeof fixture.finding;
 export type Insight=typeof fixture.insight;
 export type Card={title:string;body:string;url?:string;source?:string};
@@ -58,9 +58,9 @@ export function respond(input:string,entry:Entry,services:Services,pending:Pendi
  if(/hemoglobina|laboratorio|analisis/.test(s))return retrieve('getLaboratoryTrend',entry.kind==='lab'||entry.kind==='trend'?entry.id:undefined);
  if(/dorm|sueno|ronquid/.test(s))return retrieve('getWearableSummary',entry.kind==='wearable'?entry.id:undefined);
  if(/cita|consulta.*cuando/.test(s))return retrieve('getUpcomingAppointments',entry.kind==='appointment'?entry.id:undefined);
- if(/terminarse|reponer|reorden|comprar/.test(s))return say('No tengo una estimación confirmada de reposición.');
+ if(/terminarse|reponer|reorden|comprar/.test(s))return retrieve('getRefillEstimate');
  if(/medicamento|medicina|warfarina/.test(s))return entry.kind==='medication'?retrieve('getMedicationDetails',entry.id):retrieve('getCurrentMedications');
  if(/documento|expediente/.test(s))return retrieve('getMedicalRecords',entry.kind==='document'?entry.id:undefined);
- if(/investigacion|celiac|publicacion/.test(s))return retrieve('getResearchInterests');
+ if(/investigacion|celiac|publicacion/.test(s))return retrieve('getResearchInterests',entry.kind==='research'?entry.id:undefined);
  return say('Puedo revisar una alerta específica, tus medicamentos, citas o información registrada de sueño y laboratorio. ¿Qué quieres consultar?');
 }
