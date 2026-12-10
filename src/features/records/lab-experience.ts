@@ -27,7 +27,7 @@ export function enrichDemo(data:Store){
  for(let i=0;i<panelIds.length;i++){if(data.documents.some(x=>x.id===panelIds[i]))continue;const draft=prepare([panelOriginal(i)]);commit(data,draft,draft.extracted,draft.suggested,panelIds[i],draft.extracted.date+'T12:00:00-06:00');}
  d.labExperienceV1={seeded:true,repeats:[
  {id:'repeat-hb',patientId:data.patient.id,analyte:'Hemoglobina',unit:'g/dL',due:'2026-12-24',reason:'Revisar cómo han cambiado los niveles desde el resultado anterior.',requestedBy:'clinician',requester:'Dra. Elena Ruiz (ficticia)',sourceDocumentId:panelIds[1],serviceId:'bh',status:'recorded'},
- {id:'repeat-ferritin',patientId:data.patient.id,analyte:'Ferritina',unit:'ng/mL',due:'2027-01-07',reason:'Revisar las reservas de hierro en el siguiente control.',requestedBy:'clinician',requester:'Dra. Elena Ruiz (ficticia)',sourceDocumentId:panelIds[1],status:'recorded'}
+ {id:'repeat-ferritin',patientId:data.patient.id,analyte:'Ferritina',unit:'ng/mL',due:'2027-01-07',reason:'Revisar las reservas de hierro en el siguiente control.',requestedBy:'clinician',requester:'Dra. Elena Ruiz (ficticia)',sourceDocumentId:panelIds[1],serviceId:'ferritin',status:'recorded'}
  ]};return true;
 }
 export function repeats(data:Store){return ((data as LabStore).labExperienceV1?.repeats||[]).filter(r=>r.patientId===data.patient.id&&r.status==='recorded'&&(r.requestedBy==='patient'||data.documents.some(d=>d.id===r.sourceDocumentId&&d.patientId===data.patient.id&&d.classification==='confirmed'&&!!details(d)))).sort((a,b)=>a.due.localeCompare(b.due));}
@@ -43,9 +43,9 @@ export function groups(data:Store):LabGroup[]{
 }
 export function filtered(items:LabGroup[],filter:Filter){return items.filter(g=>filter==='all'||filter==='abnormal'&&(g.status==='low'||g.status==='high')||(filter==='monitored'||filter==='repeat')&&!!g.repeat||filter==='history'&&g.rows.length>1);}
 export function priorityLabs(data:Store){return groups(data).filter(g=>g.status==='low'||g.status==='high'||g.repeat).sort((a,b)=>Number(!!b.repeat)-Number(!!a.repeat)||Number(b.status!=='within')-Number(a.status!=='within'));}
-export type BookingOption={provider:string;service:string;priceMXN?:number;bookingUrl?:string;paymentUrl?:string;commercial:boolean;disclosure:string;simulated:boolean};
+export type BookingOption={partnerId:string;serviceId:string;provider:string;service:string;priceMXN?:number;bookingUrl?:string;paymentUrl?:string;commercial:boolean;disclosure:string;simulated:boolean};
 export function bookingOptions(data:Store,r:RepeatTest):BookingOption[]{
  if(!commercialState(data).enabled||!r.serviceId)return [];
- return directory('lab').flatMap(p=>p.services.filter(s=>s.id===r.serviceId).map(s=>({provider:p.name,service:s.label,priceMXN:s.price,commercial:p.commercial,disclosure:p.commercial?disclosure:'Proveedor ficticio sin comisión de ejemplo.',simulated:true})));
+ return directory('lab').flatMap(p=>p.services.filter(s=>s.id===r.serviceId).map(s=>({partnerId:p.id,serviceId:s.id,provider:p.name,service:s.label,priceMXN:s.price,commercial:p.commercial,disclosure:p.commercial?disclosure:'Proveedor ficticio sin comisión de ejemplo.',simulated:true})));
 }
 export function markRepeat(data:Store,id:string){const r=(data as LabStore).labExperienceV1?.repeats.find(r=>r.id===id&&r.patientId===data.patient.id);if(!data.patient.fictional||!r||!repeats(data).some(x=>x.id===id))return;r.status='completed';r.completedAt=today;}
