@@ -18,6 +18,8 @@ export type State={enabled:boolean;preference:string|null;custom:string;consents
 type Extended=Store & {commercialV1?:State};
 export const initial=():State=>({enabled:true,preference:null,custom:'',consents:[],referrals:[],plus:false,sequence:0});
 export function read(data:Store):State{return structuredClone((data as Extended).commercialV1||initial());}
+// Only seed the fictional patient once. This is a local preference, not consent to share data.
+export function initializeDemoPreference(data:Store):boolean{if(!data.patient.fictional||data.patient.id!=='mariana-demo'||(data as Extended).commercialV1)return false;const s=initial();s.preference='p1';save(data,s);return true;}
 export function save(data:Store,s:State){fictional(data);(data as Extended).commercialV1=structuredClone(s);}
 function fictional(data:Store){if(data.patient.fictional!==true||data.patient.id!=='mariana-demo')throw Error('Solo perfil ficticio.');}
 function enabled(s:State){if(!s.enabled)throw Error('Integraciones desactivadas.');}
