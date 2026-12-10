@@ -92,3 +92,27 @@ const report = await service.evaluateDetailed({medications, medicationContext, h
 Core contract gaps for coordination: Medication currently lacks route/form; Store lacks confirmed conditions/allergies and reviewed flags; SafetyFinding.kind omits duplicate/unsupported and severity excludes not-graded; SafetyService returns only an array, losing unavailable/no-match status. Do not map unknown severity to moderate/high or strip statuses. Use evaluateDetailed until core expands the contract. The static core build currently copies only index.html and styles.css; copy features/medication-safety/core.mjs, ui.mjs and safety.css to dist/features/medication-safety at build time, or integrate via an agreed bundling approach. Do not independently change core-owned build or shared contracts. Adapter is injectable so this does not block isolated tests. Core UI still needs composition wiring; no core screen was overwritten.
 
 Additional verification: strict TypeScript 5.8.3 compilation of the adapter with the relevant core contract excerpt and declaration file passed in a local temporary project. Four additional adapter assertions executed against compiled adapter logic, fetched actual core fixture and fetched actual engine: all passed. 47 core + 6 UI + 4 adapter = 57 assertions; separate scanner compatibility smoke test passed. Full application npm run check and browser checks not executed in this environment. A Node-native adapter test is committed under tests/ for the core CI. No full platform build claimed.
+
+## Live scanner → voice handoff (cross-branch follow-up)
+The scanner and voice branches are now published. `handoff.mjs` / `handoff.d.mts` implement a scoped in-memory bridge to the actual voice module's synchronous Services contract. No frozen snapshot is needed for scanner-origin alerts. The final integrator owns view composition:
+
+```ts
+const handoff = createSafetyHandoff(safetyEngine, {
+  patientId: ctx.data.patient.id, fictional: ctx.data.patient.fictional,
+  history: () => reviewedHistory,
+  baseServices: makeDemoServices(ctx.data)
+});
+const scanner = mountMedicationScanner(root, {
+  safetyAdapter: handoff.scannerAdapter,
+  onExplain: finding => {
+    const options = handoff.open(finding);
+    if (options) openVoiceScreen(createVoiceView(options));
+  },
+  onChange: records => { handoff.clear(); syncRecords(records); }
+});
+// Clear on profile reset, session end, route disposal or changed medication/history.
+```
+
+The integration functions openVoiceScreen/syncRecords are composition placeholders, not existing core exports. The host must clear the bridge on relevant data changes and discard it at session end; never use it across patients. The bridge is intentionally restricted to Mariana's fictional profile and is not an authentication boundary. A scanner-origin alert is only accepted if the current report contains matching canonical clinical fields. Voice tool reads are bound to the selected finding ID and invalidated on subsequent review/reset. Base services cannot supply safety findings or pharmacist questions in place of the engine. The legacy scanner may display duplicate as precaution; canonical voice result preserves duplicate. For actual live ElevenLabs this is just the scoped data adapter; provider still unprovisioned.
+
+Verification: 10 assertions passed against the actual fetched scanner and engine sources. 3 additional assertions passed using the actual voice response function (TypeScript annotations erased manually) and runtime bridge: exact explanation, exact pharmacist question, no clinical card after revocation. A standalone regression suite is included in handoff.test.mjs. Whole-platform build and real browser / live call not executed. No other branch edited.
