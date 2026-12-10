@@ -1,6 +1,6 @@
-import type {Entry,Services,Tool,Card} from './engine.js';
+import type {Entry,Services,Tool,Card,Result} from './engine.js';
 export type State='idle'|'connecting'|'listening'|'speaking'|'thinking'|'ended'|'error';
-export type Events={state:(state:State)=>void;message:(role:'user'|'agent',text:string)=>void;card:(card:Card)=>void;error:(message:string)=>void};
+export type Events={state:(state:State)=>void;message:(role:'user'|'agent',text:string)=>void;card:(card:Card)=>void;result?:(tool:Tool,result:Result)=>void;error:(message:string)=>void};
 export type Session={end:()=>Promise<void>;mute:(muted:boolean)=>void;send:(text:string)=>void};
 type SDKSession={endSession:()=>Promise<void>;setMicMuted:(muted:boolean)=>void;sendUserMessage:(text:string)=>void};
 type SDKOptions={conversationToken:string;connectionType:'webrtc';dynamicVariables:Record<string,string>;clientTools:Record<string,(params:{id?:string})=>Promise<string>>;onConnect:()=>void;onDisconnect:()=>void;onError:()=>void;onModeChange:(x:{mode:string})=>void;onMessage:(x:{source:string;message:string})=>void};
@@ -19,7 +19,7 @@ export function createElevenLabsProvider(sdk:SDK,token:()=>Promise<string>,permi
  const kinds=scoped[tool],id=kinds?.includes(entry.kind)?entry.id:undefined;
  if((params?.id&&params.id!==id)||(['getMedicationSafetyFinding','preparePharmacistQuestion','getMedicationDetails'].includes(tool)&&!id))return JSON.stringify({status:'missing'});
  events.state('thinking');
- try{const result=services.read(tool,id);if(result.status==='ok'&&result.card)events.card(result.card);return JSON.stringify(result);}catch{return JSON.stringify({status:'unavailable'});}finally{if(!closed)events.state('listening');}
+ try{const result=services.read(tool,id);if(events.result)events.result(tool,result);else if(result.status==='ok'&&result.card)events.card(result.card);return JSON.stringify(result);}catch{return JSON.stringify({status:'unavailable'});}finally{if(!closed)events.state('listening');}
  };
  let session:SDKSession;
  try{session=await sdk.startSession({conversationToken,connectionType:'webrtc',dynamicVariables:{entry_kind:entry.kind,entry_id:entry.id||''},clientTools,onConnect:()=>{if(!closed)events.state('listening');},onDisconnect:()=>{if(!closed){closed=true;events.error('Se perdió la conexión. Puedes volver a intentar o seguir por escrito.');}},onError:()=>{if(!closed)events.error('Ocurrió un problema con la llamada.');},onModeChange:({mode})=>{if(!closed&&(mode==='speaking'||mode==='listening'))events.state(mode);},onMessage:({source,message})=>{if(!closed&&typeof message==='string'&&(source==='user'||source==='ai'||source==='agent'))events.message(source==='user'?'user':'agent',message);}});}catch(e){closed=true;throw e;}

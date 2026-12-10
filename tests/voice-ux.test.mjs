@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {labsFrom,sleepFrom,direction,rangeStatus,cleanText,present,dateLabel,localQuery} from '../dist/src/features/voice/presentation.js';
+import {liveCards,labsFrom,sleepFrom,direction,rangeStatus,cleanText,present,dateLabel,localQuery} from '../dist/src/features/voice/presentation.js';
 import {audioConsent,consentKey} from '../dist/src/features/voice/consent.js';
 import {makeDemoServices} from '../dist/src/features/voice/engine.js';
 import {seed} from '../dist/src/demo.js';
@@ -14,3 +14,5 @@ test('sanitizes known identifiers and UUID, preserves measurements',()=>{const x
 test('English and French fatigue replies and clinical intent guard',()=>{for(const [l,q,expect] of [['en','I am very tired','I understand'],['fr','Je suis fatiguée','Je comprends']]){const x=present(q,{kind:'dashboard'},services,null,l,'',data);assert.ok(x.text.includes(expect));assert.equal(x.cards.length,2);assert.equal(localQuery(l==='en'?'Can I take ibuprofen?':'Puis-je prendre de l’ibuprofène ?',l),'¿Qué dosis tomo?');}assert.match(dateLabel('2026-12-01','fr'),/déc/);});
 test('safety and emergencies bypass transition',()=>{const s=makeDemoServices(data,'safety');assert.equal(present('alerta',{kind:'safety',id:'MS-DDI-001'},s,null,'es-MX','',data).urgent,true);assert.equal(present('No puedo respirar',{kind:'dashboard'},s,null,'es-MX','',data).urgent,true);});
 test('consent is versioned, persistent and revocable',()=>{const m=new Map(),s={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};const c=audioConsent(s);assert.equal(c.accepted(),false);c.accept();assert.equal(m.get(consentKey),'accepted');assert.equal(audioConsent(s).accepted(),true);c.revoke();assert.equal(audioConsent(s).accepted(),false);});
+
+test('live structured tool results use medical cards without raw observation blocks',()=>{const x=services.read('getContextualInsight');const c=liveCards('getContextualInsight',x,{kind:'dashboard'},'');assert.deepEqual(c.map(x=>x.kind),['lab','sleep']);assert.equal(liveCards('getMedicationSafetyFinding',{status:'missing',text:'unavailable'},{kind:'dashboard'},'').length,0);});
