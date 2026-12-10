@@ -2,57 +2,67 @@ import type {FeatureView} from '../shared.js';
 import {el,button,card} from '../../ui.js';
 import {makeDemoServices,respond,noData,type Entry,type Services,type Pending,type Card} from './engine.js';
 import type {Provider,Session,State} from './elevenlabs.js';
-type Scenario='safety'|'fatigue'|'general';
-type Options={entry?:Entry;services?:Services;provider?:Provider};
-const labels:Record<State,string>={idle:'Lista para conversar',connecting:'Conectando…',listening:'Escuchando',speaking:'Hablando',thinking:'Consultando información…',ended:'Conversación finalizada',error:'No se pudo conectar'};
+import {atTime,demoCards,script,type Manifest,type Reveal,type Role} from './dialogue.js';
+import {configuredProvider,loadManifest,voiceConfig} from './config.js';
+export {configureVoiceExperience} from './config.js';
+type Options={entry?:Entry;services?:Services;provider?:Provider;avatarUrl?:string};
+type Mode='idle'|'live'|'text'|'demo'|'loading';
+const labels:Record<State,string>={idle:'Aquí estoy para ti',connecting:'Conectando…',listening:'Te escucho',speaking:'Mi Salud está hablando',thinking:'Revisando tu información…',ended:'Conversación finalizada',error:'No pudimos iniciar la llamada'};
+const time=(v:number)=>String(Math.floor(Math.max(0,v)/60)).padStart(2,'0')+':'+String(Math.floor(Math.max(0,v)%60)).padStart(2,'0');
 export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
- const root=el('section','card');root.setAttribute('aria-label','Asistente de Mi Salud');
- const title=el('h2','','Habla con Mi Salud'),sub=el('p','muted','Tu información, en una conversación.');
- const mode=el('select'),demoOption=el('option','','Demostración escrita'),liveOption=el('option','','ElevenLabs · voz en vivo');demoOption.value='demo';liveOption.value='live';mode.append(demoOption,liveOption);
- const scenario=el('select');for(const [value,label] of [['general','Conversación general'],['safety','A · Alerta de medicamento'],['fatigue','B · Cansancio y sueño']]){const o=el('option','',label);o.value=value;scenario.append(o);}
- const disclosure=el('p','muted','Simulación con datos ficticios. No se usa el micrófono ni se envía información a ElevenLabs.');
- const consent=el('input');consent.type='checkbox';const consentLabel=el('label','field',consent,'Acepto que ElevenLabs procese el audio y el contexto ficticio de esta conversación.');consentLabel.hidden=true;
- const speech=el('input');speech.type='checkbox';const speechLabel=el('label','field',speech,'Leer respuestas con una voz local del navegador (si está disponible).');
- const hero=el('div');hero.style.cssText='text-align:center;padding:24px 0 16px;border-radius:22px;background:linear-gradient(160deg,#f8f6ef,#e9eee5);';
- const orb=el('div','','✳');orb.setAttribute('aria-hidden','true');orb.style.cssText='display:grid;place-items:center;width:124px;height:124px;margin:8px auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#8bab91,#315b48 70%);color:#fffefa;font-size:48px;box-shadow:0 0 0 10px #dbe5d9,0 0 0 19px #edf0e8;transition:transform .2s ease;';
- const status=el('p','','Lista para conversar');status.setAttribute('role','status');const timer=el('p','muted','00:00');hero.append(orb,status,timer);
- const transcript=el('div');transcript.setAttribute('role','log');transcript.setAttribute('aria-live','polite');transcript.style.cssText='display:grid;gap:10px;max-height:360px;overflow:auto;padding:8px 0;';
- const subtitles=el('input');subtitles.type='checkbox';subtitles.checked=true;const subtitlesLabel=el('label','field',subtitles,'Mostrar conversación');
- subtitles.addEventListener('change',()=>{transcript.hidden=!subtitles.checked;transcript.style.display=subtitles.checked?'grid':'none';});
- const cards=el('div');cards.style.cssText='display:grid;gap:10px;';
- const form=el('form');form.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';const input=el('input');input.placeholder='Escribe tu pregunta…';input.setAttribute('aria-label','Tu pregunta');input.maxLength=500;input.style.flex='1';const send=el('button','button','Enviar');send.type='submit';form.append(input,send);
- const suggestions=el('div');suggestions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
- let state:State='idle',active=false,starting=false,session:Session|undefined,muted=false,pending:Pending=null,started=0,clock:number|undefined,epoch=0,spoken:SpeechSynthesisUtterance|undefined,entry:Entry=options.entry||{kind:'dashboard'},services:Services=options.services||makeDemoServices(ctx.data);
- const control=el('div');control.style.cssText='display:flex;justify-content:center;gap:8px;flex-wrap:wrap;';
- const start=button('Iniciar conversación',()=>{void begin();}),end=button('Terminar',()=>{void finish();},'button secondary'),mute=button('Silenciar micrófono',()=>{if(!session)return;try{session.mute(!muted);muted=!muted;mute.textContent=muted?'Activar micrófono':'Silenciar micrófono';}catch{setState('error');}},'button secondary');
- const reset=button('Borrar conversación',()=>{void resetSession();},'button secondary');control.append(start,mute,end,reset);
- function setState(next:State){state=next;status.textContent=mode.value==='demo'?(next==='speaking'?'Leyendo respuesta · voz local':next==='listening'?'Lista para tu mensaje · simulación':next==='thinking'?'Consultando datos de demostración…':labels[next]):labels[next];orb.style.transform=next==='speaking'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'scale(1.10)':'scale(1)';refresh();}
- function refresh(){start.disabled=active||starting;end.disabled=!active&&!starting;mute.disabled=!active||!session;send.disabled=!active;input.disabled=!active;mode.disabled=active||starting;scenario.disabled=active||starting||mode.value==='live'||!!options.entry;start.textContent=state==='error'?'Volver a intentar':'Iniciar conversación';suggestions.querySelectorAll('button').forEach(b=>b.disabled=!active||mode.value!=='demo');}
- function message(role:'user'|'agent',text:string){const bubble=el('div','',el('strong','',role==='user'?'Tú':'Mi Salud'),el('p','',text));bubble.style.cssText='padding:12px 16px;border-radius:16px;max-width:94%;white-space:pre-wrap;'+(role==='user'?'justify-self:end;background:#e4ebe1;':'justify-self:start;background:#f8f6ef;');transcript.append(bubble);transcript.scrollTop=transcript.scrollHeight;}
- function showCard(c:Card){const body=el('p','',c.body);body.style.whiteSpace='pre-wrap';const feedback=el('p','muted');const copy=button('Copiar',()=>{if(!navigator.clipboard){feedback.textContent='Selecciona el texto para copiarlo.';return;}void navigator.clipboard.writeText(c.body).then(()=>feedback.textContent='Copiado.').catch(()=>feedback.textContent='Selecciona el texto para copiarlo.');},'button secondary');const n=card(el('h3','',c.title),body,c.source?el('p','muted',c.source):null,copy,feedback);if(c.url&&/^https:\/\//.test(c.url)){const link=el('a','','Consultar referencia original');link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';n.append(link);}cards.append(n);}
- function cancelSpeech(){if(spoken){spoken.onend=null;spoken.onerror=null;spoken.onstart=null;window.speechSynthesis?.cancel();spoken=undefined;}}
- function speak(text:string){cancelSpeech();if(!speech.checked||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return;const local=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith('es'));const voice=local.find(v=>v.lang.toLowerCase()==='es-mx')||local[0];if(!voice){status.textContent='No hay voz local en español. Puedes seguir leyendo.';return;}const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;spoken=u;u.onstart=()=>{if(spoken===u&&active)setState('speaking');};u.onend=u.onerror=()=>{if(spoken===u){spoken=undefined;if(active)setState('listening');}};window.speechSynthesis.speak(u);}
- function stopClock(){if(clock!==undefined){window.clearInterval(clock);clock=undefined;}}
- function startClock(){started=Date.now();timer.textContent='00:00';stopClock();clock=window.setInterval(()=>{const s=Math.floor((Date.now()-started)/1000);timer.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},250);}
- function selectEntry(){const s=scenario.value as Scenario;entry=options.entry||(s==='safety'?{kind:'safety',id:'MS-DDI-001'}:s==='fatigue'?{kind:'insight',id:'fatigue-demo'}:{kind:'dashboard'});services=options.services||(options.entry?{read:()=>noData('unavailable')}:makeDemoServices(ctx.data,s));}
- function modeChanged(){const live=mode.value==='live';consentLabel.hidden=!live;speechLabel.hidden=live;disclosure.textContent=live?'Proveedor externo: ElevenLabs puede procesar audio y transcripciones. Solo datos ficticios. '+(options.provider&&options.services?'Se requiere autorización.':'La conexión en vivo aún no está configurada. Puedes usar la demostración.'):'Simulación con datos ficticios. No se usa el micrófono ni se envía información a ElevenLabs.';refresh();}
- async function begin(){if(active||starting)return;selectEntry();pending=null;const attempt=++epoch;starting=true;setState('connecting');
- if(mode.value==='live'){
- if(!options.provider||!options.services||!consent.checked){starting=false;setState('error');status.textContent=!consent.checked?'Confirma el uso del proveedor externo.':'La voz en vivo no está configurada. Usa la demostración escrita.';return;}
- try{const connected=await options.provider.start(entry,services,{state:s=>{if(attempt===epoch)setState(s);},message:(r,t)=>{if(attempt===epoch)message(r,t);},card:c=>{if(attempt===epoch)showCard(c);},error:t=>{if(attempt===epoch){void finish('error');status.textContent=t;}}},true);if(attempt!==epoch){await connected.end();return;}session=connected;active=true;starting=false;startClock();if(state!=='speaking'&&state!=='thinking')setState('listening');else refresh();}catch{if(attempt===epoch){starting=false;active=false;setState('error');status.textContent='No se pudo iniciar la llamada. Revisa el micrófono o continúa por escrito.';}}return;
- }
- active=true;starting=false;startClock();setState('listening');const hello=entry.kind==='safety'?'Hola, Mariana. Podemos revisar la alerta de tu medicamento. ¿Qué te gustaría saber?':entry.kind==='insight'?'Hola, Mariana. ¿Cómo te has sentido últimamente?':'Hola, Mariana. Soy tu asistente de Mi Salud. ¿Cómo te puedo ayudar hoy?';message('agent',hello);speak(hello);
- }
- async function finish(next:State='ended'){epoch++;active=false;starting=false;pending=null;cancelSpeech();stopClock();const old=session;session=undefined;muted=false;mute.textContent='Silenciar micrófono';setState(next);if(old)try{await old.end();}catch{/* session already disconnected */}}
- async function resetSession(){await finish('idle');transcript.replaceChildren();cards.replaceChildren();timer.textContent='00:00';input.value='';consent.checked=false;}
- function submit(text:string){text=text.trim();if(!active||!text)return;input.value='';if(mode.value==='live'){try{session?.send(text);}catch{void finish('error');}return;}cancelSpeech();message('user',text);setState('thinking');const answer=respond(text,entry,services,pending);pending=answer.pending;message('agent',answer.text);if(answer.card)showCard(answer.card);setState('listening');speak(answer.text);}
- form.addEventListener('submit',e=>{e.preventDefault();submit(input.value);});
- function updateSuggestions(){suggestions.replaceChildren();const questions=scenario.value==='safety'||options.entry?.kind==='safety'?['¿Por qué me salió esta alerta?','Sí, por favor']:scenario.value==='fatigue'||options.entry?.kind==='insight'?['Últimamente me siento muy cansada, aunque duermo bastante.','Sí, por favor']:['¿Qué medicamentos tengo registrados?','¿Cuándo es mi próxima cita?'];for(const q of questions)suggestions.append(button(q,()=>submit(q),'button secondary'));refresh();}
- scenario.addEventListener('change',()=>{selectEntry();updateSuggestions();});mode.addEventListener('change',modeChanged);
- root.append(title,sub,el('label','field','Modo de conversación',mode),el('label','field','Tema de demostración',scenario),disclosure,consentLabel,speechLabel,hero,control,subtitlesLabel,transcript,cards,suggestions,form);
- // Stop microphone, speech and timers when core navigates away.
- let mounted=false;const observer=new MutationObserver(()=>{if(root.isConnected)mounted=true;else if(mounted){observer.disconnect();void finish();}});observer.observe(document.body,{childList:true,subtree:true});
- if(options.entry&&!options.services)services={read:()=>noData('unavailable')};
- updateSuggestions();modeChanged();return root;
+ const cfg=voiceConfig(),entry=options.entry||{kind:'dashboard'};
+ const services=options.services||cfg.services?.(ctx.data,entry)||(options.entry?{read:()=>noData()}:makeDemoServices(ctx.data,'general'));
+ const root=el('section','msv');root.setAttribute('aria-label','Asistente de Mi Salud');
+ const css=el('link');css.rel='stylesheet';css.href='/assets/voice/experience.css';root.append(css);
+ const hero=el('div','msv-hero'),orb=el('div','msv-orb','✳');orb.setAttribute('aria-hidden','true');
+ const status=el('p','msv-status',labels.idle);status.setAttribute('role','status');const timer=el('span','msv-time','00:00');
+ hero.append(el('p','msv-kicker','TU ASISTENTE PERSONAL'),orb,el('h2','','Hola, '+ctx.data.patient.name+'.'),status,timer);
+ const transcript=el('div','msv-transcript');transcript.setAttribute('role','log');transcript.setAttribute('aria-live','polite');
+ const cards=el('div','msv-cards');
+ const form=el('form','msv-input');const input=el('input');input.placeholder='Escribe tu pregunta…';input.setAttribute('aria-label','Tu pregunta');input.maxLength=500;const send=el('button','button','Enviar');send.type='submit';form.append(input,send);
+ const notice=el('p','msv-notice','Solo datos ficticios. Al iniciar, ElevenLabs procesa el audio de tu conversación.');
+ const feedback=el('p','msv-notice');feedback.setAttribute('role','status');
+ const main=el('div','msv-actions'),controls=el('div','msv-controls'),suggestions=el('div','msv-suggestions');
+ const audio=el('audio');audio.preload='metadata';
+ const progress=el('progress','msv-progress');progress.max=1;progress.value=0;progress.setAttribute('aria-label','Progreso de la demostración');
+ const duration=el('span','msv-time','00:00 / 00:00'),playback=el('div','msv-playback');
+ let mode:Mode='idle',state:State='idle',session:Session|undefined,epoch=0,muted=false,pending:Pending=null,clock:number|undefined,manifest:Manifest|undefined,visuals:Record<Reveal,Card>|null=null,frame=0,previous='',mounted=false,disposed=false;
+ const start=button('Empezar conversación',()=>void begin()),listen=button('Escuchar una demostración',()=>void demo(),'button secondary');main.append(start,listen);
+ const fallback=button('Continuar por escrito',()=>void textMode(),'text-button'),mute=button('Silenciar micrófono',()=>{if(!session)return;try{session.mute(!muted);muted=!muted;mute.textContent=muted?'Activar micrófono':'Silenciar micrófono';mute.setAttribute('aria-pressed',String(muted));}catch{void fail('No pudimos cambiar el micrófono.');}},'button secondary'),end=button('Terminar conversación',()=>void stop(),'button secondary');
+ const back=button('Volver al inicio',()=>void stop(true),'text-button');
+ const pause=button('Pausar',()=>{if(audio.paused){void audio.play().catch(()=>void fail('No pudimos reproducir la grabación.'));}else audio.pause();},'button secondary');
+ const restart=button('Reiniciar',()=>{audio.currentTime=0;sync();void audio.play().catch(()=>void fail('No pudimos reproducir la grabación.'));},'button secondary');
+ playback.append(progress,duration,el('div','msv-controls',pause,restart,back));controls.append(mute,end);
+ function render(){const idle=mode==='idle';main.hidden=!idle;notice.hidden=!idle;timer.hidden=idle||mode==='demo';form.hidden=!(mode==='text'||(mode==='live'&&!!session));controls.hidden=!(mode==='live'||mode==='text'||mode==='loading');mute.hidden=mode!=='live'||!session;playback.hidden=mode!=='demo';suggestions.hidden=mode!=='text';fallback.hidden=!(idle&&state==='error');transcript.hidden=idle&&!transcript.childElementCount;cards.hidden=!cards.childElementCount;orb.dataset.state=state;root.dataset.mode=mode;status.textContent=mode==='demo'?(audio.ended?'Demostración finalizada':audio.paused?'Demostración en pausa':state==='speaking'?'Mi Salud está hablando':'Mariana está hablando'):mode==='text'?'Conversación por escrito':labels[state];}
+ function avatar(role:Role){const n=el('span','msv-avatar',role==='agent'?'✳':'M');n.setAttribute('aria-hidden','true');const url=options.avatarUrl||cfg.avatarUrl;if(role==='user'&&url&&/^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(url)){const img=el('img');img.alt='';img.src=url;img.onerror=()=>img.remove();n.append(img);}return n;}
+ function message(role:Role,text:string){const row=el('div','msv-message '+role,avatar(role),el('div','msv-bubble',el('strong','',role==='user'?ctx.data.patient.name:'Mi Salud'),el('p','',text)));transcript.append(row);transcript.scrollTop=transcript.scrollHeight;return row;}
+ function showCard(c:Card){const body=el('p','',c.body);body.style.whiteSpace='pre-wrap';const n=card(el('h3','',c.title),body,c.source?el('p','muted',c.source):null);const copy=button('Copiar',()=>{void navigator.clipboard?.writeText(c.body).catch(()=>{});},'text-button');n.append(copy);if(c.url&&/^https:\/\//.test(c.url)){const link=el('a','','Consultar referencia original');link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';n.append(link);}cards.append(n);}
+ function clear(){transcript.replaceChildren();cards.replaceChildren();feedback.textContent='';pending=null;previous='';timer.textContent='00:00';input.value='';}
+ function stateTo(s:State){state=s;render();}
+ function startClock(){const start=Date.now();clock=window.setInterval(()=>timer.textContent=time((Date.now()-start)/1000),250);}
+ async function stop(reset=false){++epoch;if(clock!==undefined){clearInterval(clock);clock=undefined;}cancelAnimationFrame(frame);audio.pause();audio.removeAttribute('src');audio.load();manifest=undefined;visuals=null;const old=session;session=undefined;muted=false;mute.textContent='Silenciar micrófono';mute.setAttribute('aria-pressed','false');mode='idle';state=reset?'idle':'ended';if(reset)clear();render();if(old)try{await old.end();}catch{/* disconnected */}}
+ async function fail(text:string){await stop();state='error';feedback.textContent=text;render();}
+ async function begin(){if(mode!=='idle'||disposed)return;clear();mode='live';stateTo('connecting');const attempt=++epoch;
+ try{const provider=options.provider||configuredProvider();const connected=await provider.start(entry,services,{state:s=>{if(attempt===epoch)stateTo(s);},message:(r,t)=>{if(attempt===epoch){message(r,t);render();}},card:c=>{if(attempt===epoch){showCard(c);render();}},error:()=>{if(attempt===epoch)void fail('Se perdió la conexión. Puedes seguir por escrito.');}},true);
+ if(attempt!==epoch){await connected.end();return;}session=connected;startClock();if(state==='connecting')stateTo('listening');else render();
+ }catch{if(attempt===epoch)void fail('No pudimos iniciar la conversación. Revisa el permiso del micrófono o continúa por escrito.');}}
+ async function textMode(){await stop(true);if(disposed)return;mode='text';state='idle';message('agent',entry.kind==='safety'?'Hola, Mariana. Podemos revisar esta alerta. ¿Qué te gustaría saber?':'Hola, Mariana. ¿Cómo te puedo ayudar hoy?');suggestions.replaceChildren();
+ const questions=entry.kind==='safety'?['¿Por qué me salió esta alerta?','Sí, por favor']:['Últimamente me siento muy cansada, aunque duermo bastante.','Sí, por favor','¿Qué medicamentos tengo registrados?','¿Cuándo es mi próxima cita?'];for(const q of questions)suggestions.append(button(q,()=>submit(q),'button secondary'));startClock();render();}
+ function submit(text:string){if(!text.trim())return;input.value='';if(mode==='live'&&session){try{session.send(text);}catch{void fail('Se perdió la conexión.');}return;}if(mode!=='text')return;message('user',text);const answer=respond(text,entry,services,pending);pending=answer.pending;message('agent',answer.text);if(answer.card)showCard(answer.card);render();}
+ form.addEventListener('submit',e=>{e.preventDefault();submit(input.value.trim());});
+ function sync(){if(!manifest||mode!=='demo')return;const t=audio.currentTime,v=atTime(manifest,t);progress.value=Math.min(1,t/manifest.duration);duration.textContent=time(t)+' / '+time(manifest.duration);const speaking=audio.paused||audio.ended?null:v.speaking;const key=JSON.stringify([v.visible,v.reveals,speaking]);if(key!==previous){previous=key;transcript.replaceChildren();cards.replaceChildren();for(const i of v.visible){const turn=script[i],row=message(turn.role,turn.text);if(i===speaking)row.classList.add('speaking');}for(const k of v.reveals)if(visuals)showCard(visuals[k]);}state=speaking!==null&&script[speaking].role==='agent'?'speaking':speaking!==null?'listening':'idle';pause.textContent=audio.paused?'Reproducir':'Pausar';render();}
+ function tick(){sync();if(mode==='demo'&&!audio.paused&&!audio.ended)frame=requestAnimationFrame(tick);}
+ audio.addEventListener('play',()=>{cancelAnimationFrame(frame);tick();});for(const name of ['pause','timeupdate','ended','seeked'])audio.addEventListener(name,sync);
+ audio.addEventListener('error',()=>{if(mode==='demo'||mode==='loading')void fail('La grabación no está disponible por ahora.');});
+ async function demo(){if(mode!=='idle'||disposed)return;clear();mode='loading';stateTo('connecting');const attempt=++epoch;
+ try{const m=await loadManifest();if(attempt!==epoch)return;
+ // The release must supply the canonical safety service. No prerecorded clinical claim without verified data.
+ const svc=cfg.demoServices?await cfg.demoServices(ctx.data):undefined;if(attempt!==epoch)return;if(!svc)throw Error('No hay evidencia disponible');const vc=demoCards(ctx.data,svc);if(!vc)throw Error('No hay evidencia disponible');
+ manifest=m;visuals=vc;audio.src=m.audio;await new Promise<void>((resolve,reject)=>{const timeout=window.setTimeout(()=>reject(Error('audio timeout')),10000);audio.addEventListener('loadedmetadata',()=>{clearTimeout(timeout);resolve();},{once:true});audio.addEventListener('error',()=>{clearTimeout(timeout);reject(Error('audio'));},{once:true});audio.load();});if(attempt!==epoch)return;
+ if(!Number.isFinite(audio.duration)||Math.abs(audio.duration-m.duration)>.15)throw Error('audio duration');
+ mode='demo';feedback.textContent='Ejemplo pregrabado · paciente ficticia · no es una llamada en vivo.';sync();await audio.play();
+ }catch{if(attempt===epoch)void fail('La demostración de audio aún no está disponible. Puedes conversar por escrito.');}}
+ root.append(hero,main,notice,feedback,fallback,transcript,cards,playback,controls,suggestions,form,audio);
+ const observer=new MutationObserver(()=>{if(root.isConnected)mounted=true;else if(mounted){disposed=true;observer.disconnect();void stop(true);}});observer.observe(document.body,{childList:true,subtree:true});render();return root;
 };}
 export const view=createVoiceView();
