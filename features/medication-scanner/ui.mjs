@@ -2,7 +2,7 @@ import { medicationCore as C } from './core.mjs';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b};
 const labels={interaction:'Interacción documentada',contraindication:'Contraindicación',precaution:'Precaución',insufficient:'Información insuficiente'};
-export function mountMedicationScanner(root,{storage=localStorage,patientId='mariana-demo',conditions=[],recognitionAdapter=C.demoAdapter,safetyAdapter,onExplain,onChange}={}){
+export function mountMedicationScanner(root,{storage=localStorage,patientId='mariana-demo',conditions=[],recognitionAdapter=C.demoAdapter,safetyAdapter,onExplain,onChange,previewOnly=false}={}){
  const store=C.store(storage,patientId);
  let view='list',draft=C.empty(),checked=false,result=null,photo=null,photoURL='',demo=false,controller,stream,epoch=0,error='',filter='active',search='',busy=false,disposed=false;
  const shell=el('section',undefined,'ms-shell');root.append(shell);
@@ -36,8 +36,8 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
   else if(photoURL){const img=el('img');img.src=photoURL;img.alt=demo?'Caja ficticia de ibuprofeno 400 mg':'Foto seleccionada';preview.append(img)}
   else{preview.append(el('span','▣','ms-camera-icon'),el('p','Coloca el empaque dentro del encuadre'))}
   const file=el('input');file.type='file';file.accept='image/*';file.setAttribute('aria-label','Subir una foto');file.addEventListener('change',()=>setFile(file.files?.[0]));
-  const a=el('div',undefined,'ms-actions');a.append(button(photoURL?'Retomar foto':'Abrir cámara',camera),button(photoURL?'Reemplazar foto':'Subir foto',()=>file.click()),button('Usar muestra de demostración',()=>{stop();revoke();demo=true;photoURL=new URL('./ibuprofeno-demo.svg',import.meta.url).href;error='';render()}));file.hidden=true;shell.append(file,a);
-  if(demo)shell.append(el('p','Modo demostración · Imagen ficticia. Reconocimiento simulado, sin IA en vivo.','ms-note'));
+  const a=el('div',undefined,'ms-actions');if(!previewOnly)a.append(button(photoURL?'Retomar foto':'Abrir cámara',camera),button(photoURL?'Reemplazar foto':'Subir foto',()=>file.click()));a.append(button('Usar muestra de demostración',()=>{stop();revoke();demo=true;photoURL=new URL('./ibuprofeno-demo.svg',import.meta.url).href;error='';render()}));file.hidden=true;shell.append(file,a);
+  if(previewOnly)shell.append(el('p','Esta vista pública usa únicamente el empaque ficticio incluido. No subas información real.','ms-note'));if(demo)shell.append(el('p','Modo demostración · Imagen ficticia. Reconocimiento simulado, sin IA en vivo.','ms-note'));
   if(busy){const scanning=el('div','Analizando empaque…','ms-scanning');scanning.setAttribute('role','status');shell.append(scanning)}
   else if(photoURL)shell.append(button('Analizar medicamento',async()=>{stop();controller=new AbortController();const token=epoch;busy=true;error='';render();try{const [data]=await Promise.all([C.recognize({file:photo,demo,signal:controller.signal},demo?C.demoAdapter:recognitionAdapter),new Promise(resolve=>setTimeout(resolve,650))]);if(token!==epoch)return;draft=data;busy=false;view='edit';render()}catch(e){if(token===epoch){busy=false;fail(e)}}},'primary'));
   shell.append(button('Capturar datos manualmente',()=>go('edit')),button('Cancelar',()=>go('list')));
