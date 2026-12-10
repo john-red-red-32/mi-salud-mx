@@ -18,4 +18,6 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm run build
+      - run: npm --prefix integration-reference install --ignore-scripts
+      - run: npm --prefix integration-reference run build
       - run: node --test tests/voice-canonical.test.mjs
