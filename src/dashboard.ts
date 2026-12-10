@@ -2,7 +2,7 @@ import type {FeatureContext} from './features/shared.js';
 import type {Store,Medication} from './contracts.js';
 import {el,button,modal,trend} from './ui.js';
 import {formatDate,sleepSummary} from './demo.js';
-import {priorityLabs,repeats,repeatLabel,daysUntil,today} from './features/records/lab-experience.js';
+import {priorityLabs,repeats,repeatLabel,daysUntil} from './features/records/lab-experience.js';
 import {labDetail,repeatDetails,directionSymbol,statusHeadline} from './features/records/lab-view.js';
 import {confirmed,refill,medicationSchedule,state,DEMO_NOW} from './features/appointments/service.js';
 import {feed,usable} from './features/research/service.js';
