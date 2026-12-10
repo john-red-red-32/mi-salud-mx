@@ -1,2 +1,34 @@
-# Design system
-Consumer wellness, warm and calm. Mi Salud; Tu salud, en un solo lugar. Sage #315b48; ink #233a30; muted #52675c; ivory #f8f6ef; card #fffefa; border #e3e6dd. Georgia headings, system sans body; no remote fonts/assets. Rounded corners 10–26px, whitespace, restrained icons. Use ui.el, button, card, alert, empty, loading, field, modal and trend. Primary buttons >=44px, visible keyboard focus, native dialog, aria-current, reduced motion. Desktop sidebar, toggle menu below 760px, cards stack on phones. Avoid colour-only status; label mock data and uncertainty; charts not diagnostic. Mexican Spanish throughout.
+# Mi Salud — global visual standard
+Consumer health, calm and personal. **Tu salud, en un solo lugar.** The dashboard establishes the visual language for every feature. This is a fictional Deskathon prototype; design never changes clinical classification or the underlying evidence.
+
+## Canonical tokens
+Use `design-system.css` as the last shared stylesheet (after legacy feature styles and `health.css`). `src/design.ts` owns the category-to-route mapping and stroke icons. Never hard-code a second brand palette.
+
+| Category | Surface | Accent | Readable text |
+| --- | --- | --- | --- |
+| Brand | #F7F5EE | #32634F | #294C3D |
+| Labs | #E3EDE5 | #527D68 | #375B49 |
+| Appointments and consultation | #E5EDF5 | #5B7896 | #405D79 |
+| Medication and prescriptions | #F2E9D7 | #96713B | #795A2B |
+| Research / specialist studies | #EDE6F2 | #877297 | #635174 |
+| Activity and sleep | #E2EEEE | #527F82 | #365F62 |
+| Medical history | #EEE7DE | #927D69 | #685744 |
+
+Use `--mi-*` tokens and `--category-bg`, `--category-accent`, `--category-ink` inherited from `data-category`. The app sets them on the main route; nested components may explicitly override a category, e.g. a laboratory provider in commercial services. Use deeper category text for contrast; the supplied accents are decorative, not default small text. Voice and profile use the sage/lab family. Commercial cards use the service category. 
+Clinical attention is independent of navigation: `--mi-warning-*` and `--mi-danger-*` are reserved for actual findings or errors; use `alert(message, 'warning'|'danger')` only when warranted. The default alert is informative. A missing-data or simulated-data message is not proof of safety or a clinical warning. Always show status in text as well as colour.
+
+## Components and layout
+- Use `ui.el`, `card`, `button`, `field`, `alert`, `modal`, `trend`, `iconButton`, `categoryChip`, `portrait`, and `actionMenu`. `lineIcon` provides the common 24px SVG stroke language. Icons with actions have accessible names and visible keyboard focus.
+- Georgia headings and system sans body; no remote fonts or external image dependencies. Use restrained 18px cards, 11–14px controls, 12px gaps, 44px primary/action targets, soft borders, subtle shadows. No decorative warning colours.
+- Use compact two-column mobile grids for metrics, small summary cards and medication list cards where space allows; keep dense forms, clinical explanations, calendars, long provider descriptions and detailed records full width. At <=330px simplify grids. Desktop sidebar and mobile menu remain available.
+- Header search navigates sections; plus opens existing scan/document/appointment actions. Bell opens the existing notification centre. Do not duplicate data or create a second action handler.
+- Keep primary tasks visible; use native details for filters, secondary menus and chronological history. Native dialog provides keyboard focus and desktop popup/mobile bottom sheet. Preserve all consent, evidence, confirmation and error messages.
+- Use the bundled fictional Mariana portrait consistently; this asset is currently an illustration, not a photograph. Do not represent a real person as the patient.
+- Charts show recorded data with units and accessible descriptions. Never assign clinical severity from a design colour or an upward/downward trend. Keep clinical alerts traceable and commercial actions optional.
+- Mexican Spanish throughout. Respect reduced-motion preferences; no essential information depends on animation. No horizontal scrolling on ordinary mobile widths.
+
+## Integration contract
+Feature owners keep existing route IDs, services and shared Store. Prefer shared components and category-scoped CSS rather than duplicating global rules. New standalone feature CSS must consume the shared tokens or include a local fallback for standalone demos; avoid overriding global button, dialog and alert semantics. Coordinate changes to shared app/build files with the integration branch; do not replace the current build asset list. Preserve the original feature branches and master draft PR.
+
+## Verification
+`npm run check` includes unit, type, lint and build checks. `tests/design-system-browser.mjs` exercises route categories, accessible navigation, disclosures, and screenshots at mobile and desktop widths; the existing integrated browser tests verify the clinical, appointment, research and commercial handoffs. Review the current Cloudflare preview commit, not a stale cached deployment.
