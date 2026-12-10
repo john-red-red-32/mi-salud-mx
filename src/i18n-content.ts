@@ -1,0 +1,112 @@
+export const additionalMessages=`
+ZED1227: estudiar cómo reducir el daño intestinal|ZED1227: studying how to reduce intestinal damage|ZED1227 : étudier comment réduire les lésions intestinales
+Ensayo aleatorizado con placebo|Randomised placebo-controlled trial|Essai randomisé contrôlé par placebo
+163 adultos con enfermedad celíaca controlada|163 adults with controlled coeliac disease|163 adultes atteints de maladie cœliaque contrôlée
+Bloquear una enzima intestinal (TG2) que participa en la respuesta al gluten.|Blocking an intestinal enzyme (TG2) involved in the response to gluten.|Bloquer une enzyme intestinale (TG2) impliquée dans la réponse au gluten.
+Durante seis semanas de exposición controlada al gluten, el daño observado en el intestino delgado fue menor en los grupos que recibieron el compuesto que en el grupo placebo.|During six weeks of controlled gluten exposure, observed small-intestinal damage was lower in the groups receiving the compound than in the placebo group.|Pendant six semaines d'exposition contrôlée au gluten, les lésions observées dans l'intestin grêle étaient moindres dans les groupes recevant le composé que dans le groupe placebo.
+Explora una posible protección adicional frente a la exposición al gluten.|Explores possible additional protection against gluten exposure.|Explore une éventuelle protection supplémentaire face à l'exposition au gluten.
+Ensayo preliminar, corto y bajo condiciones controladas. No demuestra que sea seguro consumir gluten ni que el compuesto sea un tratamiento disponible.|Short preliminary trial under controlled conditions. It does not establish that eating gluten is safe or that the compound is an available treatment.|Essai préliminaire court et mené dans des conditions contrôlées. Il ne démontre ni que consommer du gluten est sans danger ni que le composé constitue un traitement disponible.
+Estudio internacional; aplicabilidad en México no confirmada.|International study; applicability in Mexico not confirmed.|Étude internationale ; applicabilité au Mexique non confirmée.
+TAK-101: investigar la tolerancia inmunológica al gluten|TAK-101: investigating immune tolerance to gluten|TAK-101 : étudier la tolérance immunitaire au gluten
+Ensayos fase I y IIa; fase IIa aleatorizada con placebo|Phase I and IIa trials; randomised placebo-controlled phase IIa|Essais de phase I et IIa ; phase IIa randomisée contrôlée par placebo
+Adultos con enfermedad celíaca|Adults with coeliac disease|Adultes atteints de maladie cœliaque
+Usar partículas diminutas para modificar la respuesta de ciertas células inmunitarias al gluten.|Using tiny particles to modify the response of certain immune cells to gluten.|Utiliser de minuscules particules pour modifier la réponse de certaines cellules immunitaires au gluten.
+Los investigadores observaron una disminución de la activación inmunitaria específica del gluten en el estudio de fase IIa.|Researchers observed reduced gluten-specific immune activation in the phase IIa study.|Les chercheurs ont observé une diminution de l'activation immunitaire spécifique au gluten dans l'étude de phase IIa.
+Explora un mecanismo distinto a degradar el gluten en el estómago.|Explores a mechanism other than breaking down gluten in the stomach.|Explore un mécanisme différent de la dégradation du gluten dans l'estomac.
+Resultados iniciales; no establecen protección duradera ni eficacia en la vida diaria. No reemplaza una dieta sin gluten.|Early results; they do not establish lasting protection or everyday effectiveness. This does not replace a gluten-free diet.|Résultats initiaux ; ils n'établissent ni une protection durable ni une efficacité au quotidien. Ne remplace pas un régime sans gluten.
+Participación de Takeda en la investigación; consultar declaración original.|Takeda participated in the research; see the original disclosure.|Participation de Takeda à la recherche ; consulter la déclaration originale.
+Latiglutenasa: un estudio que no encontró beneficio|Latiglutenase: a study that found no benefit|Latigluténase : une étude n'ayant pas montré de bénéfice
+494 personas con síntomas moderados o graves en Norteamérica y Europa|494 people with moderate or severe symptoms in North America and Europe|494 personnes présentant des symptômes modérés ou sévères en Amérique du Nord et en Europe
+Ensayo fase II con placebo, doble ciego|Double-blind placebo-controlled phase II trial|Essai de phase II en double aveugle contrôlé par placebo
+Evaluar enzimas que degradan fragmentos de gluten.|Assessing enzymes that break down gluten fragments.|Évaluer des enzymes qui dégradent les fragments de gluten.
+No se detectó una mejora frente a placebo en la atrofia de las vellosidades intestinales ni en los síntomas.|No improvement over placebo was detected in intestinal villous atrophy or symptoms.|Aucune amélioration par rapport au placebo n'a été détectée concernant l'atrophie villositaire intestinale ou les symptômes.
+Un resultado negativo ayuda a entender qué todavía no funciona.|A negative result helps identify what does not yet work.|Un résultat négatif aide à comprendre ce qui ne fonctionne pas encore.
+Población y diseño distintos a los del ensayo de exposición controlada de 2022; no se pueden comparar directamente.|Population and design differ from the 2022 controlled-exposure trial; direct comparison is not possible.|Population et méthodologie différentes de l'essai d'exposition contrôlée de 2022 ; comparaison directe impossible.
+Latiglutenasa: señales de protección intestinal, con límites|Latiglutenase: signs of intestinal protection, with limitations|Latigluténase : signes de protection intestinale, avec des limites
+Ensayo fase II, doble ciego, con placebo|Double-blind placebo-controlled phase II trial|Essai de phase II en double aveugle contrôlé par placebo
+Personas con enfermedad celíaca bajo exposición controlada durante seis semanas|People with coeliac disease under controlled exposure for six weeks|Personnes atteintes de maladie cœliaque exposées dans des conditions contrôlées pendant six semaines
+Dos enzimas para descomponer gluten antes de que llegue al intestino.|Two enzymes to break down gluten before it reaches the intestine.|Deux enzymes pour dégrader le gluten avant son arrivée dans l'intestin.
+El cambio medio del indicador principal de daño intestinal fue −0.04 con el compuesto y −0.35 con placebo (p=0.057); no alcanzó el umbral habitual de significancia. Un indicador secundario de células inflamatorias sí mostró diferencia (p=0.018).|The mean change in the primary intestinal damage measure was −0.04 with the compound and −0.35 with placebo (p=0.057); it did not reach the usual significance threshold. A secondary inflammatory cell measure did show a difference (p=0.018).|La variation moyenne du critère principal de lésion intestinale était de −0,04 avec le composé et −0,35 avec le placebo (p=0,057) ; elle n'a pas atteint le seuil habituel de significativité. Un critère secondaire portant sur les cellules inflammatoires a montré une différence (p=0,018).
+Permite explorar si ciertas enzimas pueden limitar parte de la respuesta al gluten.|Explores whether certain enzymes may limit part of the response to gluten.|Permet d'explorer si certaines enzymes peuvent limiter une partie de la réponse au gluten.
+El resultado principal no fue concluyente; el estudio de 2016 tampoco encontró beneficio en otra población. No demuestra que sea seguro consumir gluten.|The primary result was inconclusive; the 2016 study also found no benefit in another population. It does not establish that eating gluten is safe.|Le résultat principal n'était pas concluant ; l'étude de 2016 n'a pas non plus montré de bénéfice dans une autre population. Cela ne démontre pas que consommer du gluten est sans danger.
+Ensayo registrado: ZED1227 en personas con síntomas persistentes|Registered trial: ZED1227 in people with persistent symptoms|Essai enregistré : ZED1227 chez des personnes présentant des symptômes persistants
+Evaluar eficacia y tolerabilidad en personas con síntomas a pesar de una dieta sin gluten.|Assessing efficacy and tolerability in people with symptoms despite a gluten-free diet.|Évaluer l'efficacité et la tolérance chez les personnes présentant des symptômes malgré un régime sans gluten.
+Es un registro de ensayo; esta ficha no contiene resultados de eficacia verificados.|This is a trial registration; this summary contains no verified efficacy results.|Il s'agit d'un enregistrement d'essai ; cette fiche ne contient aucun résultat d'efficacité vérifié.
+Muestra cómo se investiga un compuesto en una población distinta.|Shows how a compound is being studied in a different population.|Montre comment un composé est étudié dans une population différente.
+No establece eficacia ni elegibilidad individual. Estado y sede reproducidos de registros indexados; confirma directamente en el registro oficial antes de considerar participar.|Does not establish efficacy or individual eligibility. Status and site are reproduced from indexed records; confirm directly in the official registry before considering participation.|N'établit ni l'efficacité ni l'éligibilité individuelle. Statut et site reproduits à partir de registres indexés ; vérifiez directement dans le registre officiel avant d'envisager de participer.
+En reclutamiento según ficha del 2 de abril de 2026; no confirmado en vivo|Recruiting according to the 2 April 2026 record; not confirmed live|Recrutement en cours selon la fiche du 2 avril 2026 ; non confirmé en direct
+Solna, Suecia (sede registrada; sin sede mexicana verificada)|Solna, Sweden (registered site; no verified Mexican site)|Solna, Suède (site enregistré ; aucun site mexicain vérifié)
+Personas con enfermedad celíaca y síntomas persistentes a pesar de dieta sin gluten; revisar criterios completos.|People with coeliac disease and persistent symptoms despite a gluten-free diet; review full criteria.|Personnes atteintes de maladie cœliaque avec symptômes persistants malgré un régime sans gluten ; consulter les critères complets.
+Suecia; no se verificaron sedes en México.|Sweden; no sites in Mexico were verified.|Suède ; aucun site au Mexique n'a été vérifié.
+Enfermedad celíaca|Coeliac disease|Maladie cœliaque
+No hay registros de sueño disponibles.|No sleep records are available.|Aucune donnée de sommeil disponible.
+No hay información de ronquidos disponible.|No snoring information is available.|Aucune information sur les ronflements disponible.
+No se pueden combinar registros reales y simulados.|Real and simulated records cannot be combined.|Les données réelles et simulées ne peuvent pas être combinées.
+Algunas noches no tienen información de ronquidos.|Some nights have no snoring information.|Certaines nuits ne comportent pas de données sur les ronflements.
+La sincronización de actividad no es reciente.|Activity synchronisation is not recent.|La synchronisation de l'activité n'est pas récente.
+No hay resultados confirmados de hemoglobina disponibles.|No confirmed haemoglobin results are available.|Aucun résultat d'hémoglobine confirmé n'est disponible.
+Hay resultados contradictorios pendientes de revisión.|Conflicting results are awaiting review.|Des résultats contradictoires restent à vérifier.
+Estos datos no permiten determinar la causa de tus síntomas.|These data cannot establish the cause of your symptoms.|Ces données ne permettent pas de déterminer la cause de vos symptômes.
+La duración registrada no demuestra una buena calidad del sueño. Los ronquidos por sí solos no establecen un trastorno respiratorio.|Recorded duration does not demonstrate good sleep quality. Snoring alone does not establish a breathing disorder.|La durée enregistrée ne démontre pas une bonne qualité de sommeil. Les ronflements seuls ne permettent pas d'établir un trouble respiratoire.
+Las mediciones de dispositivos de consumo no equivalen a estudios clínicos.|Consumer device measurements are not equivalent to clinical studies.|Les mesures d'appareils grand public ne sont pas équivalentes à des examens cliniques.
+¿Sería útil revisar la calidad de mi sueño y los ronquidos que se han registrado?|Would it be useful to review my sleep quality and the recorded snoring?|Serait-il utile d'examiner la qualité de mon sommeil et les ronflements enregistrés ?
+¿Sería útil revisar la calidad de mi sueño?|Would it be useful to review my sleep quality?|Serait-il utile d'examiner la qualité de mon sommeil ?
+¿Qué importancia podría tener el cambio en mis niveles de hemoglobina?|What might the change in my haemoglobin levels mean?|Que pourrait signifier l'évolution de mon taux d'hémoglobine ?
+Datos de actividad simulados.|Simulated activity data.|Données d'activité simulées.
+Observaciones para tu consulta|Observations for your consultation|Observations pour votre consultation
+Te preparé un resumen para llevar a tu consulta.|I've prepared a summary to take to your consultation.|J'ai préparé un résumé à apporter à votre consultation.
+Claro. Te preparé una pregunta.|Of course. I've prepared a question for you.|Bien sûr. J'ai préparé une question pour vous.
+Pregunta para tu farmacéutico|Question for your pharmacist|Question à votre pharmacien
+No pude consultar esa información por ahora.|I could not retrieve that information right now.|Je n'ai pas pu consulter ces informations pour le moment.
+Esa función aún no está disponible.|That feature is not available yet.|Cette fonction n'est pas encore disponible.
+No tengo información confirmada sobre eso.|I don't have confirmed information about that.|Je n'ai pas d'informations confirmées à ce sujet.
+¿Qué te gustaría revisar?|What would you like to review?|Que souhaitez-vous examiner ?
+Eso podría requerir atención inmediata. Busca ayuda médica de urgencia ahora; en México puedes llamar al 911.|That may require immediate attention. Seek urgent medical help now; in Mexico you can call 911.|Cela pourrait nécessiter une prise en charge immédiate. Demandez une aide médicale urgente maintenant ; au Mexique, vous pouvez appeler le 911.
+Solo puedo ayudarte con la información de tu propio perfil, sin recomendaciones comerciales.|I can only help with information in your own profile, without commercial recommendations.|Je peux uniquement vous aider avec les informations de votre propre profil, sans recommandation commerciale.
+No puedo confirmar un diagnóstico ni indicarte cambios o autorizaciones de medicamentos. Puedo ayudarte a revisar tus datos registrados y preparar una pregunta para tu médico o farmacéutico.|I cannot confirm a diagnosis or tell you to change or approve medication use. I can help you review recorded data and prepare a question for your doctor or pharmacist.|Je ne peux pas confirmer un diagnostic ni vous indiquer de modifier ou d'autoriser un médicament. Je peux vous aider à examiner les données enregistrées et à préparer une question pour votre médecin ou pharmacien.
+No voy a modificar tus registros desde esta conversación. Puedes revisarlos y confirmar los cambios en la sección correspondiente.|I won't modify your records from this conversation. You can review and confirm changes in the relevant section.|Je ne modifierai pas vos dossiers depuis cette conversation. Vous pouvez les consulter et confirmer les modifications dans la rubrique correspondante.
+Está bien. ¿Quieres revisar algo más?|All right. Would you like to review anything else?|D'accord. Souhaitez-vous examiner autre chose ?
+¿Quieres que te ayude a preparar una pregunta?|Would you like help preparing a question?|Souhaitez-vous que je vous aide à préparer une question ?
+¿Quieres que reúna esta información en un resumen?|Would you like me to put this information into a summary?|Souhaitez-vous que je rassemble ces informations dans un résumé ?
+Abre la alerta específica para que pueda explicarte esa información.|Open the specific alert so I can explain that information.|Ouvrez l'alerte concernée pour que je puisse vous expliquer ces informations.
+Puedo revisar una alerta específica, tus medicamentos, citas o información registrada de sueño y laboratorio. ¿Qué quieres consultar?|I can review a specific alert, your medications, appointments, or recorded sleep and laboratory information. What would you like to look at?|Je peux examiner une alerte précise, vos médicaments, rendez-vous ou données de sommeil et de laboratoire enregistrées. Que souhaitez-vous consulter ?
+Audio original en español de México.|Original audio in Mexican Spanish.|Audio original en espagnol du Mexique.
+La conversación en vivo está configurada en español de México.|Live conversation is configured in Mexican Spanish.|La conversation en direct est configurée en espagnol du Mexique.
+Copiado.|Copied.|Copié.
+Sin horario confirmado.|No confirmed schedule.|Aucun horaire confirmé.
+Panel de laboratorio integral|Comprehensive laboratory panel|Bilan biologique complet
+Control de laboratorio de muestra|Sample laboratory follow-up|Contrôle biologique d'exemple
+hematologia|Haematology|Hématologie
+gastroenterologia|Gastroenterology|Gastro-entérologie
+endocrinologia|Endocrinology|Endocrinologie
+cardiologia|Cardiology|Cardiologie
+general|General medicine|Médecine générale
+otra|Other|Autre
+hematología|Haematology|Hématologie
+Hematología|Haematology|Hématologie
+Gastroenterología|Gastroenterology|Gastro-entérologie
+Endocrinología|Endocrinology|Endocrinologie
+Cardiología|Cardiology|Cardiologie
+Medicina general|General medicine|Médecine générale
+Medicina interna|Internal medicine|Médecine interne
+Neumología|Respiratory medicine|Pneumologie
+Dermatología|Dermatology|Dermatologie
+Química sanguínea|Blood chemistry|Biochimie sanguine
+Perfil tiroideo|Thyroid profile|Bilan thyroïdien
+Perfil de lípidos|Lipid profile|Bilan lipidique
+Estudios generales|General tests|Analyses générales
+Recoger en sucursal|Collect in branch|Retrait en pharmacie
+Entrega sujeta a validación|Delivery subject to confirmation|Livraison sous réserve de confirmation
+Toma en sucursal|Sample collection in branch|Prélèvement sur place
+Resultados digitales|Digital results|Résultats numériques
+Presencial|In person|En présentiel
+Virtual|Remote|À distance
+Mi Salud Plus|Mi Salud Plus|Mi Salud Plus
+MEMBRESÍA FICTICIA|FICTIONAL MEMBERSHIP|ABONNEMENT FICTIF
+Gratis: alertas de seguridad y fuentes verificadas, medicamentos, expediente y funciones básicas.|Free: safety alerts and verified sources, medications, medical file and basic features.|Gratuit : alertes de sécurité et sources vérifiées, médicaments, dossier médical et fonctions de base.
+Plus: almacenamiento ampliado, seguimiento de investigación, voz adicional y visualizaciones avanzadas. Funciones propuestas; no se desbloquean servicios reales.|Plus: expanded storage, research tracking, additional voice and advanced charts. Proposed features; no real services are unlocked.|Plus : stockage étendu, suivi de la recherche, voix supplémentaire et graphiques avancés. Fonctionnalités proposées ; aucun service réel n'est débloqué.
+Probar Plus (sin cobro)|Try Plus (no charge)|Essayer Plus (sans frais)
+Volver a Gratis (demo)|Return to Free (demo)|Revenir à Gratuit (démo)
+Plus simulado activo|Simulated Plus active|Plus simulé actif
+Plan Gratis · seguridad siempre disponible|Free plan · safety always available|Offre gratuite · sécurité toujours disponible
+`.trim();
