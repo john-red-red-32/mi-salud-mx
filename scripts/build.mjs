@@ -1,3 +1,4 @@
-import {copyFile, mkdir} from 'node:fs/promises';
+import {copyFile, mkdir, cp} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});
 for(const file of ['index.html','styles.css']) await copyFile(file,`dist/${file}`);
+await cp('assets/voice','dist/assets/voice',{recursive:true});

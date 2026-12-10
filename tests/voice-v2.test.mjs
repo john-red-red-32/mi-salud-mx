@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateManifest,atTime,demoCards,script} from '../dist/src/features/voice/dialogue.js';
+import {makeDemoServices} from '../dist/src/features/voice/engine.js';
+import {seed} from '../dist/src/demo.js';
+const fixture=()=>({version:1,provider:'elevenlabs',audio:'/assets/voice/test.wav',duration:10,voices:{user:'test-a',agent:'test-b'},cues:script.map((_,i)=>({turn:i,start:i,end:i+.9})),reveals:[{key:'medications',at:1.2},{key:'interaction',at:1.7},{key:'question',at:7.2}]});
+test('manifest accepts ordered cues and exact distinct speakers',()=>assert.deepEqual(validateManifest(fixture()),fixture()));
+test('overlap and duplicate voice fail closed',()=>{const x=fixture();x.cues[1].start=.2;assert.throws(()=>validateManifest(x));const y=fixture();y.voices.agent=y.voices.user;assert.throws(()=>validateManifest(y));});
+test('external assets and wrong card timing rejected',()=>{const x=fixture();x.audio='https://elsewhere.test/a.mp3';assert.throws(()=>validateManifest(x));const y=fixture();y.reveals[2].at=8.2;assert.throws(()=>validateManifest(y));});
+test('clock reveals only spoken turns, correct speaker, gaps, restart and clinical cues',()=>{const m=validateManifest(fixture());assert.deepEqual(atTime(m,.3),{visible:[0],speaking:0,reveals:[]});assert.equal(atTime(m,.95).speaking,null);assert.deepEqual(atTime(m,1.3).reveals,['medications']);assert.equal(atTime(m,1.8).speaking,1);assert.deepEqual(atTime(m,7.4).reveals,['medications','interaction','question']);assert.equal(atTime(m,10).visible.length,10);assert.equal(atTime(m,0).visible.length,1);});
+test('demo cards preserve verified reference and actual confirmed strengths',()=>{const d=structuredClone(seed);const c=demoCards(d,makeDemoServices(d,'safety'));assert.match(c.medications.body,/warfarina 5 mg/i);assert.match(c.interaction.body,/sangrado/);assert.equal(c.question.url,c.interaction.url);assert.match(c.medications.body,/Sin indicaciones/);});
+test('demo refuses missing warfarin, unconfirmed records and unavailable evidence',()=>{const d=structuredClone(seed);d.medications[0].ingredients[0].confirmedAt='';assert.equal(demoCards(d,makeDemoServices(d,'safety')),null);assert.equal(demoCards(seed,makeDemoServices(seed)),null);});
+test('demo never adds candidate or changes prescription',()=>{const d=structuredClone(seed),before=structuredClone(d);demoCards(d,makeDemoServices(d,'safety'));assert.deepEqual(d,before);});
