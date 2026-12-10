@@ -13,7 +13,7 @@ function source(p:ResearchItem){const a=el('a','', 'Consultar fuente original �
 export const view:FeatureView=ctx=>{
  const data=ctx.data,s=state(data),root=el('div','stack');
  const interests=followed(data),unread=feed(publications,data,{unread:true}).length;
- const header=card(el('span','eyebrow','CIENCIA A TU RITMO'),el('h2','','Mi radar de salud'),el('p','muted','Sigue los temas que te importan. Elegir un tema no significa que tengas esa condición.'),alert('Biblioteca de demostración sin conexión · referencias revisadas el 10 de diciembre de 2026. No es una búsqueda en vivo.'),el('p','',unread+' publicaciones o registros sin leer'));
+ const header=card(el('span','eyebrow','CIENCIA A TU RITMO'),el('h2','','Mi radar de salud'),el('p','muted','Sigue los temas que te importan. Elegir un tema no significa que tengas esa condición.'),el('p','muted','Biblioteca sin conexión · revisada el 10 dic 2026. No es una búsqueda en vivo.'),el('p','',unread+' publicaciones o registros sin leer'));
  const topicField=field('Buscar temas de salud','');topicField.input.placeholder='Ej. celíaca, gluten, migraine';const topicList=el('div','actions');
  function paintTopics(){topicList.replaceChildren();for(const t of topicSearch(topicField.input.value)){const on=interests.some(i=>i.id===t[0]);const b=button((on?'✓ ':'＋ ')+t[1],()=>{void ctx.update(d=>follow(d,t[0],!on));},on?'button':'button secondary');b.setAttribute('aria-pressed',String(on));topicList.append(b);}if(!topicList.childElementCount)topicList.append(el('p','muted','No encontramos ese tema.'));}
  topicField.input.addEventListener('input',paintTopics);paintTopics();
