@@ -26,12 +26,13 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node tests/deskathon-preview-browser.mjs
           node tests/health-ux-browser.mjs
+          node tests/design-system-browser.mjs
       - name: Hosted branch preview browser walkthrough
         env:
           DESKATHON_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
         run: |
           for i in {1..8}; do
-            if node tests/deskathon-preview-browser.mjs && node tests/health-ux-browser.mjs; then exit 0; fi
+            if node tests/deskathon-preview-browser.mjs && node tests/health-ux-browser.mjs && node tests/design-system-browser.mjs; then exit 0; fi
             sleep 15
           done
           exit 1
@@ -40,4 +41,6 @@ jobs:
         if: always()
         with:
           name: health-ux-screenshots
-          path: health-ux-screenshots/
+          path: |
+            health-ux-screenshots/
+            design-system-screenshots/
