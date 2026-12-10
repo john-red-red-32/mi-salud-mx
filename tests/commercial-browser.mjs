@@ -23,7 +23,7 @@ try{
  await confirm.click();await page.getByText(/Disponibilidad simulada; sujeta/).waitFor();
  await page.goto(url+'#/partnerDemo');
  await page.getByRole('button',{name:'Simular operación completada'}).waitFor();
- const metric=label=>page.locator('section.card').filter({has:page.getByText(label,{exact:true})});
+ const metric=label=>page.getByText(label,{exact:true}).locator('..');
  assert.match(await metric('INGRESO MI SALUD SIMULADO').innerText(),/\$0\.00/);
  await page.getByRole('button',{name:'Simular operación completada'}).click();
  await page.getByRole('button',{name:'Simular reembolso'}).waitFor();
