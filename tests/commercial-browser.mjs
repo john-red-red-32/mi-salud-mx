@@ -13,7 +13,7 @@ try{
  await page.getByText('Reposición estimada: 2026-12-16',{exact:true}).waitFor();
  await page.getByText('Recordatorio de agenda: 2026-12-10',{exact:true}).waitFor();
  const pharmacy=page.locator('section.card').filter({has:page.getByRole('heading',{name:'Farmacia Brisa Demo',exact:true})});
- await pharmacy.getByRole('button',{name:'Elegir farmacia'}).click();
+ await pharmacy.getByRole('button',{name:'Elegir otra farmacia'}).click();await page.getByRole('dialog').getByRole('button',{name:'Seleccionada',exact:true}).click();
  await page.getByRole('button',{name:'Consultar disponibilidad',exact:true}).click();
  await page.getByRole('button',{name:'Revisar y confirmar',exact:true}).click();
  const dialog=page.getByRole('dialog');const confirm=dialog.getByRole('button',{name:'Confirmar y consultar (simulación)'});
@@ -33,10 +33,10 @@ try{
  await page.getByRole('button',{name:'Expansión',exact:true}).click();
  assert.match(await metric('INGRESO MENSUAL MI SALUD').innerText(),/\$62,050\.00/);
  await page.goto(url+'#/commercial');
- await page.getByLabel('Existencias totales después de obtener la reposición (tabletas)').fill('20');
+ await page.getByRole('button',{name:'Actualizar existencias',exact:true}).click();await page.getByLabel('Existencias totales después de obtener la reposición (tabletas)').fill('20');
  await page.getByRole('button',{name:'Registrar existencias obtenidas'}).click();
  await page.getByText('Reposición estimada: 2026-12-30',{exact:true}).waitFor();
- await page.getByRole('button',{name:'Desconectar integraciones'}).click();
+ await page.getByText('Integraciones y permisos',{exact:true}).click();await page.getByRole('button',{name:'Desconectar integraciones'}).click();
  await page.getByRole('button',{name:'Activar integraciones'}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Consultar disponibilidad',exact:true}).count(),0);
  await page.goto(url+'#/appointments');await page.getByText('20 tabletas registradas',{exact:true}).waitFor();
