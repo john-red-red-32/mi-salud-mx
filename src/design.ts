@@ -1,7 +1,7 @@
 export type Category='home'|'labs'|'appointments'|'medications'|'research'|'wearable'|'records'|'voice'|'commercial'|'profile';
 export const routeCategories:Readonly<Record<string,Category>>=Object.freeze({home:'home',labs:'labs',appointments:'appointments',medications:'medications',research:'research',wearable:'wearable',records:'records',voice:'voice',commercial:'commercial',profile:'profile',partnerDemo:'commercial'});
 export function categoryFor(route:string):Category{return Object.hasOwn(routeCategories,route)?routeCategories[route]:'home';}
-export type IconName='home'|'labs'|'appointments'|'medications'|'research'|'wearable'|'records'|'voice'|'commercial'|'profile'|'search'|'add'|'menu'|'bell'|'arrow'|'more'|'refresh'|'warning';
+export type IconName='home'|'labs'|'appointments'|'medications'|'research'|'wearable'|'records'|'voice'|'commercial'|'profile'|'search'|'add'|'menu'|'bell'|'arrow'|'more'|'refresh'|'warning'|'globe';
 const paths:Record<IconName,string[]>={
  home:['M3 10.5 12 3l9 7.5','M5 9v12h14V9','M9 21v-7h6v7'],
  labs:['M9 3h6','M10 3v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3','M7 16h10'],
@@ -20,6 +20,7 @@ const paths:Record<IconName,string[]>={
  arrow:['m9 5 7 7-7 7'],
  more:['M5 12h.1','M12 12h.1','M19 12h.1'],
  refresh:['M20 7v5h-5','M4 17v-5h5','M5 10a7 7 0 0 1 13-3l2 5','M19 14a7 7 0 0 1-13 3l-2-5'],
+ globe:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M3 12h18','M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18'],
  warning:['M12 3 2 21h20z','M12 9v5','M12 17h.1']
 };
 export function lineIcon(name:IconName){const ns='http://www.w3.org/2000/svg';const s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width','22');s.setAttribute('height','22');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');s.classList.add('mi-icon');for(const d of paths[name]){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);s.append(p);}return s;}
