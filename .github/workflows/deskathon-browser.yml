@@ -1,0 +1,43 @@
+name: Deskathon integrated browser verification
+on:
+  push:
+    branches: [integration/deskathon-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Local integrated browser walkthrough
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/deskathon-preview-browser.mjs
+          node tests/health-ux-browser.mjs
+      - name: Hosted branch preview browser walkthrough
+        env:
+          DESKATHON_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+        run: |
+          for i in {1..8}; do
+            if node tests/deskathon-preview-browser.mjs && node tests/health-ux-browser.mjs; then exit 0; fi
+            sleep 15
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: health-ux-screenshots
+          path: health-ux-screenshots/
