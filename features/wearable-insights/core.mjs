@@ -4,7 +4,7 @@ function createWearableEngine(){
  const units={sleep:"min",snoring:"night",restingHeartRate:"bpm",heartRate:"bpm",oxygen:"%",steps:"count",exercise:"min"};
  const stamp=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s)&&Number.isFinite(Date.parse(s));
  const day=s=>new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(s));
- const mins=n=>`${Math.floor(n/60)} h ${Math.round(n%60)} min`;
+ const mins=n=>{const rounded=Math.round(n);return `${Math.floor(rounded/60)} h ${rounded%60} min`;};
  function ingest(rows){
   if(!Array.isArray(rows))throw Error("invalid batch");
   const records=[],issues=[],seen=new Map(),blocked=new Set();
@@ -37,6 +37,7 @@ function createWearableEngine(){
   const accepted=ingest(batch?.status==="demo"||batch?.status==="connected"?batch.records:[]);
   const r=accepted.records.filter(x=>day(x.end)>=from&&day(x.end)<=to&&Date.parse(x.end)<=Date.parse(now));
   const nights=new Map(),snoring=new Map(),rates=new Map(),issues=[...(batch?.issues||[]),...accepted.issues];
+  if(r.some(x=>x.simulated)&&r.some(x=>!x.simulated))return {...summarize(null,{from,to,now}),status:"conflicting-sources",issues:[...issues,"mixed-real-and-demo"]};
   function insert(map,x){const k=day(x.end);if(!map.has(k))map.set(k,[]);map.get(k).push(x);}
   r.forEach(x=>{if(x.type==="sleep")insert(nights,x);if(x.type==="snoring")insert(snoring,x);if(x.type==="restingHeartRate")insert(rates,x);});
   function unique(map,k){const v=map.get(k)||[];if(v.length>1){issues.push(`multiple:${k}`);return null;}return v[0]||null;}
@@ -44,7 +45,7 @@ function createWearableEngine(){
   const average=rows=>rows.length?rows.reduce((a,x)=>a+x.value,0)/rows.length:null;
   const sleep=days.flatMap(x=>x.sleep?[x.sleep]:[]),snore=days.flatMap(x=>x.snoring?[x.snoring]:[]),hr=days.flatMap(x=>x.restingHeartRate?[x.restingHeartRate]:[]);
   const latest=r.length?new Date(Math.max(...r.map(x=>Date.parse(x.syncedAt)))).toISOString():null;
-  return {from,to,status:batch?.status||"unavailable",days,sleepNights:sleep.length,averageSleepMinutes:average(sleep),snoringKnown:snore.length,snoringPositive:snore.length?snore.filter(x=>x.value===1).length:null,averageRestingHeartRate:average(hr),lastSync:latest,stale:latest?Date.parse(now)-Date.parse(latest)>48*3600000:null,sources:[...new Set(r.map(x=>x.source))],simulated:r.length?r.every(x=>x.simulated):null,issues,records:r};
+  return {from,to,status:batch?.status||"unavailable",days,sleepNights:sleep.length,averageSleepMinutes:average(sleep),snoringKnown:snore.length,snoringPositive:snore.length?snore.filter(x=>x.value===1).length:null,averageRestingHeartRate:average(hr),lastSync:latest,stale:latest?Date.parse(now)-Date.parse(latest)>48*3600000:null,sources:[...new Set(r.map(x=>x.source))],simulated:r.length?r.every(x=>x.simulated):null,mixedSources:r.some(x=>x.simulated)&&r.some(x=>!x.simulated),issues,records:r};
  }
  function labTrend(rows){
   const valid=(Array.isArray(rows)?rows:[]).filter(x=>x&&x.confirmed===true&&x.analyte==="hemoglobin"&&x.unit==="g/dL"&&typeof x.value==="number"&&Number.isFinite(x.value)&&x.value>0&&x.value<=30&&typeof x.id==="string"&&!!x.id&&typeof x.source==="string"&&!!x.source&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Number.isFinite(Date.parse(x.date)));
@@ -56,8 +57,9 @@ function createWearableEngine(){
  }
  function contextualInsight({reportedConcern=concern,wearables,labs=[],medications=[],safetyFindings=[],events=[]}={}){
   const trend=labTrend(labs),s=wearables||summarize(null),missing=[],observations=[],questions=[];
-  if(s.averageSleepMinutes!==null){observations.push(`Tiempo de sueño promedio registrado: ${mins(s.averageSleepMinutes)} (${s.sleepNights} noches).`);questions.push("¿Sería útil revisar la calidad de mi sueño y los ronquidos que se han registrado?");}else missing.push("No hay registros de sueño disponibles.");
+  if(s.averageSleepMinutes!==null){observations.push(`Tiempo de sueño promedio registrado: ${mins(s.averageSleepMinutes)} (${s.sleepNights} noches).`);questions.push(s.snoringKnown&&s.snoringPositive?"¿Sería útil revisar la calidad de mi sueño y los ronquidos que se han registrado?":"¿Sería útil revisar la calidad de mi sueño?");}else missing.push("No hay registros de sueño disponibles.");
   if(s.snoringKnown)observations.push(`Ronquidos registrados en ${s.snoringPositive} de ${s.snoringKnown} noches con información.`);else missing.push("No hay información de ronquidos disponible.");
+  if(s.status==="conflicting-sources")missing.push("No se pueden combinar registros reales y simulados.");
   if(s.days.length>s.snoringKnown&&s.snoringKnown)missing.push("Algunas noches no tienen información de ronquidos.");
   if(s.stale)missing.push("La sincronización de actividad no es reciente.");
   if(trend.records.length){observations.push("Hemoglobina: "+trend.records.map(x=>`${x.date}: ${x.value} g/dL`).join("; ")+".");if(trend.change!==null){observations.push(`Cambio registrado: ${trend.change>0?"+":""}${trend.change} g/dL.`);questions.push("¿Qué importancia podría tener el cambio en mis niveles de hemoglobina?");}}else missing.push("No hay resultados confirmados de hemoglobina disponibles.");
@@ -65,8 +67,8 @@ function createWearableEngine(){
   const confirmedMeds=(Array.isArray(medications)?medications:[]).filter(x=>x?.confirmed===true&&x.archived!==true&&typeof x.id==="string").map(x=>({id:x.id,name:String(x.brand||x.name||"Medicamento confirmado")}));
   // Findings are accepted only from the trusted medication-safety adapter, never derived here.
   const findings=(Array.isArray(safetyFindings)?safetyFindings:[]).filter(x=>x?.reference?.url&&x.id&&["interaction","contraindication","precaution","duplicate"].includes(x.type)).map(x=>({id:x.id,type:x.type,reference:x.reference,explanation:x.explanation}));
-  const limitations=["Estos datos no permiten determinar la causa del cansancio.","La duración registrada no demuestra una buena calidad del sueño. Los ronquidos por sí solos no establecen un trastorno respiratorio.","Las mediciones de dispositivos de consumo no equivalen a estudios clínicos."];
-  if(!questions.length)questions.push("¿Qué información sería útil revisar sobre mi cansancio?");
+  const limitations=["Estos datos no permiten determinar la causa de tus síntomas.","La duración registrada no demuestra una buena calidad del sueño. Los ronquidos por sí solos no establecen un trastorno respiratorio.","Las mediciones de dispositivos de consumo no equivalen a estudios clínicos."];
+  if(!questions.length)questions.push("¿Qué información sería útil revisar sobre mi inquietud?");
   return {reportedConcern:String(reportedConcern),wearables:s,trend,observations,missing,limitations,questions,medications:confirmedMeds,safetyFindings:findings,events:Array.isArray(events)?events:[],sourceRecords:[...s.records,...trend.records],diagnosis:null,derivedContraindications:[]};
  }
  function consultation(i){
