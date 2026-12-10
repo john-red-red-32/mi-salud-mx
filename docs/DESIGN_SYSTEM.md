@@ -32,3 +32,6 @@ Feature owners keep existing route IDs, services and shared Store. Prefer shared
 
 ## Verification
 `npm run check` includes unit, type, lint and build checks. `tests/design-system-browser.mjs` exercises route categories, accessible navigation, disclosures, and screenshots at mobile and desktop widths; the existing integrated browser tests verify the clinical, appointment, research and commercial handoffs. Review the current Cloudflare preview commit, not a stale cached deployment.
+
+## Compact cross-app refinement
+The sidebar uses the shared fictional portrait as its primary identity, linked to profile; the wordmark is secondary. Calendar days are borderless, near-square, with explicit selected state and accessible appointment/notice counts. The medical file groups recorded documents by month, with a compact row and optional capture/filter/action disclosures. Pharmacy defaults to a fictional local preference on first initialization only, never pre-authorizes sharing, and does not overwrite a removed or disconnected preference. Keep simulated provider, payment, source and clinical limitations near the relevant action; use the shell demo indicator for general fictional-data context. Use compact-actions for paired actions and retain full-width forms where needed.
