@@ -1,3 +1,4 @@
+import {takeResearchVoiceEntry} from '../research/index.js';
 import {integratedVoiceServices} from './runtime.js';
 import type {FeatureView} from '../shared.js';
 import {el,button,card} from '../../ui.js';
@@ -57,4 +58,4 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  if(options.entry&&!options.services)services={read:()=>noData('unavailable')};
  updateSuggestions();modeChanged();return root;
 };}
-export const view=createVoiceView();
+export const view:FeatureView=ctx=>{const entry=takeResearchVoiceEntry();return createVoiceView(entry?{entry,services:integratedVoiceServices(ctx.data)}:{})(ctx);};

@@ -32,6 +32,7 @@ try {
   await btn('Ver mis observaciones').click();await has(/7 h 42 min/);await has(/5 de 7/);await has(/13\.2/);await has(/11\.2/);
   await btn('Preparar mi consulta').click();await page.getByRole('heading',{name:'Resumen para consulta'}).waitFor();
   const summary=await page.locator('textarea').last().inputValue();assert(summary.includes('13.2')&&summary.includes('11.2')&&/preguntas/i.test(summary),'consultation summary incomplete');
+  await route('research');await btn('Leer ficha').first().click();await btn('Preparar explicación con Mi Salud').click();await btn('Ir a Habla con Mi Salud').click();await btn('Iniciar conversación').click();await btn('Explícame esta publicación').click();await page.getByRole('link',{name:'Consultar referencia original'}).first().waitFor();
   await route('profile');await btn('Restablecer demostración').click();await btn('Restablecer').click();await route('home');await has(/Hola, Mariana/);
   assert.deepEqual(errors,[],'browser errors');
   console.log('PASS '+base+' '+viewport.width+'x'+viewport.height+': routes and refresh; no overflow; sample scan; confirmation; reference; contextual assistant; fatigue; summary; reset; no page errors.');
