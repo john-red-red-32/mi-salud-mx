@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm run check
-      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install chromium
       - name: Verify deployed Cloudflare preview
         env:
