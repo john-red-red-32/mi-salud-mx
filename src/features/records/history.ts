@@ -1,13 +1,13 @@
 import type {Store,MedicalDocument,LabMeasurement} from '../../contracts.js';
-import {details,confirmedLabs,provenance,trend,summary} from './service.js';
+import {details,confirmedLabs,provenance,trend} from './service.js';
 
 export type Category='labs'|'consults'|'prescriptions'|'imaging'|'history'|'other';
 export const categories:{id:Category;label:string;en:string;icon:string;bg:string;ink:string}[]=[
-{id:'labs',label:'Análisis',en:'Lab reports',icon:'flask',bg:'#e4ede3',ink:'#315b48'},
-{id:'consults',label:'Consultas médicas',en:'Consultations',icon:'stethoscope',bg:'#e7edf2',ink:'#405e76'},
-{id:'prescriptions',label:'Recetas',en:'Prescriptions',icon:'pill',bg:'#f4ecdc',ink:'#765621'},
-{id:'imaging',label:'Estudios de imagen',en:'Imaging',icon:'scan',bg:'#ede8f2',ink:'#65557a'},
-{id:'history',label:'Historial médico',en:'Medical history',icon:'heart',bg:'#eee9e1',ink:'#6c5946'},
+{id:'labs',label:'Análisis',en:'Lab reports',icon:'flask',bg:'var(--mi-labs,#e4ede3)',ink:'var(--mi-labs-ink,#315b48)'},
+{id:'consults',label:'Consultas médicas',en:'Consultations',icon:'stethoscope',bg:'var(--mi-appointments,#e7edf2)',ink:'var(--mi-appointments-ink,#405e76)'},
+{id:'prescriptions',label:'Recetas',en:'Prescriptions',icon:'pill',bg:'var(--mi-medications,#f4ecdc)',ink:'var(--mi-medications-ink,#765621)'},
+{id:'imaging',label:'Estudios de imagen',en:'Imaging',icon:'scan',bg:'var(--mi-research,#ede8f2)',ink:'var(--mi-research-ink,#65557a)'},
+{id:'history',label:'Historial médico',en:'Medical history',icon:'heart',bg:'var(--mi-records,#eee9e1)',ink:'var(--mi-records-ink,#6c5946)'},
 {id:'other',label:'Otros documentos',en:'Other documents',icon:'file',bg:'#ebede8',ink:'#4e6258'}];
 export const fold=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function category(d:MedicalDocument):Category{const f=details(d)?.confirmed;const t=fold(f?.type||'');if(t==='laboratorio'||(f?.readings.length||0)>0)return 'labs';if(t==='receta')return 'prescriptions';if(t==='imagen'||details(d)?.folders.includes('Estudios de imagen'))return 'imaging';if(t==='carta medica'||t==='consulta medica'||t==='consulta')return 'consults';if(t==='informe medico'||t==='historial medico'||!!f?.conditions.trim())return 'history';return 'other';}
@@ -29,4 +29,4 @@ export function saveContact(data:Store,c:HealthcareContact){if(!data.patient.fic
 // All stored contacts in the current fictional-only application are simulated, never dialled.
 export function contactAction(c:HealthcareContact){return c.fictional?'simulated':'unavailable';}
 export function recordVoiceData(data:Store,id:string){const doc=data.documents.find(d=>d.id===id&&d.patientId===data.patient.id&&d.classification==='confirmed'&&!!details(d));if(!doc)return null;const info=details(doc)!;const labs=recordLabs(data,id);return {id:doc.id,title:doc.title,date:doc.date,provider:info.confirmed.provider,confirmation:'patient-confirmed',labs:labs.map(l=>({id:l.id,analyte:l.analyte,value:l.value,unit:l.unit,sourceDocumentId:id,date:l.measuredAt,referenceRange:l.referenceRange,original:provenance(l)?.original,status:labStatus(l),history:trend(data,l.analyte,l.unit,'',l.measuredAt).measurements.map(x=>({date:x.measuredAt,value:x.value,unit:x.unit,sourceDocumentId:x.documentId}))})),limitations:['Datos ficticios confirmados por la paciente.','Los intervalos pertenecen al informe; un resultado fuera del intervalo no es un diagnóstico.']};}
-export function recordVoiceSummary(data:Store,id:string){return recordVoiceData(data,id)?summary(data,[id],'','¿Qué significado tienen estos resultados en mi contexto? ¿Necesito algún seguimiento?'):null;}
+export function recordVoiceSummary(data:Store,id:string){const r=recordVoiceData(data,id);return r?[r.title+' · '+r.date+' · Fuente: '+r.id,...r.labs.map(l=>l.analyte+' · '+l.value+' '+l.unit),'Preguntas para mi médico: ¿Qué significado tienen estos resultados en mi contexto? ¿Necesito algún seguimiento?','No es un diagnóstico.'].join('\n'):null;}

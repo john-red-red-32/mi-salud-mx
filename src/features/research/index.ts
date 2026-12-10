@@ -17,7 +17,7 @@ export const view:FeatureView=ctx=>{
  const topicField=field('Buscar temas de salud','');topicField.input.placeholder='Ej. celíaca, gluten, migraine';const topicList=el('div','actions');
  function paintTopics(){topicList.replaceChildren();for(const t of topicSearch(topicField.input.value)){const on=interests.some(i=>i.id===t[0]);const b=button((on?'✓ ':'＋ ')+t[1],()=>{void ctx.update(d=>follow(d,t[0],!on));},on?'button':'button secondary');b.setAttribute('aria-pressed',String(on));topicList.append(b);}if(!topicList.childElementCount)topicList.append(el('p','muted','No encontramos ese tema.'));}
  topicField.input.addEventListener('input',paintTopics);paintTopics();
- const settings=card(el('h2','','Tus temas'),topicField.node,topicList);
+ const settings=el('details','mi-filter-panel',el('summary','','Tus temas'),topicField.node,topicList);
  const frequency=makeSelect('Frecuencia de avisos',Object.entries(frequencies),s.frequency);frequency.select.addEventListener('change',()=>void ctx.update(d=>mutateState(d,x=>{x.frequency=frequency.select.value as Frequency;})));
  const prefs=el('details','');prefs.append(el('summary','','Preferencias de investigación'),frequency.node,el('p','muted','Avisos locales simulados; no se ejecutan búsquedas programadas.'));
  const categoryList=el('div','actions');for(const [id,label] of Object.entries(stages)){const check=el('input');check.type='checkbox';check.checked=s.categories.includes(id as Stage);check.addEventListener('change',()=>void ctx.update(d=>mutateState(d,x=>{x.categories=toggle(x.categories,id,check.checked) as Stage[];})));categoryList.append(el('label','',check,label));}prefs.append(el('p','','Categorías preferidas (ninguna marcada = todas)'),categoryList);settings.append(prefs);
@@ -26,7 +26,7 @@ export const view:FeatureView=ctx=>{
  const journal=makeSelect('Fuente',[['','Todas'],...Array.from(new Set(publications.map(p=>p.source))).map(v=>[v,v] as const)],'');
  const from=field('Publicados desde','');from.input.type='date';
  const onlyUnread=el('input');onlyUnread.type='checkbox';
- const filters=card(stage.node,journal.node,from.node,el('label','',onlyUnread,' Solo sin leer'));
+ const filters=el('details','mi-filter-panel',el('summary','','Filtros de investigación'),stage.node,journal.node,from.node,el('label','',onlyUnread,' Solo sin leer'));
  function openPaper(p:ResearchItem){
   const detail=el('div','stack',el('p','muted',p.title),el('p','',p.source+' · '+p.publishedAt+' · '+p.intervention),el('p','muted','Ficha en caché · revisión '+p.checkedAt+' · '+(p.basis==='abstract'?'Explicación basada en el resumen científico.':'Información de un registro de ensayo.')),alert(stages[p.stage]+' · '+stageExplanation[p.stage]),el('p','muted',integrityLabel(p)),el('p','muted',p.peerReview==='preprint'?'Prepublicación sin revisión por pares confirmada.':p.peerReview==='peer-reviewed'?'Artículo publicado en revista científica.':'Revisión por pares no confirmada.'));
   const section=(label:string,value:string)=>{detail.append(el('h3','',label),el('p','',value));};

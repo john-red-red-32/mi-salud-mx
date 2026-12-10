@@ -1,3 +1,4 @@
+import {lineIcon} from '../../design.js';
 import {takeResearchVoiceEntry} from '../research/index.js';
 import {integratedVoiceServices} from './runtime.js';
 import type {FeatureView} from '../shared.js';
@@ -8,7 +9,7 @@ type Scenario='safety'|'fatigue'|'general';
 type Options={entry?:Entry;services?:Services;provider?:Provider};
 const labels:Record<State,string>={idle:'Lista para conversar',connecting:'Conectando…',listening:'Escuchando',speaking:'Hablando',thinking:'Consultando información…',ended:'Conversación finalizada',error:'No se pudo conectar'};
 export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
- const root=el('section','card');root.setAttribute('aria-label','Asistente de Mi Salud');
+ const root=el('section','card mi-voice-card');root.dataset.category='voice';root.setAttribute('aria-label','Asistente de Mi Salud');
  const title=el('h2','','Habla con Mi Salud'),sub=el('p','muted','Tu información, en una conversación.');
  const mode=el('select'),demoOption=el('option','','Demostración escrita'),liveOption=el('option','','ElevenLabs · voz en vivo');demoOption.value='demo';liveOption.value='live';mode.append(demoOption,liveOption);
  const scenario=el('select');for(const [value,label] of [['general','Conversación general'],['safety','A · Alerta de medicamento'],['fatigue','B · Cansancio y sueño']]){const o=el('option','',label);o.value=value;scenario.append(o);}
@@ -16,8 +17,8 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  const disclosure=el('p','muted','Simulación con datos ficticios. No se usa el micrófono ni se envía información a ElevenLabs.');
  const consent=el('input');consent.type='checkbox';const consentLabel=el('label','field',consent,'Acepto que ElevenLabs procese el audio y el contexto ficticio de esta conversación.');consentLabel.hidden=true;
  const speech=el('input');speech.type='checkbox';const speechLabel=el('label','field',speech,'Leer respuestas con una voz local del navegador (si está disponible).');
- const hero=el('div');hero.style.cssText='text-align:center;padding:24px 0 16px;border-radius:22px;background:linear-gradient(160deg,#f8f6ef,#e9eee5);';
- const orb=el('div','','✳');orb.setAttribute('aria-hidden','true');orb.style.cssText='display:grid;place-items:center;width:124px;height:124px;margin:8px auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#8bab91,#315b48 70%);color:#fffefa;font-size:48px;box-shadow:0 0 0 10px #dbe5d9,0 0 0 19px #edf0e8;transition:transform .2s ease;';
+ const hero=el('div','mi-voice-hero');
+ const orb=el('div','mi-voice-orb',lineIcon('voice'));orb.setAttribute('aria-hidden','true');
  const status=el('p','','Lista para conversar');status.setAttribute('role','status');const timer=el('p','muted','00:00');hero.append(orb,status,timer);
  const transcript=el('div');transcript.setAttribute('role','log');transcript.setAttribute('aria-live','polite');transcript.style.cssText='display:grid;gap:10px;max-height:360px;overflow:auto;padding:8px 0;';
  const subtitles=el('input');subtitles.type='checkbox';subtitles.checked=true;const subtitlesLabel=el('label','field',subtitles,'Mostrar conversación');
@@ -31,7 +32,7 @@ export function createVoiceView(options:Options={}):FeatureView{return ctx=>{
  const reset=button('Borrar conversación',()=>{void resetSession();},'button secondary');control.append(start,mute,end,reset);
  function setState(next:State){state=next;status.textContent=mode.value==='demo'?(next==='speaking'?'Leyendo respuesta · voz local':next==='listening'?'Lista para tu mensaje · simulación':next==='thinking'?'Consultando datos de demostración…':labels[next]):labels[next];orb.style.transform=next==='speaking'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'scale(1.10)':'scale(1)';refresh();}
  function refresh(){start.disabled=active||starting;end.disabled=!active&&!starting;mute.disabled=!active||!session;send.disabled=!active;input.disabled=!active;mode.disabled=active||starting;scenario.disabled=active||starting||mode.value==='live'||!!options.entry;start.textContent=state==='error'?'Volver a intentar':'Iniciar conversación';suggestions.querySelectorAll('button').forEach(b=>b.disabled=!active||mode.value!=='demo');}
- function message(role:'user'|'agent',text:string){const bubble=el('div','',el('strong','',role==='user'?'Tú':'Mi Salud'),el('p','',text));bubble.style.cssText='padding:12px 16px;border-radius:16px;max-width:94%;white-space:pre-wrap;'+(role==='user'?'justify-self:end;background:#e4ebe1;':'justify-self:start;background:#f8f6ef;');transcript.append(bubble);transcript.scrollTop=transcript.scrollHeight;}
+ function message(role:'user'|'agent',text:string){const bubble=el('div','mi-voice-message',el('strong','',role==='user'?'Tú':'Mi Salud'),el('p','',text));bubble.dataset.role=role;transcript.append(bubble);transcript.scrollTop=transcript.scrollHeight;}
  function showCard(c:Card){const body=el('p','',c.body);body.style.whiteSpace='pre-wrap';const feedback=el('p','muted');const copy=button('Copiar',()=>{if(!navigator.clipboard){feedback.textContent='Selecciona el texto para copiarlo.';return;}void navigator.clipboard.writeText(c.body).then(()=>feedback.textContent='Copiado.').catch(()=>feedback.textContent='Selecciona el texto para copiarlo.');},'button secondary');const n=card(el('h3','',c.title),body,c.source?el('p','muted',c.source):null,copy,feedback);if(c.url&&/^https:\/\//.test(c.url)){const link=el('a','','Consultar referencia original');link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';n.append(link);}cards.append(n);}
  function cancelSpeech(){if(spoken){spoken.onend=null;spoken.onerror=null;spoken.onstart=null;window.speechSynthesis?.cancel();spoken=undefined;}}
  function speak(text:string){cancelSpeech();if(!speech.checked||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return;const local=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith('es'));const voice=local.find(v=>v.lang.toLowerCase()==='es-mx')||local[0];if(!voice){status.textContent='No hay voz local en español. Puedes seguir leyendo.';return;}const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;spoken=u;u.onstart=()=>{if(spoken===u&&active)setState('speaking');};u.onend=u.onerror=()=>{if(spoken===u){spoken=undefined;if(active)setState('listening');}};window.speechSynthesis.speak(u);}
