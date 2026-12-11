@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true});
-const base='http://127.0.0.1:4173/';
+const base=process.env.PROFILE_URL||'http://127.0.0.1:4173/';
 await mkdir('profile-previews',{recursive:true});
 try{
  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
@@ -15,7 +15,7 @@ try{
   const save=async(label='Guardar')=>{await d().getByRole('button',{name:label,exact:true}).click();await d().waitFor({state:'detached'});};
   const content=async title=>section(title).innerText();
   const overflow=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
-  await go('profile');await page.locator('.pp-hero').waitFor();await overflow();
+  await go('profile');await page.locator('.pp-hero').waitFor();await overflow();assert.equal(await page.locator('main input').count(),0,'profile must use summary rows');assert.equal(await page.locator('.pp-grid>.pp-card').count(),8);assert.match(await page.locator('.pp-card h2').first().evaluate(e=>getComputedStyle(e).fontFamily),/Inter|sans-serif/i);
   await page.screenshot({path:'profile-previews/'+viewport.width+'-initial.png',fullPage:true});
   await edit('Datos personales');await fill('Nombre(s)','Mariana Luz');await fill('Apellidos','Demostración');await fill('Nombre preferido','Mari');await fill('Fecha de nacimiento','1990-12-11');await fill('Pronombres (opcional)','ella');await save();
   assert.match(await page.locator('.pp-hero').innerText(),/Mari/);assert.match(await content('Datos personales'),/Mariana Luz/);await go('home');assert.match(await page.locator('.dash-welcome').innerText(),/Hola, Mari/);assert.match(await page.locator('.patient-identity').innerText(),/Mari/);
@@ -34,6 +34,6 @@ try{
   await page.reload();await page.locator('.pp-hero').waitFor();assert.match(await content('Datos personales'),/Mariana Luz/);assert.match(await content('Dirección de entrega'),/Calle Ficticia/);await overflow();
   for(const route of ['medications','records','voice','commercial','appointments']){await go(route);assert(await page.locator('main').isVisible());await overflow();}
   await go('profile');await page.screenshot({path:'profile-previews/'+viewport.width+'-complete.png',fullPage:true});await page.getByRole('button',{name:'Restablecer demostración',exact:true}).click();await d().getByRole('button',{name:'Restablecer',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.pp-hero h2')?.textContent==='Mariana');assert.doesNotMatch(await content('Dirección de entrega'),/Calle Ficticia/);assert.deepEqual(errors,[]);
-  console.log('PASS '+viewport.width+'x'+viewport.height+': personal details, contact, MX/international billing, emergency CRUD, ES/EN/FR, reload, dashboard/sidebar, reset and related routes.');await context.close();
+  console.log('PASS '+base+' '+viewport.width+'x'+viewport.height+': personal details, contact, MX/international billing, emergency CRUD, ES/EN/FR, reload, dashboard/sidebar, reset and related routes.');await context.close();
  }
 }finally{await browser.close();}
