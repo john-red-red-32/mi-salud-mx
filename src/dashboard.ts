@@ -10,9 +10,8 @@ import {labDetail,repeatDetails,directionSymbol,statusHeadline} from './features
 import {confirmed,refill,medicationSchedule,state,DEMO_NOW} from './features/appointments/service.js';
 import {feed,usable} from './features/research/service.js';
 import {publications} from './features/research/fixtures.js';
-import {scannerRecords} from './features/medications/index.js';
-import {safetyEngine} from '../features/medication-safety/core.mjs';
-import {toSafetyInput} from './features/safety/adapter.js';
+import {requestSafetyReview} from './features/medications/index.js';
+import {patientSafety} from './features/voice/patient-tools.js';
 const section=(heading:string,...children:Node[])=>el('section','dash-section',el('h2','dash-heading',heading),...children);
 const icon=(glyph:IconName,cls='')=>{const n=el('span','dash-icon '+cls,lineIcon(glyph));n.setAttribute('aria-hidden','true');return n;};
 const medList=(d:Store)=>d.medications.filter(m=>m.patientId===d.patient.id&&confirmed(m));
@@ -21,13 +20,14 @@ function medicationRows(data:Store){return medList(data).map(m=>{const sc=medica
 function showMeds(ctx:FeatureContext){modal('Mis medicamentos',el('div','dash-med-sheet',el('p','muted','Mariana · lista ficticia de principios activos confirmados. La concentración no equivale a la dosis indicada.'),...medicationRows(ctx.data),button('Abrir organizador',()=>{Array.from(document.querySelectorAll('dialog')).at(-1)?.close();ctx.go('medications');},'button secondary')));}
 type Notice={id:string;icon:IconName;category:Category;title:string;detail:string;tone:string;open:()=>void};
 function notices(ctx:FeatureContext):Notice[]{const d=ctx.data;const list:Notice[]=[];
- const active=medList(d),routes=Object.fromEntries(scannerRecords(d).map(m=>[m.id,{form:m.form}]));const reviewed=safetyEngine.evaluate(toSafetyInput({medications:active,medicationContext:routes}));for(const f of reviewed.findings.filter(f=>f.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate'].includes(f.type)).slice(0,1)){list.push({id:'safety:'+f.id,icon:'warning',category:'medications',title:'Alerta de medicamentos',detail:f.combination,tone:'attention',open:()=>modal('Alerta de medicamentos',el('div','lab-detail',el('p','',f.explanation),el('p','muted',f.limitations),button('Revisar medicamentos',()=>{Array.from(document.querySelectorAll('dialog')).at(-1)?.close();ctx.go('medications');},'button secondary'),...((f.reference&&/^https:\/\//.test(f.reference.url))?[referenceLink(f.reference.url,f.reference.title)]:[]))) });}
+ const active=medList(d),review=patientSafety(d);const alerts=review.findings.filter(x=>x.finding.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate'].includes(x.finding.type));
+ if(alerts.length)list.push({id:'safety:review',icon:'warning',category:'medications',title:'Alerta de medicamentos',detail:alerts.map(x=>x.finding.combination).join(' · '),tone:'attention',open:()=>{requestSafetyReview();ctx.go('medications');}});
+
  for(const m of active){const f=refill(d,m.id,DEMO_NOW);if(f.status==='estimated'&&f.days!==undefined&&f.days<=7)list.push({id:'refill:'+m.id,icon:'refresh',category:'medications',title:'Próxima reposición',detail:m.name+' · '+f.days+' días estimados'+(f.synthetic?' (demo)':''),tone:'sage',open:()=>ctx.go('appointments')});}
  const r=profile(d.patient).repeatReminders?repeats(d).find(r=>daysUntil(r.due)<=30):undefined;if(r)list.push({id:r.id,icon:'labs',category:'labs',title:daysUntil(r.due)<0?'Análisis pendiente':'Próximo análisis',detail:r.analyte+' · '+repeatLabel(r),tone:'sage',open:()=>repeatDetails(ctx,r)});
  const agenda=state(d);const a=d.appointments.filter(a=>a.patientId===d.patient.id&&Date.parse(a.startsAt)>=Date.parse(DEMO_NOW)&&(!agenda.details[a.id]||agenda.details[a.id].status==='scheduled')).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];if(a)list.push({id:a.id,icon:'appointments',category:'appointments',title:'Tu próxima cita',detail:formatDate(a.startsAt)+' · '+a.title,tone:'sage',open:()=>ctx.go('appointments')});
  const p=feed(publications,d,{unread:true}).filter(usable)[0];if(p)list.push({id:p.id,icon:'research',category:'research',title:'Investigación por leer',detail:p.titleEs,tone:'sage',open:()=>ctx.go('research')});
  return list.slice(0,5);}
-function referenceLink(url:string,label:string){const a=el('a','text-button',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 export function dashboard(ctx:FeatureContext){const d=ctx.data;const root=el('div','dash-root');const portrait=el('img','dash-portrait');portrait.src=photoFor(d.patient);portrait.alt='Retrato ilustrado ficticio de Mariana';const welcome=el('section','dash-welcome',portrait,el('h1','', 'Hola, '+displayName(d.patient)+'.'),el('p','dash-tagline','Mantén el control de tu salud.'),el('div','dash-actions',button('＋ Escanear medicamento',ctx.scan),button('◉ Hablar con Mi Salud',()=>ctx.go('voice'),'button secondary')));
  root.append(welcome,el('section','consult-launch',el('div','consult-launch-icon',lineIcon('appointments')),el('div','consult-launch-copy',el('h2','','Tu próxima consulta, preparada'),el('p','muted','Reúne tus análisis, medicamentos y sueño en un solo resumen.')),button('Preparar mi consulta',()=>openConsultation(ctx,true))));
  const priority=notices(ctx);if(priority.length){const panel=el('div','dash-notices');for(const n of priority){const b=button('',n.open,'dash-notice');b.dataset.category=n.category;b.append(icon(n.icon,n.tone),el('div','dash-notice-copy',el('strong','',n.title),el('small','',n.detail)),el('span','dash-chevron','›'));panel.append(b);}root.append(section('Lo que sigue',panel));}

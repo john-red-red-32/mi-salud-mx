@@ -276,4 +276,28 @@ Existencias inválidas.|Invalid stock quantity.|Quantité de stock non valide.
 Las unidades no coinciden.|Units do not match.|Les unités ne correspondent pas.
 Registra el inventario en Mis citas.|Record your supply in My appointments.|Enregistrez votre stock dans Mes rendez-vous.
 Fecha y zona horaria requeridas.|Date and time zone required.|Date et fuseau horaire requis.
+Alerta de seguridad|Safety alert|Alerte de sécurité
+Encontramos información importante sobre este medicamento.|We found important information about this medication.|Nous avons trouvé des informations importantes sur ce médicament.
+Cerrar alerta|Close alert|Fermer l’alerte
+Cerrar y revisar después|Close and review later|Fermer et revoir plus tard
+Cerrar este aviso no elimina la alerta.|Closing this notice does not remove the alert.|Fermer cet avis ne supprime pas l’alerte.
+Consultar referencias clínicas|View clinical references|Consulter les références cliniques
+Preparar pregunta para mi médico o farmacéutico|Prepare a question for my doctor or pharmacist|Préparer une question pour mon médecin ou pharmacien
+Pregunta para tu médico o farmacéutico|Question for your doctor or pharmacist|Question pour votre médecin ou pharmacien
+Receta pendiente de revisión; no confirma que la estés tomando.|Prescription pending review; this does not confirm that you are taking it.|Ordonnance en attente de vérification ; cela ne confirme pas que vous la prenez.
+Pendiente de revisión|Pending review|En attente de vérification
+Ver alerta|View alert|Voir l’alerte
+Alertas de seguridad|Safety alerts|Alertes de sécurité
+La revisión es limitada y no confirma que un medicamento sea seguro.|This review is limited and does not establish that a medication is safe.|Cette vérification est limitée et ne confirme pas qu’un médicament est sûr.
+Revisa tu medicamento|Review your medication|Vérifiez votre médicament
+Cámara del teléfono|Phone camera|Appareil photo du téléphone
+Añadir otra foto del empaque|Add another package photo|Ajouter une photo de la boîte
+Añadir receta médica|Add prescription|Ajouter une ordonnance
+Añadir instructivo|Add leaflet|Ajouter une notice
+Revisar fotografías y texto reconocido|Review photos and recognized text|Vérifier les photos et le texte reconnu
+Encontramos esta información en tus fotografías. Confirma que sea correcta antes de continuar.|We found this information in your photos. Confirm it before continuing.|Nous avons trouvé ces informations dans vos photos. Confirmez-les avant de continuer.
+Usa solo envases reales y recetas ficticias sin datos personales. Las fotos se procesan en este dispositivo.|Use real packages and fictional prescriptions without personal data. Photos are processed on this device.|Utilisez des emballages réels et des ordonnances fictives sans données personnelles. Les photos sont traitées sur cet appareil.
+Confirmo las indicaciones de mi receta. No son indicaciones del fabricante.|I confirm my prescription instructions, not manufacturer instructions.|Je confirme les instructions de mon ordonnance, pas celles du fabricant.
+Lote|Batch|Lot
+Duración indicada|Recorded duration|Durée indiquée
 `.trim();

@@ -1,0 +1,44 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const url=process.env.DESKATHON_URL||'http://127.0.0.1:4173/';
+const browser=await chromium.launch({headless:true});
+await mkdir('safety-warning-screenshots',{recursive:true});
+const popup=p=>p.getByRole('alertdialog',{name:'Alerta de seguridad'});
+const btn=(p,name)=>p.getByRole('button',{name,exact:true});
+async function demo(p){await btn(p,'Escanear medicamento').click();await btn(p,'Usar muestra de demostración').click();await btn(p,'Analizar medicamento').click();assert(await btn(p,'Revisar seguridad').isDisabled());await p.locator('#ms-confirm').check();await btn(p,'Revisar seguridad').click();}
+try{
+ for(const width of [390,1280]){
+ const p=await browser.newPage({viewport:{width,height:844}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(url+'#/medications');await p.getByRole('heading',{name:'Actualmente tomo'}).waitFor();
+ await demo(p);await popup(p).waitFor();
+ assert.equal(await popup(p).locator('[data-finding=MS-DDI-001]').count(),1);assert.equal(await popup(p).locator('[data-finding=MS-CON-003]').count(),1);
+ assert.equal(await p.getByRole('alertdialog').count(),1);
+ await popup(p).getByText('Consultar referencias clínicas',{exact:true}).click();assert.equal(await popup(p).getByRole('link').count(),2);
+ await popup(p).getByRole('button',{name:'Preparar pregunta para mi médico o farmacéutico'}).click();await popup(p).getByText(/Tengo antecedentes de úlceras/).waitFor();
+ await p.screenshot({path:'safety-warning-screenshots/'+width+'-both.png'});
+ await btn(p,'Cerrar alerta').click();await popup(p).waitFor({state:'detached'});
+ await p.locator('.ms-result [data-finding=MS-DDI-001]').waitFor();await btn(p,'Guardar medicamento').click();
+ await p.locator('.ms-treatment[data-group=clarify]').getByText('Ibuprofeno Mi Salud',{exact:true}).waitFor();
+ await p.locator('.ms-saved-alerts [data-finding=MS-CON-003]').waitFor();
+ await p.reload();await p.locator('.ms-saved-alerts [data-finding=MS-DDI-001]').waitFor();assert.equal(await popup(p).count(),0);
+ await p.locator('.ms-saved-alerts').getByRole('button',{name:'Revisar seguridad',exact:true}).click();await popup(p).waitFor();assert.equal(await popup(p).locator('.ms-warning-content').count(),2);
+ await btn(p,'Cerrar alerta').click();await p.locator('.ms-treatment[data-group=clarify]').getByRole('button',{name:'Ver tratamiento'}).click();
+ const detail=p.getByRole('dialog',{name:'Ver tratamiento'});await detail.getByRole('button',{name:'Revisar seguridad'}).click();await popup(p).waitFor();await btn(p,'Cerrar alerta').click();await detail.getByRole('button',{name:'Cerrar',exact:true}).click();
+ await p.goto(url+'#/home');await p.getByText('Alerta de medicamentos',{exact:true}).waitFor();await p.getByRole('button',{name:/Alerta de medicamentos/}).click();await popup(p).waitFor();await popup(p).getByRole('button',{name:'Hablar con Mi Salud'}).click();
+ const start=btn(p,'Iniciar conversación');if(await start.isVisible())await start.click();
+ await p.getByLabel('Tu mensaje').fill('¿Por qué me salió esta alerta?');await btn(p,'Enviar').click();await p.getByText(/úlcera péptica/i).first().waitFor();await p.getByText(/ibuprofeno y warfarina/i).first().waitFor();
+ assert.deepEqual(errors,[]);console.log('PASS '+url+' '+width+'px canonical Mariana: both findings, pending save, reload, explicit review, detail, dashboard and contextual voice');await p.close();
+ }
+ // Real canonical engine, distinct fictional test-only profiles; no fabricated finding objects.
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ await p.goto(url);const scenarios=await p.evaluate(async()=>{
+ const {safetyEngine}=await import('/features/medication-safety/core.mjs');
+ const {prominent,openSafetyWarning}=await import('/features/medication-scanner/safety-presentation.mjs');
+ const mk=(id,name,strength)=>({id,confirmed:true,form:'Tabletas',ingredients:[{name,strength,unit:'mg'}]});
+ const ibu=mk('i','ibuprofeno',400),war=mk('w','warfarina',5),gab=mk('g','gabapentina',300);
+ const h={conditionsReviewed:true,allergiesReviewed:true,conditions:[],allergies:[]};
+ const cases=[['interaction',[ibu,war],h,true,'warning'],['contraindication',[ibu],{...h,allergies:[{ingredient:'ibuprofen',confirmed:true,source:'clinician'}]},true,'danger'],['precaution',[gab],{...h,conditions:[{code:'copd',confirmed:true,source:'clinician'}]},false,null],['no match',[war],h,false,null]];
+ return cases.map(([name,medications,history,expected,tone])=>{const report=safetyEngine.evaluate({medications,history});const eligible=report.findings.some(prominent);let actual=null;if(eligible){const d=openSafetyWarning(document.body,report.findings);actual=d?.dataset.tone;d?.close();d?.remove()}return {name,eligible,expected,tone,actual,status:report.status}});
+ });for(const s of scenarios){assert.equal(s.eligible,s.expected,s.name);assert.equal(s.actual,s.tone,s.name)}console.log('PASS canonical distinct cases '+JSON.stringify(scenarios));await p.close();
+}finally{await browser.close();}
