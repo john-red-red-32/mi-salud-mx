@@ -11,9 +11,9 @@ export function medicationText(f){return (f.medications||[]).map(m=>(m.brand||''
 export function reference(f){const a=el('a',f.reference.title);a.href=f.reference.url;a.target='_blank';a.rel='noopener noreferrer';return a}
 export function openSafetyWarning(root,findings,{onTalk,onClose,medication='',onQuestion}={}){
  const rows=findings.filter(verified);if(!rows.length||root.querySelector('.ms-warning-popup[open]'))return;
- const d=el('dialog',undefined,'ms-warning-popup');if(typeof d.showModal!=='function')return;
+ const d=el('dialog',undefined,'ms-warning-popup');
  d.dataset.tone=rows.some(rose)?'danger':'warning';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Alerta de seguridad');
- const previous=document.activeElement;const dismiss=()=>{if(d.open)d.close();d.remove();onClose?.();if(previous?.isConnected)previous.focus?.({preventScroll:true})};
+ const previous=document.activeElement;let overlay=null,closed=false;const dismiss=()=>{if(closed)return;closed=true;try{if(d.open&&typeof d.close==='function')d.close()}catch{}d.removeAttribute('open');d.remove();overlay?.remove();onClose?.();if(previous?.isConnected)previous.focus?.({preventScroll:true})};
  const x=button('×',dismiss,'ms-warning-close');x.setAttribute('aria-label','Cerrar alerta');
  const emblem=el('div','⚠','ms-warning-emblem');emblem.setAttribute('aria-hidden','true');
  d.append(x,emblem,el('h2','Alerta de seguridad','ms-warning-title'),el('p','Encontramos información importante sobre este medicamento.','ms-warning-intro'));
@@ -24,5 +24,14 @@ export function openSafetyWarning(root,findings,{onTalk,onClose,medication='',on
  d.append(refs,questions);
  if(onTalk)d.append(button('Hablar con Mi Salud',()=>{dismiss();onTalk(rows)},'ms-warning-explain'));
  d.append(button('Preparar pregunta para mi médico o farmacéutico',()=>{questions.hidden=false;questions.scrollIntoView?.({block:'nearest'});onQuestion?.(rows)},'ms-warning-explain'),button('Cerrar y revisar después',dismiss,'ms-warning-dismiss'),el('p','Cerrar este aviso no elimina la alerta.','ms-warning-footnote'));
- d.addEventListener('cancel',e=>{e.preventDefault();dismiss()});root.append(d);d.showModal();x.focus?.();return d;
+ d.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ root.append(d);
+ try{if(typeof d.showModal==='function')d.showModal();}catch{/* fallback below */}
+ if(!d.open){
+  overlay=el('div',undefined,'ms-warning-fallback');
+  const parent=root.querySelector('dialog.ms-sheet[open]')||root;
+  parent.append(overlay);overlay.append(d);d.setAttribute('open','');d.setAttribute('aria-modal','true');d.dataset.presentation='fallback';
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();return;}if(e.key!=='Tab')return;const items=[...d.querySelectorAll('button:not([disabled]),a[href],summary')].filter(n=>n.getClientRects().length);if(!items.length)return;const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+ }else d.dataset.presentation='native';
+ x.focus?.({preventScroll:true});return d;
 }
