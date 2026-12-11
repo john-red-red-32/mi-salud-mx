@@ -7,6 +7,9 @@ function runTests(e){
   const has=(r,id)=>r.findings.some(f=>f.id===id);
   const ibu=med("i","ibuprofeno"), war=med("w","Warfarin sodium",{ingredients:[{name:"Warfarina",strength:"5",unit:"mg"}]});
   test("Mariana",()=>has(check([war,ibu]),"MS-DDI-001"));
+  test("caplet and tablet synonyms retain oral interaction",()=>["Capletas","Caplets","Comprimidos","Comprimés","Film-coated tablets"].every(form=>has(check([{...ibu,form},war]),"MS-DDI-001")));
+  test("explicit nonoral route overrides tablet label",()=>!has(check([{...ibu,form:"Capletas",route:"tópica"},war]),"MS-DDI-001"));
+  test("unrecognised formulation remains uncertain",()=>has(check([{...ibu,form:""} ,war]),"route:i"));
   test("reversed",()=>has(check([ibu,war]),"MS-DDI-001"));
   test("normalisation",()=>e.normalize("  ÍBUPROFENO ")==="ibuprofen"&&e.normalize("acetaminofén")==="acetaminophen"&&e.normalize("sulfato de morfina")==="morphine"&&e.normalize("warfarina sódica")==="warfarin");
   test("no fuzzy guessing",()=>e.normalize("ibuprofenn")===null&&e.normalize("constructor")===null);
