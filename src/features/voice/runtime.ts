@@ -1,8 +1,11 @@
+import {patientRead} from './patient-tools.js';
+import {registeredContact} from '../care-team.js';
 import type {Store} from '../../contracts.js';
 import {makeDemoServices,noData,type Result,type Services,type Tool} from './engine.js';
 import {wearableContext,consultationText,voiceAnswer} from '../wearable/service.js';
 import {metricLines} from '../wearable/metrics.js';
 import {confirmedLabs} from '../records/service.js';
+import {lookupLab} from './lab-query.js';
 import {researchRead} from '../research/integration.js';
 import {refill,DEMO_NOW} from '../appointments/service.js';
 import {readTreatmentHistory} from '../medications/history.js';
@@ -12,13 +15,15 @@ export function integratedVoiceServices(data:Store):Services{
  const source='Expediente confirmado y Samsung Health simulado · datos ficticios';
  return {read(tool:Tool,id?:string):Result{
   if(!data.patient.fictional||data.patient.id!=='mariana-demo')return noData('unavailable');
+  if(tool==='getPatientProfile'&&(id==='care:doctor'||id==='care:pharmacy')){const c=registeredContact(data,id==='care:doctor'?'doctor':'pharmacy');return c?{status:'ok',text:c.name,data:c}:noData();}
   if(tool==='getMedicationDetails'&&id?.startsWith('history'))return readTreatmentHistory(data,id);
-  if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion')return noData();
+  const patientResult=patientRead(data,tool,id);if(patientResult)return patientResult;
   if(tool==='getResearchInterests')return researchRead(data,id?'getResearchPublication':tool,id);
   if(tool==='getRefillEstimate'){
-   const rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='active').map(m=>({name:m.name,forecast:refill(data,m.id,DEMO_NOW)})).filter(x=>x.forecast.status==='estimated');
+   const rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='active'&&(!id||m.id===id)).map(m=>({name:m.name,forecast:refill(data,m.id,DEMO_NOW)})).filter(x=>x.forecast.status==='estimated');
    return rows.length?{status:'ok',text:rows.map(x=>x.name+' · reposición estimada: '+x.forecast.depletion+' (no es una indicación de dosis).').join(' '),data:rows}:noData();
   }
+  if((tool==='getLaboratoryResults'||tool==='getLaboratoryTrend')&&id?.startsWith('lab:')){const rows=lookupLab(data,id.slice(4));return rows.length?{status:'ok',text:'Resultados confirmados',data:rows}:noData();}
   if(tool==='getLaboratoryResults'||tool==='getLaboratoryTrend'||tool==='getWearableSummary'||tool==='getContextualInsight'||tool==='prepareConsultationSummary'){
    const i=wearableContext(data),w=i.wearables;
    if(tool==='getContextualInsight'){if(id&&id!=='fatigue-demo')return noData();return {status:'ok',text:voiceAnswer(i,'fatigue').answer,card:{title:'Observaciones para tu consulta',body:[...i.observations,...i.missing,...i.limitations].join('\n'),source},data:i};}

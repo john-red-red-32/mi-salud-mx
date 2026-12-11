@@ -1,10 +1,10 @@
 import {fixture} from './fixture.js';
 import type {Store} from '../../contracts.js';
 export type Entry={kind:'dashboard'|'safety'|'medication'|'lab'|'trend'|'document'|'wearable'|'insight'|'appointment'|'research';id?:string};
-export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetails'|'getMedicationSafetyFinding'|'getLaboratoryResults'|'getLaboratoryTrend'|'getMedicalRecords'|'getWearableSummary'|'getContextualInsight'|'getUpcomingAppointments'|'getResearchInterests'|'getRefillEstimate'|'preparePharmacistQuestion'|'prepareConsultationSummary';
+export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetails'|'getMedicationSafetyFinding'|'getLaboratoryResults'|'getLaboratoryTrend'|'getMedicalRecords'|'getWearableSummary'|'getContextualInsight'|'getUpcomingAppointments'|'getResearchInterests'|'getRefillEstimate'|'preparePharmacistQuestion'|'prepareConsultationSummary'|'getHealthObservations'|'getMedicationInformation'|'getMedicalHistory';
 export type Finding=typeof fixture.finding;
 export type Insight=typeof fixture.insight;
-export type Card={title:string;body:string;url?:string;source?:string};
+export type Card={title:string;body:string;url?:string;source?:string;route?:string};
 export type Result={status:'ok';text:string;card?:Card;data?:unknown}|{status:'missing'|'unsupported'|'unavailable';text:string};
 export type Services={read:(tool:Tool,id?:string)=>Result};
 export type Pending='question'|'summary'|null;
@@ -53,10 +53,10 @@ export function respond(input:string,entry:Entry,services:Services,pending:Pendi
  if(/^(no|no gracias)( |$)/.test(s)&&pending)return say('Está bien. ¿Quieres revisar algo más?');
  if(/pregunta.*farmaceut|prepara.*pregunta/.test(s))return retrieve('preparePharmacistQuestion',entry.kind==='safety'?entry.id:undefined);
  if(/resumen|prepar.*consulta/.test(s))return retrieve('prepareConsultationSummary',entry.kind==='insight'?entry.id:undefined);
- if(/alerta|interaccion|por que.*salio/.test(s))return entry.kind==='safety'&&entry.id?retrieve('getMedicationSafetyFinding',entry.id,'question',' ¿Quieres que te ayude a preparar una pregunta?'):say('Abre la alerta específica para que pueda explicarte esa información.');
+ if(/alerta|interaccion|por que.*salio/.test(s))return retrieve('getMedicationSafetyFinding',entry.kind==='safety'?entry.id:undefined,'question',' ¿Quieres que te ayude a preparar una pregunta?');
  if(/cansad|fatiga/.test(s))return retrieve('getContextualInsight',entry.kind==='insight'?entry.id:undefined,'summary',' ¿Quieres que reúna esta información en un resumen?');
  if(/hemoglobina|laboratorio|analisis/.test(s))return retrieve('getLaboratoryTrend',entry.kind==='lab'||entry.kind==='trend'?entry.id:undefined);
- if(/dorm|sueno|ronquid|descanso|pasos|oxigen|spo2|saturacion|frecuencia cardiaca|pulso/.test(s))return retrieve('getWearableSummary',entry.kind==='wearable'?entry.id:undefined);
+ if(/dorm|sueno|ronquid/.test(s))return retrieve('getWearableSummary',entry.kind==='wearable'?entry.id:undefined);
  if(/cita|consulta.*cuando/.test(s))return retrieve('getUpcomingAppointments',entry.kind==='appointment'?entry.id:undefined);
  if(/cuando (?:termine|finalice|deje) (?:este|el|mi) tratamiento|cuando termine de tomar|cuando termine el medicamento/.test(s)){const named=s.match(/(?:cuando termine de tomar|cuando termine el tratamiento de) (.+)$/);return retrieve('getMedicationDetails','history:end:'+(entry.kind==='medication'&&entry.id?entry.id:named?.[1]||''));}
  if(/(?:medicamentos?|medicinas?|tratamientos?) (?:tomaba|tomaba antes|anteriores|pasados)|historial de medicamentos|que tomaba antes|medicamentos que (?:tomaba|tome)/.test(s))return retrieve('getMedicationDetails','history');
