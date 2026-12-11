@@ -1,7 +1,7 @@
 import type {Store,HealthObservation} from '../../contracts.js';
 import {normalizeLab,localizedLab} from '../records/lab-names.js';
 import type {LabGroup} from '../records/lab-experience.js';
-import {groupCards,labRows,type LabFocus} from './lab-query.js';
+import {groupCards,labRows,labQuery,type LabFocus} from './lab-query.js';
 import {translator,dateLabel,numberLabel,localMedName,sleepFrom,type Language,type MedicalCard} from './presentation.js';
 import {contactCard,contactReply} from './contextual-care.js';
 import type {Pending,Services,Entry} from './engine.js';
@@ -27,7 +27,7 @@ export function fallbackIntent(input:string,data:Store,locale:Language,focus?:Co
  if(/^(muchas gracias|gracias|thanks|thank you|merci|merci beaucoup|perfecto|muy bien|ok|vale)$/.test(s))return plan('thanks');
  if(diaryWords.test(s)&&(/cuando|octubre|fecha|antes|when|previous|october|quand|octobre|diario|diary|journal|notas|notes/.test(s)))return plan('diary',{topic:symptom.test(s)?'fatigue':undefined,...dates(s)});
  if((/esa fecha|ese dia|en esa epoca|at that time|that date|a cette date|ce jour/.test(s))&&/analisi|result|laborator|blood|bilan/.test(s)&&focus?.observationDate)return plan('past-labs',{to:focus.observationDate});
- const medRelated=med.test(s)||ids.length>0||((focus?.domain==='medications'||focus?.domain==='safety'||focus?.domain==='side-effects')&&/eso|ese|este|los dos|cual|which|that|it|les deux|lequel|celui/.test(s));
+ const explicitMed=med.test(s)||ids.length>0;const namedLab=labQuery(input,data);if(!explicitMed&&namedLab?.names.length&&!namedLab.general)return null;const medRelated=explicitMed||((focus?.domain==='medications'||focus?.domain==='safety'||focus?.domain==='side-effects')&&/\b(?:eso|ese|este|los dos|cual|which|that|it|les deux|lequel|celui)\b/.test(s));
  if(medRelated&&interaction.test(s)||/interaccion|interaction|interacciones|interactions/.test(s))return plan('safety',{medicationIds:ids,ack:'concern'});
  if(medRelated&&(effect.test(s)||symptom.test(s))){const topic=/mareo|dizz|vertig|etourdis/.test(s)?'dizziness':/debil|weak|faiblesse/.test(s)?'weakness':/sangrad|bleed|saign/.test(s)?'bleeding':'fatigue';return plan('side-effects',{topic,medicationIds:ids.length?ids:focus?.medicationIds,ack:'concern'});}
  if(/(?:farmacia|pharmacy|pharmacie|farmaceutic|pharmacien)/.test(s)&&/cual|donde|mi farmacia|my pharmacy|ma pharmacie|telefono|phone|contact|numero|achat|purchase|compre|comprar|surtir/.test(s))return plan('pharmacy',{medicationIds:ids,topic:/compre|purchase|achat|bought|compro/.test(s)?'purchase':undefined});
