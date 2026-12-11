@@ -26,7 +26,7 @@ jobs:
       - name: Hosted exact commit actual photograph OCR
         if: always() && github.ref_name == 'integration/deskathon-demo'
         env:
-          DESKATHON_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+          DESKATHON_URL: https://mi-salud-mx.pages.dev/
         run: |
           for i in {1..40}; do
             if curl -fsS "${DESKATHON_URL}build-info.json?sha=$GITHUB_SHA" | grep -F "$GITHUB_SHA"; then node tests/medication-ocr-browser.mjs; exit $?; fi

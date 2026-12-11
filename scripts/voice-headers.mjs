@@ -13,6 +13,10 @@ export function voiceHeaders(privateVoice=false){return `/*
   Cache-Control: no-cache, must-revalidate
 /assets/voice/*
   Cache-Control: no-cache, must-revalidate
+/features/*
+  Cache-Control: no-cache, must-revalidate
+/preview-privacy.js
+  Cache-Control: no-cache, must-revalidate
 /build-info.json
   Cache-Control: no-store
 `;}

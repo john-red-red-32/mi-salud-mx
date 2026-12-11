@@ -34,12 +34,13 @@ if(release&&/^[a-f0-9]{40}$/.test(release)){
   for(const entry of await readdir(dir,{withFileTypes:true})){
    const path=dir+'/'+entry.name;
    if(entry.isDirectory()){await versionModules(path);continue;}
-   if(!entry.name.endsWith('.js'))continue;
+   if(!/\.m?js$/.test(entry.name))continue;
    const code=await readFile(path,'utf8');
-   const updated=code.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.\.?\/[^'"\n]+\.js)\2/g,(_,prefix,quote,url)=>prefix+quote+url+version+quote)
+   const updated=code.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.\.?\/[^'"\n]+\.m?js)\2/g,(_,prefix,quote,url)=>prefix+quote+url+version+quote)
     .replace(/(['"])\/assets\/voice\/experience\.css\1/g,(_,quote)=>quote+'/assets/voice/experience.css'+version+quote);
    if(updated!==code)await writeFile(path,updated);
   }
  }
  await versionModules('dist/src');
+ for(const name of ['medication-scanner','medication-safety','wearable-insights'])await versionModules('dist/features/'+name);
 }
