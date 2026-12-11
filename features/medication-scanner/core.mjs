@@ -17,6 +17,8 @@ function createMedicationCore() {
     result.ingredients=raw.ingredients.map(x=>({name:clean(x?.name),strength:clean(typeof x?.strength==="number"?String(x.strength):x?.strength),unit:units.includes(x?.unit)?x.unit:""}));
     if(!result.ingredients.length)result.ingredients=empty().ingredients;
     result.source=raw.source==="demo"?"demo":"extracted";
+    for(const k of ["dose","frequency","duration","batch","route","prescribedInstructions","prescriber"])result[k]=clean(raw[k]);
+    if(raw.source==="extracted"){result.uncertainty=Array.isArray(raw.uncertainty)?raw.uncertainty.map(clean).slice(0,24):[];result.ocrPages=Array.isArray(raw.ocrPages)?raw.ocrPages.slice(0,6).map(p=>({kind:p.kind,confidence:p.confidence,text:String(p.text||"").slice(0,5000)})):[];result.instructionsConfirmed=false;}
     result.originalExtraction=JSON.parse(JSON.stringify({brand:result.brand,generic:result.generic,ingredients:result.ingredients,form:result.form,manufacturer:result.manufacturer,quantity:result.quantity,expiry:result.expiry}));
     return result;
   }
@@ -53,6 +55,7 @@ function createMedicationCore() {
     if(prior&&!["taking","pending-clarification"].includes(status(prior))&&!historyCorrection)throw Error("Usa Editar historial para corregir este tratamiento.");
     if(prior&&!["taking","pending-clarification"].includes(status(prior))&&status(d)==="taking")throw Error("Registra un nuevo tratamiento para volver a tomarlo.");
     if(d.previousEpisodeId){const previous=list.find(x=>x.id===d.previousEpisodeId);if(!previous||status(previous)==="taking")throw Error("No se encontró el tratamiento anterior.");if(d.startDate&&previous.changeDate&&d.startDate<previous.changeDate)throw Error("El nuevo tratamiento no puede comenzar antes del cambio anterior.");}
+    if(d.source==="extracted"&&!d.instructionsConfirmed&&(d.dose||d.frequency||d.prescribedInstructions||d.schedule||d.duration))throw Error("Confirma las indicaciones de la receta o deja esos campos vacíos.");
     const c=confirm(d,checked),record={...c,id:id||("med-"+Date.now()+"-"+Math.random().toString(36).slice(2))};
     if(prior&&sameIdentity(prior,c))record.confirmedAt=prior.confirmedAt;
     if(status(record)==="taking"){record.changeDate="";record.changeReason="";record.changeSource="unknown";record.changeNotes="";}
@@ -71,7 +74,7 @@ function createMedicationCore() {
   function imageError(f){if(!f||!["image/jpeg","image/png","image/webp","image/heic","image/heif"].includes(f.type))return "Formato de imagen no compatible.";if(f.size<1||f.size>15*1024*1024)return "La imagen está vacía o supera 15 MB.";return null;}
   async function recognize(input,adapter) {
     if(input.signal?.aborted)throw Error("Escaneo cancelado.");
-    if(!input.demo){const e=imageError(input.file);if(e)throw Error(e);}
+    if(!input.demo){for(const x of input.images||[{file:input.file}]){const e=imageError(x.file);if(e)throw Error(e);}}
     const raw=await adapter(input);if(input.signal?.aborted)throw Error("Escaneo cancelado.");
     return parse(raw);
   }
