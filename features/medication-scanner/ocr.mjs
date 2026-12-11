@@ -48,7 +48,7 @@ async function readImage(worker,canvas,kind,signal){
  }else if(!passes.length||passes[0].confidence<65)await pass(canvas,6);
  const usable=passes.filter(p=>p.confidence>=45);const sorted=(usable.length?usable:passes).sort((a,b)=>b.score-a.score||b.confidence-a.confidence);
  // Preserve readable observations from independent passes, excluding low-confidence output from candidate extraction.
- const text=[...new Set(sorted.flatMap(p=>p.text.split(/\\r?\\n/).map(l=>l.trim()).filter(Boolean)))].join('\\n');
+ const text=[...new Set(sorted.flatMap(p=>p.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)))].join('\n');
  return {kind,text,confidence:usable.length?Math.max(...usable.map(p=>p.confidence)):Math.max(0,...passes.map(p=>p.confidence))};
 }
 export async function recognizePhotos({file,images,signal,onProgress}){
