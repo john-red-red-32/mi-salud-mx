@@ -1,3 +1,4 @@
+import {reviewQuestion} from '../records/lab-review-handoff.js';
 import type {Store} from '../../contracts.js';
 import {groups,type LabGroup} from '../records/lab-experience.js';
 import {aliasesFor,labNames,normalizeLab,localizedLab} from '../records/lab-names.js';
@@ -28,7 +29,7 @@ export function labQuery(input:string,data:Store,focus?:LabFocus):Query|null{
  const previous=/\b(?:cuanto tenia antes|cuanto era antes|anterior|previous|before|auparavant|precedent|avant)\b/.test(target);
  const dateOnly=/\b(?:cuando|ultima vez|fecha|when|last time|date|quand|derniere fois)\b/.test(target);
  const trend=/cambi|evoluci|mejor|empeor|compar|histor|trend|chang|improv|wors|evolu|amelior|degrad|depuis|since|desde/.test(target);
- const follow=/cuanto tenia|cuanto era|ese analisis|esa medicion|los dos|ambos|ambas|esto|esos resultados|that test|those results|both|how much was|what was it|ce test|cette analyse|les deux|combien|ces resultats|tiene que ver|puede explicar|puede causar|puede contribuir|relacion.*cansancio|could that explain|could this explain|related to my fatigue|lie a ma fatigue|expliquer ma fatigue/.test(target);
+ const follow=reviewQuestion(target)||/cuanto tenia|cuanto era|ese analisis|esa medicion|los dos|ambos|ambas|esto|esos resultados|that test|those results|both|how much was|what was it|ce test|cette analyse|les deux|combien|ces resultats|tiene que ver|puede explicar|puede causar|puede contribuir|relacion.*cansancio|could that explain|could this explain|related to my fatigue|lie a ma fatigue|expliquer ma fatigue/.test(target);
  if(!names.length&&!abnormal&&focus?.names.length&&follow){const compare=/los dos|ambos|ambas|both|les deux/.test(target);names=(compare&&focus.names.length===1&&focus.recent?.length===2?focus.recent:focus.names).slice();}
  // No generic laboratory fallback when a named test has been requested. A fatigue narrative without a laboratory request stays contextual.
  if(!names.length&&!abnormal&&!general)return null;

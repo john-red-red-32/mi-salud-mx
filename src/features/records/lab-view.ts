@@ -1,3 +1,4 @@
+import {personalOverview} from './lab-overview-view.js';
 import type {FeatureContext,FeatureView} from '../shared.js';
 import {el,button,modal,alert,trend as chart,categoryChip} from '../../ui.js';
 import {formatDate} from '../../demo.js';
@@ -28,6 +29,6 @@ export const view:FeatureView=ctx=>{
  if(!list.length)results.append(el('div','lab-empty','No hay resultados confirmados para este filtro.'));};
  for(const [k,v] of Object.entries(labels)){const b=button(v,()=>{selected=k as Filter;for(const n of Array.from(filters.querySelectorAll('button')))n.setAttribute('aria-pressed',String(n===b));draw();},'lab-filter');b.setAttribute('aria-pressed',String(k===selected));filters.append(b);}
  const outside=items.filter(x=>x.status==='low'||x.status==='high').length;
- root.append(el('div','lab-intro',el('p','', 'Tus resultados, con contexto.'),el('div','lab-statline',el('strong','',String(items.length)),el('span','muted','mediciones'),el('strong','',String(outside)),el('span','muted','fuera del intervalo'))),filters,results,button('Ver historial por fechas',()=>{root.replaceChildren(button('Volver a mis análisis',()=>{root.replaceWith(view(ctx));},'text-button'),legacyView(ctx));},'button secondary'),button('Abrir mi expediente',()=>ctx.go('records'),'text-button'),el('p','muted','Intervalos de los informes · fecha de referencia: '+today+'.'));
+ root.append(el('div','lab-intro',el('p','', 'Tus resultados, con contexto.'),el('div','lab-statline',el('strong','',String(items.length)),el('span','muted','mediciones'),el('strong','',String(outside)),el('span','muted','fuera del intervalo'))),personalOverview(ctx,g=>labDetail(ctx,g),r=>repeatDetails(ctx,r)),filters,results,button('Ver historial por fechas',()=>{root.replaceChildren(button('Volver a mis análisis',()=>{root.replaceWith(view(ctx));},'text-button'),legacyView(ctx));},'button secondary'),button('Abrir mi expediente',()=>ctx.go('records'),'text-button'),el('p','muted','Intervalos de los informes · fecha de referencia: '+today+'.'));
  if(!items.length)root.prepend(alert('Todavía no hay resultados confirmados en tu expediente.'));draw();return root;
 };
