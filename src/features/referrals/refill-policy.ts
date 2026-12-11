@@ -13,7 +13,7 @@ export function refillGate(data:Store,id:string,readHistory:HistoryReader=histor
  try{
  const review=safetyEngine.scannerAdapter({candidate,medications:records.filter(m=>m.id!==id&&m.confirmed&&!m.archived&&m.treatmentStatus==='taking'),historicalMedications:historicalSafetyContext(records),history:readHistory(data)});
  const findings=review.allFindings||review.findings;
- if(findings.some(f=>['interaction','contraindication','precaution','duplicate'].includes(f.type)&&f.medications.some(m=>m.id===id)))return 'finding';
+ if(findings.some(f=>['interaction','contraindication','precaution','duplicate','contextual'].includes(f.type)&&f.medications.some(m=>m.id===id)))return 'finding';
  const sc=medicationSchedule(data,id),estimate=refill(data,id,DEMO_NOW);
  if(!sc||sc.synthetic||sc.mode!=='fixed'||estimate.synthetic||estimate.status!=='estimated')return 'schedule';
  if(review.status!=='no-match'||findings.length)return 'review';

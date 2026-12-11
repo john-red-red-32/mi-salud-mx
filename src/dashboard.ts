@@ -20,7 +20,7 @@ function medicationRows(data:Store){return medList(data).map(m=>{const sc=medica
 function showMeds(ctx:FeatureContext){modal('Mis medicamentos',el('div','dash-med-sheet',el('p','muted','Mariana · lista ficticia de principios activos confirmados. La concentración no equivale a la dosis indicada.'),...medicationRows(ctx.data),button('Abrir organizador',()=>{Array.from(document.querySelectorAll('dialog')).at(-1)?.close();ctx.go('medications');},'button secondary')));}
 type Notice={id:string;icon:IconName;category:Category;title:string;detail:string;tone:string;open:()=>void};
 function notices(ctx:FeatureContext):Notice[]{const d=ctx.data;const list:Notice[]=[];
- const active=medList(d),review=patientSafety(d);const alerts=review.findings.filter(x=>x.finding.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate'].includes(x.finding.type));
+ const active=medList(d),review=patientSafety(d);const alerts=review.findings.filter(x=>x.finding.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate','contextual'].includes(x.finding.type));
  if(alerts.length)list.push({id:'safety:review',icon:'warning',category:'medications',title:'Alerta de medicamentos',detail:alerts.map(x=>x.finding.combination).join(' · '),tone:'attention',open:()=>{requestSafetyReview();ctx.go('medications');}});
 
  for(const m of active){const f=refill(d,m.id,DEMO_NOW);if(f.status==='estimated'&&f.days!==undefined&&f.days<=7)list.push({id:'refill:'+m.id,icon:'refresh',category:'medications',title:'Próxima reposición',detail:m.name+' · '+f.days+' días estimados'+(f.synthetic?' (demo)':''),tone:'sage',open:()=>ctx.go('appointments')});}

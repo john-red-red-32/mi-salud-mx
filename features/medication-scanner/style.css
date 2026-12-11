@@ -42,3 +42,5 @@
 
 /* Keep the verified warning visible if a browser refuses native modal presentation. */
 .ms-shell .ms-warning-fallback{position:fixed;inset:0;z-index:2147483646;background:#2c242458;display:grid;place-items:center;padding:14px;overflow:auto;overscroll-behavior:contain}.ms-shell .ms-warning-fallback>dialog.ms-warning-popup[open]{position:relative;inset:auto;margin:auto;display:block;visibility:visible;opacity:1;animation:none;transform:none;width:min(520px,100%);max-width:100%;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;pointer-events:auto}
+
+.ms-context-evidence{display:grid;gap:8px;margin:12px 0}.ms-context-metric{border:0;border-radius:12px;padding:10px;background:#fffefa;color:#60481e}.ms-context-metric h4{margin:0 0 4px;font-size:14px}.ms-context-metric p{margin:3px 0!important}.ms-context-metric a{margin:4px 0!important}.ms-context-evidence>p{font-size:13px!important}

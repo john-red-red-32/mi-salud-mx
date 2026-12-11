@@ -1,5 +1,6 @@
 import type {Store,MedicalDocument,Medication} from '../../contracts.js';
 import {historyForPatient,type MarianaHistory} from '../../../features/medication-safety/mariana-history.mjs';
+import {contextFromStore} from './sleep-scenario.js';
 import type {History} from '../../../features/medication-safety/core.mjs';
 type HistoryStore=Store & {safetyHistoryV2?:MarianaHistory};
 type PendingMedication=Medication & {treatmentStatus:'pending-clarification';recordedAt:string};
@@ -24,7 +25,7 @@ export function safetyHistory(data:Store):History|undefined {
  const h=(data as HistoryStore).safetyHistoryV2;if(!h||data.patient.id!==h.patientId||data.patient.fictional!==true)return;
  const owned=(id:string)=>data.documents.some(d=>d.id===id&&d.patientId===data.patient.id&&d.classification==='confirmed'&&(d as Partial<ClinicalDocument>).clinicalProvenance?.source==='clinician');
  const review=owned(h.medicationReview.sourceDocumentId);
- return {...h,conditionsReviewed:review&&h.conditionsReviewed===true,allergiesReviewed:review&&h.allergiesReviewed===true,medicationsReviewed:review&&h.medicationsReviewed===true,episodes:h.episodes?.filter(e=>owned(e.documentId)),conditions:h.conditions?.filter(c=>!c.documentId||owned(c.documentId))};
+ return {...h,context:contextFromStore(data),conditionsReviewed:review&&h.conditionsReviewed===true,allergiesReviewed:review&&h.allergiesReviewed===true,medicationsReviewed:review&&h.medicationsReviewed===true,episodes:h.episodes?.filter(e=>owned(e.documentId)),conditions:h.conditions?.filter(c=>!c.documentId||owned(c.documentId))};
 }
 export function recordPendingMedication(data:Store,medication:Medication):PendingMedication {
  if(data.patient.fictional!==true||data.patient.id!==medication.patientId)throw Error('Solo datos ficticios.');

@@ -4,7 +4,7 @@ export type Entry={kind:'dashboard'|'safety'|'medication'|'lab'|'trend'|'documen
 export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetails'|'getMedicationSafetyFinding'|'getLaboratoryResults'|'getLaboratoryTrend'|'getMedicalRecords'|'getWearableSummary'|'getContextualInsight'|'getUpcomingAppointments'|'getResearchInterests'|'getRefillEstimate'|'preparePharmacistQuestion'|'prepareConsultationSummary'|'getHealthObservations'|'getMedicationInformation'|'getMedicalHistory';
 export type Finding=typeof fixture.finding;
 export type Insight=typeof fixture.insight;
-export type Card={title:string;body:string;url?:string;source?:string;route?:string};
+export type Card={title:string;body:string;url?:string;source?:string;route?:string;localized?:boolean;references?:{title:string;url:string}[]};
 export type Result={status:'ok';text:string;card?:Card;data?:unknown}|{status:'missing'|'unsupported'|'unavailable';text:string};
 export type Services={read:(tool:Tool,id?:string)=>Result};
 export type Pending='question'|'summary'|null;
@@ -51,9 +51,9 @@ export function respond(input:string,entry:Entry,services:Services,pending:Pendi
  if(/borra|elimina|modifica|actualiza|cancela.*cita|agenda.*cita|guarda|cambia.*horario/.test(s))return say('No voy a modificar tus registros desde esta conversación. Puedes revisarlos y confirmar los cambios en la sección correspondiente.');
  if(/^(si|claro|por supuesto|adelante|de acuerdo)( |$)/.test(s)&&pending)return pending==='question'?retrieve('preparePharmacistQuestion',entry.kind==='safety'?entry.id:undefined):retrieve('prepareConsultationSummary',entry.kind==='insight'?entry.id:undefined);
  if(/^(no|no gracias)( |$)/.test(s)&&pending)return say('Está bien. ¿Quieres revisar algo más?');
- if(/pregunta.*farmaceut|prepara.*pregunta/.test(s))return retrieve('preparePharmacistQuestion',entry.kind==='safety'?entry.id:undefined);
- if(entry.kind==='safety'&&/contraindic|ibuprofeno|warfarina|ulcera|sangrado|riesgo|explica/.test(s))return retrieve('getMedicationSafetyFinding',entry.id,'question',' ¿Quieres que te ayude a preparar una pregunta?');
- if(/resumen|prepar.*consulta/.test(s))return retrieve('prepareConsultationSummary',entry.kind==='insight'?entry.id:undefined);
+ if(/pregunta.*farmaceut|prepara.*pregunta|que deberia comentar.*medico/.test(s))return retrieve('preparePharmacistQuestion',entry.kind==='safety'?entry.id:undefined);
+ if(entry.kind==='safety'&&/contraindic|ibuprofeno|warfarina|ulcera|sangrado|riesgo|explica|diazepam|hematocrito|relacion.*sueno/.test(s))return retrieve('getMedicationSafetyFinding',entry.id,'question',' ¿Quieres que te ayude a preparar una pregunta?');
+ if(/resumen|prepar.*consulta/.test(s))return retrieve('prepareConsultationSummary',entry.kind==='insight'||entry.kind==='safety'?entry.id:undefined);
  if(/alerta|interaccion|por que.*salio/.test(s))return retrieve('getMedicationSafetyFinding',entry.kind==='safety'?entry.id:undefined,'question',' ¿Quieres que te ayude a preparar una pregunta?');
  if(/cansad|fatiga/.test(s))return retrieve('getContextualInsight',entry.kind==='insight'?entry.id:undefined,'summary',' ¿Quieres que reúna esta información en un resumen?');
  if(/hemoglobina|laboratorio|analisis/.test(s))return retrieve('getLaboratoryTrend',entry.kind==='lab'||entry.kind==='trend'?entry.id:undefined);
