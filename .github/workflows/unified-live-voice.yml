@@ -1,0 +1,21 @@
+name: Verify live unified voice
+on:
+  push:
+    branches: [feat/unified-voice-verification]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install chromium
+      - run: node tests/unified-live-voice.mjs
+      - run: node tests/desktop-voice-regression.mjs
+        env:
+          VOICE_TEST_URL: https://mi-salud-mx.pages.dev
