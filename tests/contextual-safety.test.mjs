@@ -20,3 +20,12 @@ test('contextual handoff follows canonical locale and includes medication streng
   const summary=session.services.read('prepareConsultationSummary',f.id);assert.equal(summary.status,'ok');assert.ok(summary.card.body.includes(label));assert.match(summary.card.body,/https:\/\/cima\.aemps\.es/);
  }}finally{if(old===undefined)delete globalThis.document;else globalThis.document=old;}
 });
+
+test('patient-friendly explanation connects high haematocrit with repeated low oxygen only when recorded, and translates both demo symptoms',()=>{
+ const s=structuredClone(seed);initializeMarianaHistory(s);setSleepScenario(s,true);const f=review(safetyHistory(s)).findings.find(x=>x.id==='MS-CTX-001');assert.ok(f);
+ const full={...f,contextEvidence:{...f.contextEvidence,symptoms:[{comment:'A veces me despierto sintiendo que no descansé bien.'},{comment:'Me despierto varias veces durante la noche. (Relato ficticio)'}]}};
+ for(const [lang,oxygen,connection,symptom] of [['es-MX','por debajo del 90%','más glóbulos rojos para compensarlo','A veces me despierto'],['en-GB','below 90%','more red blood cells to compensate','Sometimes I wake up'],['fr-FR','inférieur à 90 %','davantage de globules rouges','Il m’arrive de me réveiller']]){
+  const {body}=localizedFinding(full,lang);assert.ok(body.includes('SpO₂'));assert.ok(body.includes(oxygen));assert.ok(body.includes(connection));assert.ok(body.includes(symptom));assert.ok(body.includes('720/2400'));if(lang!=='es-MX')assert.ok(!body.includes('A veces me despierto'));
+  const normal={...full,contextEvidence:{...full.contextEvidence,hematocritHigh:false}};assert.ok(!localizedFinding(normal,lang).body.includes(connection));
+ }
+});
