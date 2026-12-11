@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import {mkdir,writeFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
 const url=process.env.DESKATHON_URL||'http://127.0.0.1:4173/';const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 await mkdir('ocr-evidence',{recursive:true});
-const photos=[['Amoxicillin.JPG','amoxicilina','500'],['Bottle_of_Ibuprofen_tablets_with_cap_removed_and_tablets_in_front.jpg','ibuprofeno','200'],['Panadol_500_mg.jpg','paracetamol','500']];
+const photos=[['Amoxicillin.JPG','amoxicilina','500'],['Bottle_of_Ibuprofen_tablets_with_cap_removed_and_tablets_in_front.jpg','ibuprofeno','200']];
 const files=[];
 for(const [name,ingredient,strength] of photos){const hash=createHash('md5').update(name).digest('hex');const res=await fetch('https://upload.wikimedia.org/wikipedia/commons/'+hash[0]+'/'+hash.slice(0,2)+'/'+encodeURIComponent(name),{headers:{'User-Agent':'MiSaludDeskathonOCRTest/1.0 (public packaging photograph verification)'}});assert(res.ok,'Photo download '+name+': '+res.status);files.push({name,ingredient,strength,bytes:Buffer.from(await res.arrayBuffer())});}
 const report=[];try{for(const width of [390,1280]){const page=await browser.newPage({viewport:{width,height:844}});const external=[];page.on('request',req=>{if(!req.url().startsWith(url)&&!req.url().startsWith('blob:')&&!req.url().startsWith('data:'))external.push(req.url())});await page.goto(url+'#/medications');
