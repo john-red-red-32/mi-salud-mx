@@ -35,6 +35,7 @@ export function translate(source:string,l:Locale=locale):string{
  if((m=raw.match(/^¿Qué mide (.+)\?$/)))return fr?'Que mesure '+translate(m[1],l)+' ?':'What does '+translate(m[1],l).toLowerCase()+' measure?';
  if((m=raw.match(/^En (\d+) días$/)))return fr?'Dans '+m[1]+' jours':'In '+m[1]+' days';
  if((m=raw.match(/^Vencido hace (\d+) días$/)))return fr?'En retard de '+m[1]+' jours':'Overdue by '+m[1]+' days';
+ if((m=raw.match(/^Reposición estimada en (\d+) días$/)))return fr?'Renouvellement estimé dans '+m[1]+' jours':'Estimated refill in '+m[1]+' days';
  if((m=raw.match(/^(\d+) días(?: estimados)?$/)))return m[1]+(fr?' jours':' days')+(raw.endsWith('estimados')?(fr?' estimés':' estimated'):'');
  if((m=raw.match(/^(\d+) (mediciones|resultados|fuera del intervalo|avisos sin leer)$/)))return m[1]+' '+({mediciones:fr?'mesures':'measurements',resultados:fr?'résultats':'results','fuera del intervalo':fr?'hors intervalle':'outside range','avisos sin leer':fr?'notifications non lues':'unread notifications'}[m[2]]||m[2]);
  if((m=raw.match(/^(\d+) de (\d+)( noches con ronquidos registrados\.)?$/)))return m[1]+(fr?' sur ':' of ')+m[2]+(m[3]?(fr?' nuits avec ronflements enregistrés.':' nights with recorded snoring.'):'');
