@@ -307,4 +307,78 @@ Dosis, horarios y duración del tratamiento.|Dose, schedule and treatment durati
 Información incluida con tu medicamento.|Information supplied with your medication.|Informations fournies avec votre médicament.
 Verifica la concentración sugerida directamente en el envase.|Verify the suggested strength directly on the package.|Vérifiez le dosage suggéré directement sur l’emballage.
 Ver alerta de seguridad|View safety alert|Voir l’alerte de sécurité
+Diazepam y apnea del sueño documentada|Diazepam and documented sleep apnoea|Diazépam et apnée du sommeil documentée
+La ficha técnica española contraindica el diazepam en personas con síndrome de apnea del sueño. Tu expediente contiene un diagnóstico confirmado. Consulta a tu médico antes de iniciar esta receta.|Spanish prescribing information contraindicates diazepam in people with sleep apnoea syndrome. Your record contains a confirmed diagnosis. Discuss this prescription with your doctor before starting it.|Le résumé espagnol des caractéristiques du produit contre-indique le diazépam en cas de syndrome d’apnée du sommeil. Votre dossier contient un diagnostic confirmé. Consultez votre médecin avant de commencer cette prescription.
+La sección 4.3 de AEMPS incluye el síndrome de apnea del sueño entre las contraindicaciones.|AEMPS section 4.3 lists sleep apnoea syndrome as a contraindication.|La rubrique 4.3 de l’AEMPS cite le syndrome d’apnée du sommeil parmi les contre-indications.
+Tengo un diagnóstico registrado de apnea del sueño. ¿Podemos revisar esta receta antes de iniciarla?|I have a recorded diagnosis of sleep apnoea. Can we review this prescription before I start it?|J’ai un diagnostic d’apnée du sommeil enregistré. Pouvons-nous examiner cette prescription avant de la commencer ?
+Solo aplica a diazepam oral de 5 mg en tabletas y diagnóstico confirmado; no abarca otras presentaciones.|Applies only to oral 5 mg diazepam tablets and a confirmed diagnosis; other presentations are not covered.|Concerne uniquement le diazépam oral en comprimés de 5 mg et un diagnostic confirmé ; les autres formes ne sont pas couvertes.
+Conviene revisar este medicamento|This medicine needs review|Ce médicament mérite une vérification
+El diazepam tiene una contraindicación documentada para la apnea del sueño. Tus observaciones de sueño justifican una revisión, pero no hay un diagnóstico confirmado en tu expediente. Coméntalo con tu médico antes de iniciar esta receta.|Diazepam has a documented contraindication for sleep apnoea. Your sleep observations warrant review, but no confirmed diagnosis is recorded. Discuss this with your doctor before starting the prescription.|Le diazépam présente une contre-indication documentée en cas d’apnée du sommeil. Vos observations de sommeil justifient une évaluation, mais aucun diagnostic confirmé ne figure au dossier. Consultez votre médecin avant de commencer cette prescription.
+Los ronquidos y las desaturaciones nocturnas pueden justificar una evaluación del sueño. Los relojes no diagnostican apnea; se requiere evaluación clínica y una prueba objetiva apropiada. El hematocrito elevado tiene múltiples causas y requiere evaluación independiente.|Snoring and nocturnal desaturation can warrant sleep assessment. Watches cannot diagnose apnoea; clinical evaluation and appropriate objective testing are required. Raised haematocrit has many possible causes and requires separate evaluation.|Les ronflements et les désaturations nocturnes peuvent justifier une évaluation du sommeil. Les montres ne diagnostiquent pas l’apnée ; une évaluation clinique et un examen objectif approprié sont nécessaires. Un hématocrite élevé a de multiples causes et nécessite une évaluation distincte.
+¿Podemos revisar mi receta de diazepam, mis registros de sueño y, si está elevado, mi hematocrito antes de iniciar el tratamiento?|Can we review my diazepam prescription, sleep records and, if elevated, my haematocrit before starting treatment?|Pouvons-nous examiner ma prescription de diazépam, mes données de sommeil et, s’il est élevé, mon hématocrite avant de commencer le traitement ?
+Regla contextual de demostración, no modelo diagnóstico validado. Los datos simulados y los valores registrados no establecen apnea ni su causa.|Demonstration contextual rule, not a validated diagnostic model. Simulated data and recorded values do not establish apnoea or its cause.|Règle contextuelle de démonstration, non un modèle diagnostique validé. Les données simulées et les valeurs enregistrées n’établissent ni l’apnée ni sa cause.
+Antecedentes de úlcera péptica|History of peptic ulcers|Antécédents d’ulcère gastroduodénal
+Tienes dos episodios distintos de úlcera péptica confirmados en tu expediente. La ficha técnica de ibuprofeno oral identifica este antecedente como una contraindicación por el riesgo de úlcera y sangrado.|Your record contains two distinct confirmed episodes of peptic ulceration. Oral ibuprofen prescribing information identifies this history as a contraindication because of ulcer and bleeding risk.|Votre dossier contient deux épisodes distincts confirmés d’ulcère gastroduodénal. Le RCP de l’ibuprofène oral indique que ces antécédents constituent une contre-indication en raison du risque d’ulcère et de saignement.
+La ficha técnica AEMPS, sección 4.3, contraindica el uso con antecedentes recurrentes: al menos dos episodios distintos de ulceración o hemorragia comprobados.|AEMPS section 4.3 contraindicates use with recurrent history: at least two distinct proven episodes of ulceration or bleeding.|La rubrique 4.3 de l’AEMPS contre-indique l’utilisation en cas d’antécédents récurrents : au moins deux épisodes distincts prouvés d’ulcération ou de saignement.
+Tengo antecedentes de úlceras pépticas recurrentes. ¿Cómo podemos revisar este medicamento?|I have a history of recurrent peptic ulcers. How can we review this medicine?|J’ai des antécédents d’ulcères gastroduodénaux récidivants. Comment pouvons-nous examiner ce médicament ?
+Regla limitada a dos episodios históricos de úlcera confirmados y distintos, no a síntomas, anemia ni una sola úlcera. La úlcera activa es una contraindicación distinta que esta regla no evalúa.|Limited to two distinct confirmed historical ulcer episodes, not symptoms, anaemia or a single ulcer. Active ulceration is a separate contraindication not assessed by this rule.|Limitée à deux épisodes historiques distincts confirmés, et non aux symptômes, à l’anémie ou à un seul ulcère. L’ulcère actif est une contre-indication distincte non évaluée ici.
+Ficha española de comprimidos orales de 400 mg; no confirma la autorización ni la ficha mexicana.|Spanish prescribing information for 400 mg oral tablets; does not establish Mexican authorisation or labelling.|RCP espagnol des comprimés oraux de 400 mg ; ne confirme ni l’autorisation ni le RCP mexicains.
+Ficha española de diazepam oral de 5 mg; no confirma autorización mexicana.|Spanish prescribing information for oral diazepam 5 mg; does not establish Mexican authorisation.|RCP espagnol du diazépam oral à 5 mg ; ne confirme pas l’autorisation mexicaine.
+4.3 Contraindicaciones|4.3 Contraindications|4.3 Contre-indications
+4.3 Contraindicaciones; 4.4 Advertencias|4.3 Contraindications; 4.4 Warnings|4.3 Contre-indications ; 4.4 Mises en garde
+Biblioteca Nacional de Medicina de EE. UU. (DailyMed)|US National Library of Medicine (DailyMed)|Bibliothèque nationale de médecine des États-Unis (DailyMed)
+Estados Unidos|United States|États-Unis
+España|Spain|Espagne
+Internacional|International|International
+AEMPS (CIMA)|AEMPS (CIMA)|AEMPS (CIMA)
+FDA|FDA|FDA
+Precautions — Drug interactions — Warfarin-type anticoagulants|Precautions — Drug interactions — Warfarin-type anticoagulants|Précautions — Interactions médicamenteuses — Anticoagulants de type warfarine
+Issue; Recommendation|Issue; Recommendation|Problème ; recommandation
+Contraindications|Contraindications|Contre-indications
+Drug Facts — Warnings; Do not use|Drug Facts — Warnings; Do not use|Informations sur le médicament — Mises en garde ; ne pas utiliser
+Revisión contextual|Contextual safety concern|Préoccupation contextuelle de sécurité
+Alerta de seguridad|Safety alert|Alerte de sécurité
+Cerrar alerta|Close alert|Fermer l’alerte
+Encontramos información importante sobre este medicamento.|We found important information about this medicine.|Nous avons trouvé des informations importantes sur ce médicament.
+Consultar referencias clínicas|View clinical references|Consulter les références cliniques
+Pregunta para tu médico o farmacéutico|Question for your doctor or pharmacist|Question pour votre médecin ou pharmacien
+Receta pendiente de revisión; no confirma que la estés tomando.|Prescription pending review; this does not confirm that you are taking it.|Prescription en attente de vérification ; cela ne confirme pas que vous la prenez.
+Hablar con Mi Salud|Talk to Mi Salud|Parler à Mi Salud
+Preparar pregunta para mi médico o farmacéutico|Prepare a question for my doctor or pharmacist|Préparer une question pour mon médecin ou pharmacien
+Cerrar y revisar después|Close and review later|Fermer et revoir plus tard
+Cerrar este aviso no elimina la alerta.|Closing this notice does not remove the alert.|Fermer cet avis ne supprime pas l’alerte.
+Interacción documentada|Documented interaction|Interaction documentée
+Contraindicación|Contraindication|Contre-indication
+Precaución|Precaution|Précaution
+Principio activo repetido|Duplicate active ingredient|Principe actif en double
+Información insuficiente|Insufficient information|Informations insuffisantes
+Información por confirmar|Information to confirm|Informations à confirmer
+Título original|Original title|Titre original
+Verificada|Verified|Vérifiée
+Fecha de la fuente|Source date|Date de la source
+Observaciones nocturnas de oxígeno|Nocturnal oxygen observations|Observations nocturnes d’oxygène
+Ronquidos registrados|Recorded snoring|Ronflements enregistrés
+Hematocrito confirmado|Confirmed haematocrit|Hématocrite confirmé
+Samsung Health · datos simulados|Samsung Health · simulated data|Samsung Health · données simulées
+Resultado confirmado de laboratorio|Confirmed laboratory result|Résultat de laboratoire confirmé
+Sin resultado confirmado|No confirmed result|Aucun résultat confirmé
+Por encima del intervalo registrado; requiere evaluación independiente.|Above the recorded reference interval; requires separate evaluation.|Au-dessus de l’intervalle enregistré ; nécessite une évaluation distincte.
+No hay diagnóstico confirmado de apnea del sueño.|No confirmed diagnosis of sleep apnoea.|Aucun diagnostic confirmé d’apnée du sommeil.
+Agendar cita con mi médico|Arrange an appointment with my doctor|Prendre rendez-vous avec mon médecin
+Ver registros de sueño|View sleep records|Voir les données de sommeil
+Ver resultados de laboratorio|View laboratory results|Voir les résultats de laboratoire
+Medicamentos ficticios de demostración|Fictional demonstration medicines|Médicaments fictifs de démonstration
+Escenario ficticio de sueño activo|Fictional sleep scenario active|Scénario fictif de sommeil actif
+Volver al escenario original|Return to original scenario|Revenir au scénario initial
+Receta ficticia registrada para demostración; no es una indicación de tratamiento.|Fictional recorded prescription for demonstration; not treatment advice.|Prescription fictive enregistrée pour la démonstration ; ne constitue pas un conseil de traitement.
+Por la noche|At night|Le soir
+3 días|3 days|3 jours
+Los registros de sueño disponibles son insuficientes para esta revisión contextual.|Available sleep records are insufficient for this contextual review.|Les données de sommeil disponibles sont insuffisantes pour cette vérification contextuelle.
+La referencia de diazepam verificada corresponde a tabletas orales de 5 mg.|The verified diazepam reference covers oral 5 mg tablets.|La référence vérifiée du diazépam concerne les comprimés oraux de 5 mg.
+Guía de diagnóstico en adultos; no valida relojes como prueba diagnóstica.|Adult diagnostic guideline; does not validate watches as diagnostic tests.|Guide diagnostique chez l’adulte ; ne valide pas les montres comme tests diagnostiques.
+Revisión de asociaciones; los incrementos medios de hematocrito fueron modestos.|Review of associations; mean haematocrit increases were modest.|Revue des associations ; les augmentations moyennes de l’hématocrite étaient modestes.
+Estudio observacional de hipoxemia nocturna; no demuestra la causa de un resultado individual.|Observational study of nocturnal hypoxaemia; does not establish the cause of an individual result.|Étude observationnelle de l’hypoxémie nocturne ; ne démontre pas la cause d’un résultat individuel.
+Recommendations 1–2; Good Practice Statements|Recommendations 1–2; Good Practice Statements|Recommandations 1–2 ; bonnes pratiques
+Abstract — Results and Conclusion|Abstract — Results and Conclusion|Résumé — Résultats et conclusion
+Abstract — Results|Abstract — Results|Résumé — Résultats
 `.trim();

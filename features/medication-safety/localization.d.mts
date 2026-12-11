@@ -1,0 +1,1 @@
+export declare function safetyText(key:string,params?:Record<string,unknown>,language?:string):string;export declare function field(f:{id:string},k:string,language?:string):string;export declare function localizeSafety(root?:Document|HTMLElement):void;
