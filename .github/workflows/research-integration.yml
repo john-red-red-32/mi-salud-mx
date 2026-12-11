@@ -1,4 +1,4 @@
-name: Research cross-feature integration
+name: Research editorial and Europe PMC
 on:
   push:
     branches: [feat/research-radar]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  integrated:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -14,20 +14,44 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Assemble pinned sibling modules in temporary checkout
-        run: |
-          git fetch --no-tags origin d922a5dd14188ed449d53da9bab6e62e69ed6140 9c3dcda195cfaf275139ef6698bed656f771aee4
-          git checkout d922a5dd14188ed449d53da9bab6e62e69ed6140 -- src/features/voice
-          git checkout 9c3dcda195cfaf275139ef6698bed656f771aee4 -- src/features/appointments tests/appointments.test.mjs
-          node scripts/wire-research-integration.mjs
       - run: npm install --ignore-scripts
       - run: npm run check
+      - name: Real Europe PMC public API probe (not a mock)
+        run: |
+          node --input-type=module <<'JS'
+          import {retrieve} from './functions/api/research.js';
+          let successful=0;
+          for(const topic of ['celiac','anemia','anticoagulants','hypertension']){
+            try {
+              const r=await retrieve(topic);
+              console.log(JSON.stringify({topic,updatedAt:r.updatedAt,count:r.items.length,first:r.items[0]&&{title:r.items[0].title,pmid:r.items[0].pmid,doi:r.items[0].doi,date:r.items[0].publishedAt,journal:r.items[0].source}}));
+              if(r.items.length)successful++;
+            }catch(e){console.log('PROVIDER UNAVAILABLE '+topic+' '+e.message+' '+(e.cause?.code||''));}
+          }
+          console.log('Real provider topics with returned metadata: '+successful+'/4');
+          if(!successful)process.exitCode=1;
+          JS
+        continue-on-error: true
+      - name: Overlay research-only changes on pinned integrated app
+        run: |
+          git fetch --no-tags origin 356ec2cbecc33d2a0730d1520c03e44251a9edab
+          git checkout 356ec2cbecc33d2a0730d1520c03e44251a9edab -- src scripts/build.mjs styles.css
+          git checkout HEAD -- src/features/research
+          git checkout 356ec2cbecc33d2a0730d1520c03e44251a9edab -- .
+          git checkout HEAD -- src/features/research functions/api/research.js tests/research-live.test.mjs tests/research-editorial-browser.mjs
+          npm run build
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install chromium
-      - name: Test combined browser flow
+      - name: Browser walkthrough
         run: |
           node scripts/serve.mjs &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node tests/research-integration-browser.mjs
+          node tests/research-editorial-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-editorial-previews
+          path: research-previews/
+          retention-days: 7
