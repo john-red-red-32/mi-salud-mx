@@ -1,0 +1,2 @@
+import type {SafetyResult,ScannerResult,VoicePayload} from './core.mjs';
+export declare function renderSafety(result:SafetyResult|ScannerResult,options?:{document?:Document;locale?:'es-MX'|'en-GB'|'fr-FR';translate?:(text:string)=>string;voiceFinding?:(result:SafetyResult,id:string)=>VoicePayload;onExplain?:(payload:Extract<VoicePayload,{available:true}>)=>void;onExplainReview?:()=>void;contacts?:{kind:'doctor'|'pharmacy';name:string;fictional:true}[]}):HTMLElement;
