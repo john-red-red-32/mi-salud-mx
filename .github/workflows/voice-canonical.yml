@@ -1,0 +1,23 @@
+name: Voice canonical clinical handoff
+on:
+  push:
+    branches: [feat/voice-assistant]
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/deskathon-demo
+          path: integration-reference
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm --prefix integration-reference install --ignore-scripts
+      - run: npm --prefix integration-reference run build
+      - run: node --test tests/voice-canonical.test.mjs
