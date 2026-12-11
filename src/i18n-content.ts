@@ -212,4 +212,8 @@ Gestionar existencias|Manage medication supply|Gérer le stock de médicaments
 Revisa la cantidad y la unidad.|Check the quantity and unit.|Vérifiez la quantité et l’unité.
 Mi farmacia preferida|My preferred pharmacy|Ma pharmacie préférée
 Sin registrar|Not recorded|Non renseigné
+Contraindicación detectada|Contraindication detected|Contre-indication détectée
+Cerrar alerta|Close alert|Fermer l’alerte
+Cerrar este aviso no elimina la alerta.|Closing this notice does not remove the alert.|Fermer cet avis ne supprime pas l’alerte.
+Alertas de seguridad|Safety alerts|Alertes de sécurité
 `.trim();
