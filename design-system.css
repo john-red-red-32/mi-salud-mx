@@ -237,3 +237,43 @@ body{font-family:var(--mi-font-ui);font-size:var(--mi-copy-size);line-height:var
 
 /* Canonical tagline, directly beneath the personalised greeting. */
 .dash-welcome .dash-tagline{font-family:var(--mi-font-ui);font-size:14px;font-weight:400;line-height:1.5;color:var(--mi-muted);margin:5px 0 0}
+
+/* Persistent safety & medication list — one semantic surface per item. */
+:root{--mi-safety-rose:#F5E2E2;--mi-safety-rose-ink:#984B50}
+.ms-shell .ms-treatment[data-group=current]{background:var(--mi-labs)}
+.ms-shell .ms-treatment[data-group=current] .ms-pill,.ms-shell .ms-treatment[data-group=current] .ms-strength,.ms-shell .ms-treatment[data-group=current] .ms-pencil{color:var(--mi-labs-ink)}
+.ms-shell .ms-treatment[data-group=pending]{background:var(--mi-medications)}
+.ms-shell button.ms-add-card{min-height:84px;padding:13px;gap:8px}
+.ms-shell .ms-section-title,.persistent-safety>.ms-section-title{font-size:18px;line-height:1.3;font-weight:500;margin:0 0 5px}
+.ms-groups{gap:16px}.ms-persistent-alerts{min-width:0}
+.persistent-safety{display:grid;gap:8px;min-width:0}.persistent-safety>.muted{font-size:12px}
+.persistent-warning,.ms-shell details.persistent-warning{border:0;padding:0;background:var(--mi-warning-bg);color:var(--mi-warning-ink);border-radius:16px;overflow:hidden;margin:0}
+.persistent-warning[data-kind=contraindication],.ms-shell .persistent-warning[data-kind=contraindication]{background:var(--mi-safety-rose);color:var(--mi-safety-rose-ink)}
+.persistent-warning>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;min-height:56px}
+.persistent-warning>summary::-webkit-details-marker{display:none}
+.persistent-icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent);flex:none}
+.persistent-icon .mi-icon{width:17px;height:17px}.persistent-label{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.persistent-label small{font-size:11px;font-weight:600;line-height:1.3}.persistent-label strong{font-size:14px;font-weight:600;line-height:1.35}
+.persistent-warning>summary>.mi-icon{width:16px;height:16px}.persistent-warning[open]>summary>.mi-icon{transform:rotate(90deg)}
+.persistent-body{display:grid;gap:8px;padding:0 13px 13px;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.persistent-body p,.ms-shell .persistent-body p{margin:0;line-height:1.5}.persistent-body a{color:inherit;text-decoration:underline;font-weight:600}
+.persistent-body small,.persistent-body .muted{color:inherit;font-size:12px}
+.persistent-safety .button{justify-self:start;background:transparent;border:0;color:var(--mi-sage);text-align:left;padding:5px 0}
+.persistent-gaps,.ms-shell details.persistent-gaps{border:0;padding:7px 0;font-size:12px}.persistent-history{display:grid;gap:8px}
+.ms-shell .ms-alert[data-tone=danger]{background:var(--mi-safety-rose);color:var(--mi-safety-rose-ink)}
+.dash-notice[data-tone=danger]{background:var(--mi-safety-rose);color:var(--mi-safety-rose-ink)}
+.dash-notice[data-tone=attention]{background:var(--mi-warning-bg);color:var(--mi-warning-ink)}
+.dash-icon.danger{color:var(--mi-safety-rose-ink);background:#edd0d2}
+.dash-med-row{background:var(--mi-labs);border:0;border-radius:14px;padding:12px;gap:10px;margin:0;min-width:0}
+.dash-med-row[data-status=pending]{background:var(--mi-medications)}.dash-med-copy{overflow-wrap:anywhere}
+.dialog.medication-summary{padding:0;width:min(520px,calc(100% - 24px));max-height:88dvh;overflow:auto;border:0;border-radius:20px;background:var(--mi-ivory)}
+.med-summary-body{padding:18px;display:grid;gap:10px;min-width:0}
+.med-summary-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.med-summary-header h2{font-size:25px;margin:0 0 4px}.med-summary-header p{font-size:12px}
+.med-summary-close{border:0;background:var(--mi-labs);color:var(--mi-ink);border-radius:50%;width:44px;height:44px;flex:none;font-size:24px;line-height:1}
+.med-summary-body h3{font-size:15px;margin:7px 0 0}.med-summary-body .dash-med-row{padding:12px}
+.med-summary-safety{background:transparent;border:0;padding:0}.med-summary-safety>summary{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--mi-safety-rose-ink);cursor:pointer}
+.med-summary-safety .persistent-safety>.ms-section-title{display:none}
+.med-summary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.med-summary-actions .button{min-width:0;white-space:normal;padding:8px}
+.med-summary-body textarea{width:100%;min-height:120px;max-width:100%;font:inherit}
+@media(max-width:760px){.dialog.medication-summary{width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border-radius:22px 22px 0 0}.med-summary-body{padding:16px}.ms-shell button.ms-add-card{min-height:82px}}
