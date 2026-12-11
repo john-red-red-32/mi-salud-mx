@@ -1,3 +1,4 @@
+import {registeredContact} from '../care-team.js';
 import type {Store} from '../../contracts.js';
 import {makeDemoServices,noData,type Result,type Services,type Tool} from './engine.js';
 import {wearableContext,consultationText,voiceAnswer} from '../wearable/service.js';
@@ -12,6 +13,7 @@ export function integratedVoiceServices(data:Store):Services{
  const source='Expediente confirmado y Samsung Health simulado · datos ficticios';
  return {read(tool:Tool,id?:string):Result{
   if(!data.patient.fictional||data.patient.id!=='mariana-demo')return noData('unavailable');
+  if(tool==='getPatientProfile'&&(id==='care:doctor'||id==='care:pharmacy')){const c=registeredContact(data,id==='care:doctor'?'doctor':'pharmacy');return c?{status:'ok',text:c.name,data:c}:noData();}
   if(tool==='getMedicationDetails'&&id?.startsWith('history'))return readTreatmentHistory(data,id);
   if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion')return noData();
   if(tool==='getResearchInterests')return researchRead(data,id?'getResearchPublication':tool,id);

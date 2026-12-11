@@ -1,7 +1,8 @@
 export type ID = string;
 export type ISODate = string;
 export type Specialty = 'general'|'hematologia'|'gastroenterologia'|'endocrinologia'|'cardiologia'|'otra';
-export interface Patient {id:ID; name:string; locale:'es-MX'; fictional:true; researchInterestIds:ID[]}
+export interface CareContact {name:string;phone?:string;fictional:true;source:'demo-fixture'|'patient-record'}
+export interface Patient {id:ID; name:string; locale:'es-MX'; fictional:true; researchInterestIds:ID[];careTeam?:{doctor?:CareContact}}
 export interface Ingredient {name:string; strength:number; unit:string; confirmedAt:ISODate}
 export interface Medication {id:ID; patientId:ID; name:string; ingredients:Ingredient[]; status:'active'|'inactive'; schedule?:string}
 export interface MedicationScan {id:ID; candidates:{name:string; strength?:number; unit?:string}[]; status:'needs-confirmation'|'confirmed'}
