@@ -13,3 +13,9 @@ Ask: “Prepara un resumen para la próxima consulta de Mariana, incluyendo sus 
 
 ## Tests
 From repo root: `node --test panels/mi-salud/core.test.mjs`. Official validator/preview: clone https://github.com/0xPasho/deska-panels-examples, npm install, copy this folder into its panels/ directory, run npm run validate and npm run check -- mi-salud (older preview SDK may lack MCP). Load actual desktop folder for definitive testing. Local browser/CI harness is a mock bridge, not an agent or a native Deska runtime. Marketplace publication requires review and 1–5 screenshots; not explicitly required by Deskathon rules (show working panel in video, README installation). No Marketplace submission performed. See https://deskathon.deska.dev/en-vivo and https://www.deska.dev/docs/panel-mcp.
+
+## Verification evidence (10 Dec 2026)
+- [Deska panel CI](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679301019): 13 unit tests passed, 0 failed; Chromium mock bridge passed all eight calls and save/read/clear, reference, narrow layout, and no page errors. [Mock screenshot artifact](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679301019/artifacts/16471910878). This is not native Deska.
+- [Core checks](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679300487): passed.
+- [Official examples validator attempt](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679477391): rejected the SDK 8 manifest with “sdk must be 1.” Its public tooling is older than the documented desktop 2.9.0 MCP API. Preview step was skipped after validation failed. Do not downgrade SDK just to pass an outdated checker. The legacy checker job is informational, not a substitute for desktop verification.
+- Actual desktop Deska validation, supervised agent execution and hidden-page persistence: not yet verified; founder must load the folder and run the documented sequence. No Marketplace approval or bonus points claimed.

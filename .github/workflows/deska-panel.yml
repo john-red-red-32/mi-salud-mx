@@ -25,6 +25,8 @@ jobs:
           name: deska-panel-mock-preview
           path: deska-test-artifacts/
   official-preview:
+    # Informational: public example validator currently supports SDK 1 only.
+    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
