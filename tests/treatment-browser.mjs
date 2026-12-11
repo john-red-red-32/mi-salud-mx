@@ -10,6 +10,7 @@ try{
  await page.getByRole('heading',{name:'Actualmente tomo'}).waitFor();
  assert.equal(await page.getByRole('heading',{name:'Mis medicamentos',exact:true}).count(),1);
  assert.equal(await page.locator('.ms-shell input[type=search]').count(),0);
+ assert.equal(await page.locator('.ms-shell').evaluate(n=>getComputedStyle(n).boxShadow),'none');
  assert.equal(await page.getByRole('button',{name:/Archivar|^Todos$|^Actuales$|^Historial$/}).count(),0);
  const scan=page.getByRole('button',{name:'Escanear medicamento',exact:true}), manual=page.getByRole('button',{name:'Agregar manualmente',exact:true});
  const [sa,ma]=await Promise.all([scan.boundingBox(),manual.boundingBox()]);assert.ok(Math.abs(sa.y-ma.y)<2&&Math.abs(sa.width-ma.width)<2,'equal side-by-side actions');
@@ -18,7 +19,7 @@ try{
  await page.getByText('Reposición estimada en 6 días',{exact:true}).waitFor();
  await page.screenshot({path:'treatment-previews/'+width+'-overview.png',fullPage:true});
  await page.getByRole('button',{name:'Mostrar mi lista de medicamentos'}).click();
- const list=page.getByRole('dialog',{name:'Mi lista de medicamentos'});await list.getByText('Warfarina',{exact:true}).waitFor();await list.getByText('Warfarina 5 mg',{exact:true}).waitFor();await list.getByText('Sin registrar',{exact:true}).first().waitFor();
+ const list=page.getByRole('dialog',{name:'Mi lista de medicamentos'});await list.getByText('Warfarina',{exact:true}).waitFor();await list.getByText('warfarina 5 mg',{exact:true}).waitFor();await list.getByText('Sin registrar',{exact:true}).first().waitFor();
  await list.getByRole('button',{name:'Cerrar',exact:true}).click();
  await page.getByRole('button',{name:'Ver tratamiento',exact:true}).first().click();
  const detail=page.getByRole('dialog',{name:'Ver tratamiento'});await detail.getByText('Gestionar existencias',{exact:true}).click();await detail.getByLabel('Cantidad registrada').fill('8');await detail.getByRole('button',{name:'Corregir existencias'}).click();await page.getByText('Reposición estimada en 8 días',{exact:true}).waitFor();
