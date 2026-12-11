@@ -18,13 +18,16 @@
 /* One natural page scroll on touch-sized screens. No nested conversation scroller. */
 .msv-chat-footer{position:relative;flex:none;display:grid;gap:10px;background:#F7F5EE;min-width:0}
 .msv-chat .msv-chat-footer .msv-chat-form{position:static}
-@media(max-width:760px){
- .msv-chat{min-height:0;overflow:visible}
- .msv-chat .msv-chat-log{height:auto;max-height:none;min-height:180px;flex:none;overflow:visible;overscroll-behavior:auto;touch-action:pan-y;align-content:start}
+/* Restore document scrolling at every width, including landscape phones and desktops. */
+.msv-chat{min-height:0;overflow:visible}
+.msv-chat .msv-chat-log{height:auto;max-height:none;min-height:180px;flex:none;overflow:visible;overscroll-behavior:auto;touch-action:pan-y;align-content:start}
+.msv-chat .msv-chat-log .msv-message,.msv-chat .msv-chat-log .msv-medical{scroll-margin-top:16px}
+.msv-chat .msv-chat-status,.msv-chat .msv-chat-status:empty{overflow:hidden}
+@media(max-width:760px),(pointer:coarse){
  .msv-chat-footer{position:sticky;bottom:0;z-index:6;padding-bottom:max(4px,env(safe-area-inset-bottom));box-shadow:0 -8px 18px -12px #294c3d36}
- .msv-chat .msv-chat-status,.msv-chat .msv-chat-status:empty{overflow:hidden}
- .msv-chat .msv-chat-log .msv-message,.msv-chat .msv-chat-log .msv-medical{scroll-margin-top:16px}
 }
+/* On short landscape viewports the composer must not cover the readable conversation. */
+@media(max-height:480px) and (pointer:coarse){.msv-chat-footer{position:relative;bottom:auto;box-shadow:none}}
 
 /* Measurement-specific result cards. Classification describes recorded intervals only. */
 .msv-lab[data-lab-status="low"],.msv-lab[data-lab-status="high"]{background:#f4ead4;color:#62491f}.msv-lab[data-lab-status="unknown"]{background:#ecece7;color:#44564a}.msv-lab[data-lab-status="within"]{background:#e3ede5;color:#294c3d}.msv-lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-left:40px}.msv-lab-grid>.msv-medical{margin:0;min-width:0}.msv-lab-link{display:inline-flex;align-items:center;min-height:44px;font-size:12px;line-height:1.4;color:inherit;text-decoration:underline;text-underline-offset:3px;margin-top:4px}.msv-value{font-variant-numeric:tabular-nums;font-family:system-ui,sans-serif}.msv-lab-grid .msv-value{font-size:26px}@media(max-width:420px){.msv-lab-grid{margin-left:24px}}
