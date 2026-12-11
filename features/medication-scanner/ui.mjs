@@ -2,13 +2,13 @@ import { medicationCore as C } from './core.mjs';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b};
 const labels={interaction:'Interacción documentada',contraindication:'Contraindicación',precaution:'Precaución',insufficient:'Información insuficiente'};
-export function mountMedicationScanner(root,{storage=localStorage,patientId='mariana-demo',conditions=[],recognitionAdapter=C.demoAdapter,safetyAdapter,onExplain,onChange,refillFor,inventoryFor,onInventory,onPharmacy,embedded=false,previewOnly=false}={}){
+export function mountMedicationScanner(root,{storage=localStorage,patientId='mariana-demo',conditions=[],recognitionAdapter=C.demoAdapter,safetyAdapter,reviewSaved,onExplain,onChange,refillFor,inventoryFor,onInventory,onPharmacy,embedded=false,previewOnly=false}={}){
  const store=C.store(storage,patientId);
- let view='list',draft=C.empty(),checked=false,result=null,photo=null,photoURL='',demo=false,controller,stream,epoch=0,error='',original=null,historyCorrection=false,busy=false,disposed=false;
+ let view='list',draft=C.empty(),checked=false,result=null,photo=null,photoURL='',demo=false,controller,stream,epoch=0,error='',original=null,historyCorrection=false,busy=false,disposed=false,warningPopup=false;
  const shell=el('section',undefined,'ms-shell');root.append(shell);
  const revoke=()=>{if(photoURL&&!demo)URL.revokeObjectURL(photoURL);photoURL='';photo=null;demo=false};
  const stop=()=>{controller?.abort();stream?.getTracks().forEach(t=>t.stop());stream=null;epoch++;busy=false};
- const reset=()=>{stop();revoke();draft=C.empty();original=null;historyCorrection=false;checked=false;result=null;error=''};
+ const reset=()=>{stop();revoke();draft=C.empty();original=null;historyCorrection=false;checked=false;result=null;warningPopup=false;error=''};
  function go(v){reset();view=v;render()}
  const notify=()=>{try{onChange?.(store.load())}catch{}};
  function fail(e){error=e?.message||'Ocurrió un error.';render()}
@@ -21,11 +21,11 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
  function reviewRequired(){return C.status(draft)==='taking'&&(!original||!C.sameIdentity(original,draft))}
  function canSave(){return checked&&!busy&&(!reviewRequired()||!!result)}
  function syncButtons(){const sb=shell.querySelector('#ms-save');if(sb)sb.disabled=!canSave();const check=shell.querySelector('#ms-check');if(check){check.disabled=!checked||busy;check.textContent='Revisar seguridad'}}
- function invalidate(ingredient=true){result=null;epoch++;busy=false;const panel=shell.querySelector('.ms-result');if(panel)panel.replaceChildren();if(ingredient){checked=false;const cb=shell.querySelector('#ms-confirm');if(cb)cb.checked=false;}syncButtons()}
+ function invalidate(ingredient=true){warningPopup=false;result=null;epoch++;busy=false;const panel=shell.querySelector('.ms-result');if(panel)panel.replaceChildren();if(ingredient){checked=false;const cb=shell.querySelector('#ms-confirm');if(cb)cb.checked=false;}syncButtons()}
  function openRecord(d,mode){reset();original=JSON.parse(JSON.stringify(d));draft=JSON.parse(JSON.stringify(d));checked=d.confirmed===true;historyCorrection=mode==='correction';view=mode==='history'||mode==='detail'?'history':'edit';render()}
  function addEpisode(d){reset();draft=C.newEpisode(d);view='edit';render()}
  function dateRow(parent,label,value){if(value){const row=el('div',undefined,'ms-date-row');row.append(el('span',label),el('span',value));parent.append(row)}}
- const iconPaths={scan:['M4 9V5a1 1 0 0 1 1-1h4','M15 4h4a1 1 0 0 1 1 1v4','M20 15v4a1 1 0 0 1-1 1h-4','M9 20H5a1 1 0 0 1-1-1v-4','M7 12h10'],add:['M12 5v14','M5 12h14'],pill:['M8 20a5 5 0 0 1-4-8l8-8a5 5 0 0 1 7 7l-8 8a5 5 0 0 1-3 1Z','m8 8 8 8'],edit:['m14 5 5 5','M4 20l4-1 12-12-4-4L4 15z'],list:['M9 5h10M9 12h10M9 19h10','M4 5h.01M4 12h.01M4 19h.01'],arrow:['m9 6 6 6-6 6'],clock:['M12 7v5l3 2','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18']};
+ const iconPaths={scan:['M4 9V5a1 1 0 0 1 1-1h4','M15 4h4a1 1 0 0 1 1 1v4','M20 15v4a1 1 0 0 1-1 1h-4','M9 20H5a1 1 0 0 1-1-1v-4','M7 12h10'],add:['M12 5v14','M5 12h14'],pill:['M8 20a5 5 0 0 1-4-8l8-8a5 5 0 0 1 7 7l-8 8a5 5 0 0 1-3 1Z','m8 8 8 8'],edit:['m14 5 5 5','M4 20l4-1 12-12-4-4L4 15z'],list:['M9 5h10M9 12h10M9 19h10','M4 5h.01M4 12h.01M4 19h.01'],arrow:['m9 6 6 6-6 6'],warning:['M10.3 4.5 2.7 18a1.8 1.8 0 0 0 1.6 2.7h15.4a1.8 1.8 0 0 0 1.6-2.7L13.7 4.5a2 2 0 0 0-3.4 0Z','M12 9v4.5','M12 17h.01'],close:['m6 6 12 12','M18 6 6 18'],clock:['M12 7v5l3 2','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18']};
  function icon(name){if(!document.createElementNS){const n=el('span','');n.setAttribute('aria-hidden','true');return n;}const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','ms-icon');for(const d of iconPaths[name]){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p)}return svg}
  function groupOf(d){return C.status(d)==='unknown'&&d.archived&&d.confirmed?'past':!d.confirmed||C.status(d)==='unknown'?'clarify':C.status(d)==='taking'?'current':C.status(d)==='paused'?'paused':'past'}
  function ordered(rows){return [...rows].sort((a,b)=>(b.changeDate||b.startDate||'').localeCompare(a.changeDate||a.startDate||''))}
@@ -58,7 +58,8 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
    const section=el('section',undefined,'ms-group');section.append(el('h2',label,'ms-section-title'));
    if(!items.length)section.append(el('p',group==='current'?'No hay medicamentos actuales.':'Aún no hay tratamientos en tu historial.','ms-empty'));
    else{const list=el('div',undefined,'ms-rows');for(const d of items)list.append(medicationRow(d,group));section.append(list)}
-   groups.append(section)
+   groups.append(section);
+   if(group==='current'&&reviewSaved){const report=reviewSaved(rows);const findings=clinicalFindings(report);if(findings.length){const warnings=el('section',undefined,'ms-saved-alerts');warnings.append(el('h2','Alertas de seguridad','ms-section-title'));for(const f of findings)warnings.append(findingCard(f,true));groups.append(warnings)}}
   }
   shell.append(groups);
  }
@@ -106,11 +107,35 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
    if(draft.ingredients.length>1)row.append(button('Quitar principio activo',()=>{draft.ingredients.splice(i,1);invalidate();render()}));parent.append(row)
   });if(draft.ingredients.length<12)parent.append(button('＋ Otro principio activo',()=>{draft.ingredients.push({name:'',strength:'',unit:''});invalidate();render()}))
  }
+ function isContra(f){return (f.clinicalType||f.type)==='contraindication'}
+ function sourced(f){return ['interaction','contraindication','precaution','duplicate'].includes(f.clinicalType||f.type)&&typeof f.reference?.url==='string'&&/^https:\/\//.test(f.reference.url)&&!!f.reference.title}
+ function clinicalFindings(report){return report?.status==='findings'&&Array.isArray(report.findings)?report.findings.filter(sourced).sort((a,b)=>Number(isContra(b))-Number(isContra(a))):[]}
+ function popupFindings(){return clinicalFindings(result).filter(f=>isContra(f)&&(!f.medications?.length||f.medications.some(m=>m.id===(draft.id||'scanner-candidate')||(!draft.id&&m.id.startsWith('scanner-candidate-new')))))}
+ function explain(f,saved=false){if(onExplain)onExplain(f,saved);else{error='El asistente de voz aún no está conectado.';render()}}
+ function findingCard(f,saved=false){
+  const a=el('article',undefined,'ms-alert');a.dataset.tone=isContra(f)?'danger':['insufficient','unsupported'].includes(f.type)?'info':'warning';
+  const title=el('div',undefined,'ms-alert-label');if(isContra(f))title.append(icon('warning'));title.append(el('span',labels[f.type]||labels[f.clinicalType]||'Precaución','ms-kicker'));a.append(title,el('h3',f.combination),el('p',f.explanation),el('p','Pregunta para tu farmacéutico: '+f.question));
+  if(f.reference){const link=el('a',f.reference.title);if(/^https:\/\//.test(f.reference.url||'')){link.href=f.reference.url;link.target='_blank';link.rel='noopener noreferrer'}a.append(link)}
+  if(sourced(f))a.append(button('Explícame esta alerta',()=>explain(f,saved)));return a;
+ }
  function safetyPanel(panel){
   panel.replaceChildren();if(!result)return;panel.append(el('h2','Revisión de seguridad'));
   if(result.historicalContext?.length)panel.append(el('p','Hay tratamientos anteriores o pausados. Su relevancia clínica después de la última dosis requiere revisión; esta biblioteca no determina cuándo desaparece el riesgo.','ms-note'));
   if(result.status!=='findings'){const messages={unavailable:'El servicio de seguridad no está disponible. No se realizó una revisión clínica.',insufficient:'No hay información suficiente para evaluar este medicamento.', 'no-match':'No se encontraron alertas en las referencias disponibles. Esto no confirma que el medicamento sea seguro.'};panel.append(el('p',messages[result.status]));return}
-  for(const f of [...result.findings].sort((a,b)=>Number(a.type==='insufficient')-Number(b.type==='insufficient'))){const a=el('article',undefined,'ms-alert');a.dataset.tone=['insufficient','unsupported'].includes(f.type)?'info':'warning';a.append(el('p',labels[f.type],'ms-kicker'),el('h3',f.combination),el('p',f.explanation),el('p','Pregunta para tu farmacéutico: '+f.question));if(f.reference){const link=el('a',f.reference.title);if(/^https:\/\//.test(f.reference.url||'')){link.href=f.reference.url;link.target='_blank';link.rel='noopener noreferrer'}a.append(link)}const explain=button('Explícame esta alerta',()=>{if(onExplain)onExplain(f);else{error='El asistente de voz aún no está conectado.';render()}});if(f.type!=='insufficient'&&f.reference?.url)a.append(explain);panel.append(a)}
+  for(const f of [...result.findings].sort((a,b)=>Number(isContra(b))-Number(isContra(a))||Number(a.type==='insufficient')-Number(b.type==='insufficient')))panel.append(findingCard(f));
+ }
+ function showWarning(){
+  const findings=popupFindings();if(!warningPopup||!findings.length)return;
+  const dialog=el('dialog',undefined,'ms-warning-popup');if(typeof dialog.showModal!=='function')return;
+  dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-labelledby','ms-warning-title');
+  const dismiss=()=>{warningPopup=false;if(dialog.open)dialog.close();dialog.remove();const panel=shell.querySelector('.ms-result');panel?.querySelector?.('a')?.focus?.({preventScroll:true});panel?.scrollIntoView?.({block:'nearest',behavior:'instant'})};
+  const close=button('',dismiss,'ms-warning-close');close.setAttribute('aria-label','Cerrar alerta');close.append(icon('close'));
+  const emblem=el('div',undefined,'ms-warning-emblem');emblem.append(icon('warning'));
+  const heading=el('h2','Contraindicación detectada','ms-warning-title');heading.id='ms-warning-title';
+  dialog.append(close,emblem,heading);
+  for(const f of findings){const card=el('section',undefined,'ms-warning-content');card.append(el('h3',f.combination),el('p',f.explanation),el('p','Pregunta para tu farmacéutico: '+f.question));const ref=el('a',f.reference.title);ref.href=f.reference.url;ref.target='_blank';ref.rel='noopener noreferrer';card.append(ref);card.append(button('Explícame esta alerta',()=>{dismiss();explain(f)},'ms-warning-explain'));dialog.append(card)}
+  dialog.append(el('p','Cerrar este aviso no elimina la alerta.','ms-warning-footnote'));
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});shell.append(dialog);dialog.showModal();close.focus?.();
  }
  function edit(parent=shell){
   parent.append(el('h1',historyCorrection?'Editar historial':draft.id?'Editar medicamento':'Confirma tu medicamento'));
@@ -118,10 +143,10 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
   const form=el('div',undefined,'ms-form');field(form,'Nombre comercial','brand');field(form,'Nombre genérico','generic');ingredientRows(form);field(form,'Forma farmacéutica','form');parent.append(form);treatmentFields(parent);
   const other=el('details');other.open=false;other.append(el('summary','Receta, horarios y existencias'));const fields=el('div',undefined,'ms-form');field(fields,'Indicaciones de receta (transcripción)','prescribedInstructions','textarea');field(fields,'Horario registrado por ti','schedule');field(fields,'Fecha de receta','prescriptionDate','date');field(fields,'Fabricante','manufacturer');field(fields,'Cantidad del envase','quantity');field(fields,'Caducidad (si aparece)','expiry','month');field(fields,'Cantidad restante','remaining');field(fields,'Unidades que usas al día (si lo sabes)','dailyUse');other.append(fields);parent.append(other);
   const wrap=el('label',undefined,'ms-confirm');const cb=el('input');cb.type='checkbox';cb.id='ms-confirm';cb.checked=checked;cb.addEventListener('change',()=>{checked=cb.checked;invalidate(false)});wrap.append(cb,el('span','Confirmo que revisé cada principio activo, concentración y unidad en el empaque o receta.'));parent.append(wrap);
-  const check=button(busy?'Consultando…':'Revisar seguridad',async()=>{const errs=C.errors(draft);if(errs.length)return fail(Error(errs.join(' ')));const token=++epoch;busy=true;error='';render();try{const value=await C.safety(draft,checked,store.load(),conditions,safetyAdapter);if(token===epoch){result=value;busy=false;render()}}catch(e){if(token===epoch){busy=false;fail(e)}}},'primary');check.id='ms-check';check.disabled=!checked||busy;if(C.status(draft)==='taking')parent.append(check);
+  const check=button(busy?'Consultando…':'Revisar seguridad',async()=>{const errs=C.errors(draft);if(errs.length)return fail(Error(errs.join(' ')));const token=++epoch;busy=true;error='';render();try{const value=await C.safety(draft,checked,store.load(),conditions,safetyAdapter);if(token===epoch){result=value;warningPopup=true;busy=false;render()}}catch(e){if(token===epoch){busy=false;fail(e)}}},'primary');check.id='ms-check';check.disabled=!checked||busy;if(C.status(draft)==='taking')parent.append(check);
   const panel=el('div',undefined,'ms-result');safetyPanel(panel);parent.append(panel);
   const save=button('Guardar medicamento',()=>{try{if(reviewRequired()&&!result)throw Error('Primero revisa la seguridad.');C.save(store,draft,checked,draft.id,{historyCorrection});notify();go('list')}catch(e){fail(e)}},'primary');save.id='ms-save';save.disabled=!canSave();parent.append(save,button('Cancelar',()=>go('list')));
  }
- function render(){if(disposed)return;shell.replaceChildren();const putError=parent=>{if(error){const msg=el('p',error,'ms-error');msg.setAttribute('role','alert');parent.append(msg)}};if(view==='list'){putError(shell);list()}else if(view==='scan'){putError(shell);scan()}else if(original||view==='summary'){list();const dialog=el('dialog',undefined,'ms-sheet');dialog.setAttribute('aria-label',view==='summary'?'Mi lista de medicamentos':view==='history'?'Ver tratamiento':historyCorrection?'Editar historial':'Editar medicamento');const body=el('div',undefined,'ms-sheet-body');body.append(button('Cerrar',()=>go('list'),'ms-close'));putError(body);if(view==='summary')summary(body);else if(view==='history')history(body);else edit(body);dialog.append(body);shell.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();go('list')});dialog.showModal?.()}else{putError(shell);edit()}}
+ function render(){if(disposed)return;shell.replaceChildren();const putError=parent=>{if(error){const msg=el('p',error,'ms-error');msg.setAttribute('role','alert');parent.append(msg)}};if(view==='list'){putError(shell);list()}else if(view==='scan'){putError(shell);scan()}else if(original||view==='summary'){list();const dialog=el('dialog',undefined,'ms-sheet');dialog.setAttribute('aria-label',view==='summary'?'Mi lista de medicamentos':view==='history'?'Ver tratamiento':historyCorrection?'Editar historial':'Editar medicamento');const body=el('div',undefined,'ms-sheet-body');body.append(button('Cerrar',()=>go('list'),'ms-close'));putError(body);if(view==='summary')summary(body);else if(view==='history')history(body);else edit(body);dialog.append(body);shell.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();go('list')});dialog.showModal?.()}else{putError(shell);edit()}if(view==='edit')showWarning()}
  render();return {getMedications:()=>store.load(),openScanner:()=>go('scan'),destroy(){disposed=true;stop();revoke();shell.remove()}};
 }
