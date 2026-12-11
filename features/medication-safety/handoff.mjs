@@ -30,14 +30,16 @@ export function createSafetyHandoff(engine,{patientId,fictional,history,baseServ
     const id=canonical.id,issuedRevision=revision;
     const read=(tool,requestedId)=>{
       if(revision!==issuedRevision||!report)return unavailable("unavailable");
-      if(tool!=="getMedicationSafetyFinding"&&tool!=="preparePharmacistQuestion")return baseServices?.read(tool,requestedId)??unavailable("unsupported");
+      if(tool!=="getMedicationSafetyFinding"&&tool!=="preparePharmacistQuestion"&&tool!=="prepareConsultationSummary")return baseServices?.read(tool,requestedId)??unavailable("unsupported");
       if(requestedId!==id)return unavailable();
       const current=engine.voiceFinding(report,id);
       if(!current.available)return unavailable(report.status==="unavailable"?"unavailable":"missing");
       const f=current.finding;
-      const labels={interaction:"Interacción",contraindication:"Contraindicación",precaution:"Precaución",duplicate:"Principio activo repetido"};
+      const labels={interaction:"Interacción",contraindication:"Contraindicación",precaution:"Precaución",contextual:"Revisión contextual",duplicate:"Principio activo repetido"};
+      if(tool==="prepareConsultationSummary"&&f.contextEvidence){const e=f.contextEvidence;const body=[f.combination,f.explanation,"SpO₂ < 90%: "+e.belowMinutes+"/"+e.recordedMinutes+" min ("+e.percentBelow+"%); "+e.validNights+"/7 noches.", "Ronquidos: "+e.snoringNights+"/"+e.snoringObservedNights+" noches.",e.hematocrit?"Hematocrito: "+e.hematocrit.value+"% · "+e.hematocrit.measuredAt+" · "+e.hematocrit.documentId:"Hematocrito: sin resultado confirmado.",f.rationale,f.limitations,f.question,...[f.reference,...f.additionalReferences].map(r=>r.title+" — "+r.url)].join("\n");return {status:"ok",text:"Te preparé un resumen para llevar a tu consulta.",card:{title:"Resumen para consulta",body,url:f.reference.url,source:f.reference.title},data:{finding:f,summary:body}};}
+      if(tool==="prepareConsultationSummary")return baseServices?.read(tool,requestedId)??unavailable("unsupported");
       if(tool==="preparePharmacistQuestion")return {status:"ok",text:"Claro. Te preparé una pregunta.",card:{title:"Pregunta para tu farmacéutico",body:f.question,url:f.reference.url,source:f.reference.title}};
-      return {status:"ok",text:f.explanation,card:{title:f.combination+" · "+labels[f.type],body:f.explanation+" "+f.limitations+" "+f.reference.applicability,url:f.reference.url,source:f.reference.title+" · "+f.reference.section+" · "+f.reference.verifiedAt},data:{finding:f,confirmation:"confirmed-fictional",source:"medication-safety",version:engine.version,limitations:current.limitation,policy:current.policy}};
+      return {status:"ok",text:f.explanation+(f.contextEvidence?" "+f.rationale:""),card:{title:f.combination+" · "+labels[f.type],body:f.explanation+" "+(f.contextEvidence?f.rationale+" ":"")+f.limitations+" "+f.reference.applicability,url:f.reference.url,source:f.reference.title+" · "+f.reference.section+" · "+f.reference.verifiedAt},data:{finding:f,confirmation:"confirmed-fictional",source:"medication-safety",version:engine.version,limitations:current.limitation,policy:current.policy}};
     };
     return {entry:{kind:"safety",id},services:{read}};
   }

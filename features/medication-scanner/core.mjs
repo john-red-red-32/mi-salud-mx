@@ -64,6 +64,7 @@ function createMedicationCore() {
     store.write([...list.filter(x=>x.id!==record.id),record]);return record;
   }
   function newEpisode(previous){if(status(previous)==="taking")throw Error("Este tratamiento sigue activo.");return {...empty(),brand:previous.brand,generic:previous.generic,form:previous.form,ingredients:copy(previous.ingredients),previousEpisodeId:previous.id};}
+  const prescriptionFixture=kind=>{const d=fixture();return {...d,...(kind==="diazepam"?{brand:"Diazepam Mi Salud",generic:"Diazepam",ingredients:[{name:"Diazepam",strength:"5",unit:"mg"}],quantity:"30"}:{}),treatmentStatus:"pending-clarification",prescriptionDate:"2026-12-10",prescriber:"Consultorio Familiar Demo",dose:kind==="diazepam"?"5 mg":"400 mg",frequency:"Por la noche",duration:"3 días",prescribedInstructions:"Receta ficticia registrada para demostración; no es una indicación de tratamiento.",instructionsConfirmed:false,source:"demo"};};
   function safetyHistory(existing,exclude){return existing.filter(x=>x.confirmed&&x.id!==exclude&&!["taking","pending-clarification"].includes(status(x))).map(x=>({id:x.id,brand:x.brand,generic:x.generic,ingredients:copy(x.ingredients),form:x.form,treatmentStatus:status(x),startDate:x.startDate||null,changeDate:x.changeDate||null,changeSource:x.changeSource||"unknown",confirmedAt:x.confirmedAt||null}));}
   function store(storage,patientId="mariana-demo") {
     const k="mi-salud:medication-scanner:v1:"+patientId;
@@ -91,6 +92,6 @@ function createMedicationCore() {
       return {...raw,historicalContext:safetyHistory(existing,confirmed.id)};
     }catch{return unavailable();}
   }
-  return {units,empty,fixture,parse,errors,confirm,duplicate,save,store,refill,imageError,recognize,demoAdapter,safety,status,statuses,migrate,today,newEpisode,safetyHistory,sameIdentity};
+  return {units,empty,fixture,prescriptionFixture,parse,errors,confirm,duplicate,save,store,refill,imageError,recognize,demoAdapter,safety,status,statuses,migrate,today,newEpisode,safetyHistory,sameIdentity};
 }
 export const medicationCore = createMedicationCore();
