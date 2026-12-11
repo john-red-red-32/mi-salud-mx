@@ -25,8 +25,17 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node tests/wearable-dashboard-browser.mjs
+      - name: Verify deployed dashboard revision
+        if: github.ref_name == 'integration/deskathon-demo'
+        env:
+          PREVIEW_URL: https://9183535e.mi-salud-mx.pages.dev/
+        run: |
+          node tests/wearable-dashboard-browser.mjs
+          mv wearable-screenshots wearable-deployed-screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: wearable-mobile-desktop
-          path: wearable-screenshots/
+          path: |
+            wearable-screenshots/
+            wearable-deployed-screenshots/
