@@ -4,7 +4,7 @@ import {aliasesFor,labNames,normalizeLab,localizedLab} from '../records/lab-name
 import {provenance,details} from '../records/service.js';
 import {translator,dateLabel,numberLabel,type Language,type Lab,type MedicalCard} from './presentation.js';
 import type {Services,Tool} from './engine.js';
-export type LabFocus={names:string[];from?:string};
+export type LabFocus={names:string[];from?:string;recent?:string[]};
 type Query={names:string[];from?:string;abnormal:boolean;previous:boolean;dateOnly:boolean;trend:boolean;general:boolean};
 const unique=(x:string[])=>[...new Set(x)];
 const text=(s:string)=>normalizeLab(s).replace(/[¿?¡!]/g,' ').replace(/\s+/g,' ').trim();
@@ -21,15 +21,15 @@ export function labQuery(input:string,data:Store,focus?:LabFocus):Query|null{
  const full=text(input);
  // A contrast clause or final explicit question takes precedence over historical context.
  const contrasts=full.split(/\b(?:pero|sin embargo|but|however|mais|pourtant)\b/);let target=contrasts.length>1?contrasts.at(-1)!:full;
- const lastQuestion=input.lastIndexOf('¿');if(lastQuestion>=0&&extract(text(input.slice(lastQuestion)),data).length)target=text(input.slice(lastQuestion));
- let names=extract(target,data);const all=groups(data);for(const d of domains)if(d.pattern.test(target)&&!names.length){const known=d.names.filter(n=>all.some(g=>g.name===n));names.push(...(known.length?known:[d.names[0]]));}
+ const firstQuestion=input.indexOf('¿');if(contrasts.length===1&&firstQuestion>=0&&extract(text(input.slice(firstQuestion)),data).length)target=text(input.slice(firstQuestion));
+ let names=extract(target,data);const all=groups(data);if(!names.some(n=>n.startsWith('Neutrófilos'))&&/\b(?:neutrofilos|neutrophils|neutrophiles)\b/.test(target)){const variants=['Neutrófilos absolutos','Neutrófilos %'];const known=variants.filter(n=>all.some(g=>g.name===n));names.push(...(known.length?known:variants));}for(const d of domains)if(d.pattern.test(target)&&!names.length){const known=d.names.filter(n=>all.some(g=>g.name===n));names.push(...(known.length?known:[d.names[0]]));}
  const abnormal=/fuera (?:de |del )?(?:rango|intervalo)|abnormal|out of range|hors (?:norme|intervalle)/.test(target);
  const general=/\b(?:analisis|resultados|laboratorio|blood tests?|blood work|lab results?|analyses|resultats|bilan sanguin)\b/.test(target);
  const previous=/\b(?:cuanto tenia antes|cuanto era antes|anterior|previous|before|auparavant|precedent|avant)\b/.test(target);
  const dateOnly=/\b(?:cuando|ultima vez|fecha|when|last time|date|quand|derniere fois)\b/.test(target);
  const trend=/cambi|evoluci|mejor|empeor|compar|histor|trend|chang|improv|wors|evolu|amelior|degrad|depuis|since|desde/.test(target);
  const follow=/cuanto tenia|cuanto era|ese analisis|esa medicion|los dos|ambos|ambas|esto|esos resultados|that test|those results|both|how much was|what was it|ce test|cette analyse|les deux|combien|ces resultats/.test(target);
- if(!names.length&&!abnormal&&focus?.names.length&&follow)names=focus.names.slice();
+ if(!names.length&&!abnormal&&focus?.names.length&&follow){const compare=/los dos|ambos|ambas|both|les deux/.test(target);names=(compare&&focus.names.length===1&&focus.recent?.length===2?focus.recent:focus.names).slice();}
  // No generic laboratory fallback when a named test has been requested. A fatigue narrative without a laboratory request stays contextual.
  if(!names.length&&!abnormal&&!general)return null;
  if(!names.length&&general&&/cansad|fatig|tired|exhausted|epuise/.test(target)&&!/[?¿]|resultado|result|trend|cambi/.test(input))return null;
@@ -51,6 +51,6 @@ export function answerLabs(q:Query,data:Store,svc:Services,l:Language){const t=t
  }
  const intro=q.abnormal?t('Revisé los últimos resultados confirmados.','I checked the latest confirmed results.','J’ai vérifié les derniers résultats confirmés.'):t('Claro, Mariana. Revisé tu expediente.','Of course, Mariana. I checked your records.','Bien sûr, Mariana. J’ai consulté votre dossier.');
  const bulk=nameLimit>4?t('Encontré '+cards.length+' grupos de resultados. Los detalles y fechas están en las tarjetas.','I found '+cards.length+' result groups. Dates and details are in the cards.','J’ai trouvé '+cards.length+' groupes de résultats. Les dates et détails figurent sur les cartes.'):'';
- const missing=q.abnormal&&!cards.length?t('No encontré resultados recientes clasificados fuera del intervalo registrado. Eso no significa que todos los análisis estén disponibles.','I found no latest results classified outside the recorded reference interval. That does not mean all tests are available.','Aucun dernier résultat n’est classé hors de l’intervalle enregistré. Cela ne signifie pas que tous les tests sont disponibles.'):'';
+ const missing=q.abnormal&&!cards.length?t('No encontré últimos resultados clasificados fuera del intervalo registrado. Eso no significa que todos los análisis estén disponibles.','I found no latest results classified outside the recorded reference interval. That does not mean all tests are available.','Aucun dernier résultat n’est classé hors de l’intervalle enregistré. Cela ne signifie pas que tous les tests sont disponibles.'):'';
  return {text:[intro,...parts,bulk,missing].filter(Boolean).join(' '),after:q.trend?t('Un cambio numérico no demuestra por sí solo una mejoría o un empeoramiento de tu salud.','A numerical change alone does not establish improvement or deterioration.','Une variation numérique ne démontre pas à elle seule une amélioration ou une aggravation.'):'' ,cards,focus:{names:q.names,from:q.from} as LabFocus,found:unique(found)};}
 export function labToolCount(tool:Tool,id:string|undefined,result:unknown){if(tool==='getLaboratoryResults'&&id?.startsWith('lab:')&&Array.isArray(result))return (result as LabGroup[]).reduce((n,g)=>n+g.rows.length,0);return undefined;}
