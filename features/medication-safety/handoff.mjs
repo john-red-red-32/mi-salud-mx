@@ -1,9 +1,9 @@
-import {localizedFinding,evidenceLines,safetyText} from './localization.mjs';
+import {localizedFinding,field,safetyText} from './localization.mjs';
 /* Per-view fictional scanner → canonical safety engine → voice Services adapter. */
 export function createSafetyHandoff(engine,{patientId,fictional,history,baseServices}={}){
   if(patientId!=="mariana-demo"||fictional!==true)throw Error("Solo se permite el perfil ficticio de Mariana.");
   let report=null,revision=0;
-  const unavailable=(status="missing")=>({status,text:status==="unavailable"?"No pude consultar esa alerta por ahora.":status==="unsupported"?"Esa función aún no está disponible.":"No tengo una alerta verificada para explicar."});
+  const unavailable=(status="missing")=>({status,text:safetyText(status==="unavailable"?"handoff.unavailable":status==="unsupported"?"handoff.unsupported":"ui.missing")});
   const clone=x=>JSON.parse(JSON.stringify(x));
   function clear(){report=null;revision++;}
   function accept(result){
@@ -36,11 +36,11 @@ export function createSafetyHandoff(engine,{patientId,fictional,history,baseServ
       const current=engine.voiceFinding(report,id);
       if(!current.available)return unavailable(report.status==="unavailable"?"unavailable":"missing");
       const f=current.finding;
-      const labels={interaction:"Interacción",contraindication:"Contraindicación",precaution:"Precaución",contextual:"Revisión contextual",duplicate:"Principio activo repetido"};
+      const local=localizedFinding(f);
       if(tool==="prepareConsultationSummary"&&f.contextEvidence){const e=f.contextEvidence;const localized=localizedFinding(f);const body=[localized.title,localized.body,localized.question,...localized.references.map(r=>r.title+" — "+r.url)].join("\n");return {status:"ok",text:safetyText("ui.summaryReady"),card:{title:safetyText("ui.summary"),body,url:f.reference.url,source:f.reference.title},data:{finding:f,summary:body}};}
       if(tool==="prepareConsultationSummary")return baseServices?.read(tool,requestedId)??unavailable("unsupported");
-      if(tool==="preparePharmacistQuestion")return {status:"ok",text:"Claro. Te preparé una pregunta.",card:{title:safetyText("ui.question"),body:localizedFinding(f).question,url:f.reference.url,source:f.reference.title},data:{finding:f}};
-      return {status:"ok",text:f.explanation+(f.contextEvidence?" "+f.rationale:""),card:{title:f.combination+" · "+labels[f.type],body:f.explanation+" "+(f.contextEvidence?f.rationale+" ":"")+f.limitations+" "+f.reference.applicability,url:f.reference.url,source:f.reference.title+" · "+f.reference.section+" · "+f.reference.verifiedAt},data:{finding:f,confirmation:"confirmed-fictional",source:"medication-safety",version:engine.version,limitations:current.limitation,policy:current.policy}};
+      if(tool==="preparePharmacistQuestion")return {status:"ok",text:safetyText("handoff.questionReady"),card:{title:safetyText("ui.question"),body:localizedFinding(f).question,url:f.reference.url,source:f.reference.title},data:{finding:f}};
+      return {status:"ok",text:field(f,"explanation")+(f.contextEvidence?" "+field(f,"rationale"):""),card:{title:field(f,"combination")+" · "+safetyText("handoff."+f.type),body:f.contextEvidence?local.body:field(f,"explanation")+" "+field(f,"limitations")+" "+(safetyText(f.id+".reference.applicability")||f.reference.applicability),url:f.reference.url,source:f.reference.title+" · "+(safetyText(f.id+".reference.section")||f.reference.section)+" · "+f.reference.verifiedAt},data:{finding:f,confirmation:"confirmed-fictional",source:"medication-safety",version:engine.version,limitations:current.limitation,policy:current.policy}};
     };
     return {entry:{kind:"safety",id},services:{read}};
   }
