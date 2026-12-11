@@ -29,7 +29,9 @@ function createEngine(){
     if(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(Number(v))||Number(v)<=0||!["mg","g","µg","mcg","mg/mL","mg/5 mL","mL","UI","µg/dosis","UI/mL","%","mmol","mEq"].includes(u))return null;
     const factor=u==="g"?1000:u==="µg"||u==="mcg"?0.001:1;if(!Number.isFinite(Number(v)*factor))return null;return {value:Number(v),unit:u,normalizedValue:Number(v)*factor,normalizedUnit:factor!==1?"mg":u};
   }
-  function route(m){const k=key(m.route);if(k)return ["oral","via oral","by mouth"].includes(k)?"oral":"other";return ["tableta","tabletas","tablet","tablets","capsula","capsulas","capsule","capsules"].includes(key(m.form))?"oral":"unknown";}
+  // RxNorm Oral Tablet (Caplet): https://www.nlm.nih.gov/research/umls/rxnorm/docs/2016/appendix2.html
+  const tabletForms=new Set(["tableta","tabletas","tablet","tablets","comprimido","comprimidos","comprimido recubierto","comprimidos recubiertos","film-coated tablet","film-coated tablets","caplet","caplets","capleta","capletas","comprime","comprimes","comprimes oblongs"]);
+  function route(m){const k=key(m.route);if(k)return ["oral","via oral","by mouth","voie orale"].includes(k)?"oral":"other";return tabletForms.has(key(m.form))||["capsula","capsulas","capsule","capsules","gelule","gelules"].includes(key(m.form))?"oral":"unknown";}
   const supported=new Set(Object.values(aliases));
   const referenceKeys=new Set(rules.map(x=>JSON.stringify(x)));
   function validRule(x){return !!x&&referenceKeys.has(JSON.stringify(x))&&!!x.reference?.section&&/^https:\/\//.test(x.reference.url)&&x.reference.verifiedAt===verifyDate;}
@@ -81,7 +83,7 @@ function createEngine(){
           // One confirmed combination product also establishes concurrent ingredients.
           const same=a.filter(m=>b.some(n=>n.id===m.id));if(pairs.length||same.length)match=[...a,...b];
         }else if(x.type==="duplicate"){if(a.length>1)match=a;}
-        else if(x.id==="MS-CON-003"){if(recurrent)match=a.filter(m=>["tableta","tabletas","tablet","tablets","comprimido","comprimidos","comprimido recubierto","comprimidos recubiertos","film-coated tablet","film-coated tablets"].includes(m.form)&&m.ingredients.some(i=>i.ingredient==="ibuprofen"&&i.strength.normalizedUnit==="mg"&&i.strength.normalizedValue===400));if(recurrent&&!match.length)info("history:ulcer-form","insufficient","El antecedente de úlcera requiere revisión para esta presentación; la ficha verificada corresponde a comprimidos orales de 400 mg.");}
+        else if(x.id==="MS-CON-003"){if(recurrent)match=a.filter(m=>tabletForms.has(m.form)&&m.ingredients.some(i=>i.ingredient==="ibuprofen"&&i.strength.normalizedUnit==="mg"&&i.strength.normalizedValue===400));if(recurrent&&!match.length)info("history:ulcer-form","insufficient","El antecedente de úlcera requiere revisión para esta presentación; la ficha verificada corresponde a comprimidos orales de 400 mg.");}
         else if(x.condition&&conditions.some(c=>acceptedCondition(c)&&c.code===x.condition))match=a;
         else if(x.allergy&&allergies.some(a=>acceptedAllergy(a)&&normalize(a.ingredient)===x.allergy))match=a;
         if(match.length)add({...x,...(x.id==="MS-CON-003"?{conditionEvidence:distinctUlcers.map(ep=>({...ep}))}:{}),medications:[...new Map(match.map(m=>[m.id,m])).values()].sort((a,b)=>a.id.localeCompare(b.id))});
