@@ -15,6 +15,7 @@ export function createSafetyHandoff(engine,{patientId,fictional,history,baseServ
     try{
       const result=engine.scannerAdapter({...request,history:typeof history==="function"?history():history??request.history});
       accept(result);
+      // Dated inactive episodes are contextual only: the current verified library has no persistence/washout rules.
       return result;
     }catch{return engine.evaluate(null);}
   }

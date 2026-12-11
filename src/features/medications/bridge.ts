@@ -1,13 +1,16 @@
 import type {Store,Medication} from '../../contracts.js';
 import type {FeatureView} from '../shared.js';
 import {el,button,alert} from '../../ui.js';
-import {mountMedicationScanner,type ScannerRecord} from '../../../features/medication-scanner/ui.mjs';
+import {mountMedicationScanner,type ScannerRecord,type TreatmentStatus,type TreatmentHistory} from '../../../features/medication-scanner/ui.mjs';
 import {safetyEngine,type Finding} from '../../../features/medication-safety/core.mjs';
 import {createSafetyHandoff} from '../../../features/medication-safety/handoff.mjs';
 import {createVoiceView} from '../voice/index.js';
 import {integratedVoiceServices} from '../voice/runtime.js';
-import {updateInventory,DEMO_NOW} from '../appointments/service.js';
+import {updateInventory,DEMO_NOW,state as agendaState,persist as persistAgenda,refill,type Unit} from '../appointments/service.js';
 type Extended=Store & {scannerV1?:ScannerRecord[]};
+export const treatmentStatus=(m:ScannerRecord):TreatmentStatus=>m.treatmentStatus||(m.archived?'unknown':'taking');
+export function historicalSafetyContext(records:ScannerRecord[]):TreatmentHistory[]{return records.filter(m=>m.confirmed&&treatmentStatus(m)!=='taking').map(m=>({id:m.id,brand:m.brand,generic:m.generic,ingredients:m.ingredients,form:m.form,treatmentStatus:treatmentStatus(m),startDate:m.startDate||null,changeDate:m.changeDate||null,changeSource:m.changeSource||'unknown',confirmedAt:m.confirmedAt||null}));}
+
 let startScanner=false;
 export function requestScanner(){startScanner=true;}
 function metadata(data:Store){return (data as Extended).scannerV1||[];}
@@ -15,23 +18,26 @@ export function scannerRecords(data:Store):ScannerRecord[]{
  return data.medications.filter(m=>m.patientId===data.patient.id).map(m=>{
   const previous=metadata(data).find(x=>x.id===m.id);
   const confirmed=m.ingredients.length>0&&m.ingredients.every(i=>i.confirmedAt&&Number.isFinite(i.strength)&&i.strength>0);
-  return {...{brand:m.name,generic:m.name,form:m.id==='warfarin'?'Tabletas':'',manufacturer:'',quantity:'',expiry:'',source:'manual',prescribedInstructions:'',schedule:'',prescriptionDate:'',prescriber:'',remaining:'',dailyUse:'',notes:''},...previous,id:m.id,brand:previous?.brand||m.name,ingredients:m.ingredients.map(i=>({name:i.name,strength:String(i.strength),unit:i.unit})),schedule:m.schedule||previous?.schedule||'',confirmed,confirmedAt:m.ingredients[0]?.confirmedAt||'',archived:m.status==='inactive'};
+  return {...{brand:m.name,generic:m.name,form:m.id==='warfarin'?'Tabletas':'',manufacturer:'',quantity:'',expiry:'',source:'manual',prescribedInstructions:'',schedule:'',prescriptionDate:'',prescriber:'',remaining:'',dailyUse:'',notes:''},...previous,id:m.id,brand:previous?.brand||m.name,ingredients:m.ingredients.map(i=>({name:i.name,strength:String(i.strength),unit:i.unit})),schedule:m.schedule||previous?.schedule||'',confirmed,confirmedAt:m.ingredients[0]?.confirmedAt||'',treatmentStatus:m.status==='active'?'taking':previous?.treatmentStatus&&previous.treatmentStatus!=='taking'?previous.treatmentStatus:'unknown',archived:m.status==='inactive'};
  });
 }
 export function applyScannerRecords(data:Store,records:ScannerRecord[]){
  if(data.patient.fictional!==true||data.patient.id!=='mariana-demo')throw Error('Solo datos ficticios.');
- const previous=metadata(data);const meds:Medication[]=records.filter(m=>m.confirmed&&m.ingredients.length&&m.ingredients.every(i=>i.name&&Number.isFinite(Number(i.strength))&&Number(i.strength)>0&&i.unit)).map(m=>({id:m.id,patientId:data.patient.id,name:m.brand||m.generic||m.ingredients[0].name,ingredients:m.ingredients.map(i=>({name:i.name,strength:Number(i.strength),unit:i.unit,confirmedAt:m.confirmedAt})),status:m.archived?'inactive':'active',schedule:m.schedule||undefined}));
- data.medications=[...data.medications.filter(m=>m.patientId!==data.patient.id),...meds];(data as Extended).scannerV1=structuredClone(records);
- for(const m of records){if(m.archived||m.remaining===''||m.remaining===previous.find(x=>x.id===m.id)?.remaining)continue;const unit=m.form.toLowerCase().includes('tableta')?'tabletas':m.form.toLowerCase().includes('cápsula')?'cápsulas':undefined;const quantity=Number(m.remaining.replace(',','.'));if(unit&&Number.isFinite(quantity)&&quantity>=0){try{updateInventory(data,m.id,quantity,unit,DEMO_NOW,'correction');}catch{/* agenda remains authoritative if units differ */}}}
+ const previous=metadata(data);const priorMedications=data.medications.filter(m=>m.patientId===data.patient.id);const oldStatus=new Map(scannerRecords(data).map(m=>[m.id,treatmentStatus(m)]));const agenda=agendaState(data);const meds:Medication[]=records.filter(m=>m.confirmed&&m.ingredients.length&&m.ingredients.every(i=>i.name&&Number.isFinite(Number(i.strength))&&Number(i.strength)>0&&i.unit)).map(m=>({id:m.id,patientId:data.patient.id,name:m.brand||m.generic||m.ingredients[0].name,ingredients:m.ingredients.map(i=>({name:i.name,strength:Number(i.strength),unit:i.unit,confirmedAt:m.confirmedAt})),status:treatmentStatus(m)==='taking'?'active':'inactive',schedule:m.schedule||undefined}));
+ data.medications=[...data.medications.filter(m=>m.patientId!==data.patient.id),...meds,...priorMedications.filter(m=>!meds.some(x=>x.id===m.id))];(data as Extended).scannerV1=structuredClone(records);
+ for(const m of records){if(treatmentStatus(m)==='taking'||oldStatus.get(m.id)===treatmentStatus(m))continue;for(const e of agenda.events){if(e.targetId===m.id&&(e.kind==='medication'||e.kind==='refill')&&['pending','read'].includes(e.status))e.status='cancelled';}}
+ persistAgenda(data,agenda);
+ for(const m of records){if(treatmentStatus(m)!=='taking'||m.remaining===''||m.remaining===previous.find(x=>x.id===m.id)?.remaining)continue;const unit=m.form.toLowerCase().includes('tableta')?'tabletas':m.form.toLowerCase().includes('cápsula')?'cápsulas':undefined;const quantity=Number(m.remaining.replace(',','.'));if(unit&&Number.isFinite(quantity)&&quantity>=0){try{updateInventory(data,m.id,quantity,unit,DEMO_NOW,'correction');}catch{/* agenda remains authoritative if units differ */}}}
 }
+export function medicationRefill(data:Store,id:string){return refill(data,id,DEMO_NOW);}
 export const view:FeatureView=ctx=>{
- const root=el('div','stack');const records=scannerRecords(ctx.data);
+ const root=el('div','ms-feature');const records=scannerRecords(ctx.data);
  let serialized=JSON.stringify(records);
  const storage={getItem:()=>serialized,setItem:(_key:string,value:string)=>{serialized=value;}};
  const handoff=createSafetyHandoff(safetyEngine,{patientId:ctx.data.patient.id,fictional:ctx.data.patient.fictional,baseServices:integratedVoiceServices(ctx.data)});
- const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,previewOnly:location.hostname.endsWith('.workers.dev')||location.hostname.endsWith('.pages.dev'),
- safetyAdapter:request=>handoff.scannerAdapter({candidate:request.candidate,medications:request.medications}),
- onExplain:raw=>{const result=handoff.open(raw as Finding);if(!result){root.prepend(alert('No hay una alerta verificada para explicar.'));return;}mount.destroy();root.replaceChildren(button('Volver a mis medicamentos',()=>ctx.go('medications'),'button secondary'),createVoiceView(result)(ctx));},
+ const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,embedded:true,refillFor:id=>medicationRefill(ctx.data,id),inventoryFor:id=>agendaState(ctx.data).inventory.find(i=>i.medicationId===id),onInventory:(id,quantity,unit,reason)=>ctx.update(d=>updateInventory(d,id,quantity,unit as Unit,DEMO_NOW,reason)),onPharmacy:()=>ctx.go('commercial'),previewOnly:location.hostname.endsWith('.workers.dev')||location.hostname.endsWith('.pages.dev'),
+ safetyAdapter:request=>handoff.scannerAdapter({candidate:request.candidate,medications:request.medications,historicalMedications:request.historicalMedications}),
+ onExplain:raw=>{const result=handoff.open(raw as Finding);if(!result){root.prepend(alert('No hay una alerta verificada para explicar.'));return;}mount.destroy();root.replaceChildren(button('Volver a mis medicamentos',()=>{ctx.go('medications');void ctx.update(()=>{});},'button secondary'),createVoiceView(result)(ctx));},
  onChange:next=>{void ctx.update(d=>applyScannerRecords(d,next)).catch(()=>root.prepend(alert('No pudimos guardar los cambios.')));}
  });
  if(startScanner){startScanner=false;mount.openScanner();}

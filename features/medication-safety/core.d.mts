@@ -11,7 +11,8 @@ export type ConfirmedMedication = {id:string;brand:string;route:string;ingredien
 export type Finding = {id:string;type:FindingType;combination:string;explanation:string;rationale:string;question:string;reference:Evidence|null;limitations:string;severity:"not-graded";medications:ConfirmedMedication[]};
 export type Rule = Omit<Finding,"medications"|"reference"> & {reference:Evidence;ingredients:string[];condition:string|null;allergy:string|null;criteria:{route:"oral";confirmedIngredients:true;distinctRecords:boolean;conditionSource:string|null}};
 export type SafetyResult = {status:"findings"|"insufficient"|"no-match"|"unavailable";findings:Finding[];version:string;limitation:string;message:string;complete:false};
-export type ScannerResult = SafetyResult & {allFindings?:Finding[];findings:(Finding & {clinicalType?:FindingType})[]};
+export type HistoricalMedication = {id:string;treatmentStatus:'completed'|'stopped'|'paused'|'unknown'|'taking';startDate:string|null;changeDate:string|null};
+export type ScannerResult = SafetyResult & {historicalContext?:HistoricalMedication[];allFindings?:Finding[];findings:(Finding & {clinicalType?:FindingType})[]};
 export type VoicePayload = {available:true;finding:Finding;limitation:string;policy:string}|{available:false;message:string;limitation:string};
 export interface SafetyProvider {evaluate(input:SafetyInput):SafetyResult|Promise<SafetyResult>;}
 export declare const safetyEngine: {
@@ -20,6 +21,6 @@ export declare const safetyEngine: {
   strength(value:string|number,unit:string):Strength|null;
   suggestBrand(brand:string):{ingredient:string;reference:string;requiresConfirmation:true;jurisdiction:string}|null;
   evaluate(input:SafetyInput,library?:readonly Rule[]):SafetyResult;
-  scannerAdapter(input:{candidate:Omit<Medication,"id">&{id?:string};medications:Medication[];conditions?:Condition[];history?:History}):ScannerResult;
+  scannerAdapter(input:{candidate:Omit<Medication,"id">&{id?:string};medications:Medication[];conditions?:Condition[];history?:History;historicalMedications?:readonly HistoricalMedication[]}):ScannerResult;
   voiceFinding(result:SafetyResult,id:string):VoicePayload;
 };

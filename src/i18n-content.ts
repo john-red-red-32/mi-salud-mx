@@ -143,4 +143,73 @@ No hay una cita futura registrada.|No future appointment is recorded.|Aucun rend
 Datos ficticios. Revisa el documento con tu profesional de salud. La concentración no equivale a una dosis indicada.|Fictional data. Review the document with your healthcare professional. Strength is not a prescribed dose.|Données fictives. Examinez le document avec votre professionnel de santé. Le dosage du produit n'est pas une dose prescrite.
 Voy a consultar tus registros y preparar el resumen.|I'll retrieve your records and prepare the summary.|Je vais consulter vos dossiers et préparer le résumé.
 MI SALUD · RESUMEN PARA CONSULTA|MI SALUD · CONSULTATION SUMMARY|MI SALUD · RÉSUMÉ DE CONSULTATION
+Organiza tus tratamientos actuales y conserva tu historial.|Organise your current treatments and keep your history.|Organisez vos traitements actuels et conservez votre historique.
+Mis medicamentos actuales|My current medications|Mes médicaments actuels
+Historial de medicamentos|Medication history|Historique des médicaments
+Actualmente lo tomo|Currently taking|Je le prends actuellement
+Tratamiento finalizado|Treatment completed|Traitement terminé
+He dejado de tomarlo|No longer taking|Je ne le prends plus
+Temporalmente suspendido|Temporarily paused|Temporairement suspendu
+Estado sin confirmar|Unconfirmed status|Statut non confirmé
+No hay medicamentos actuales.|No current medications.|Aucun médicament actuel.
+Aún no hay tratamientos en tu historial.|No treatments in your history yet.|Aucun traitement dans votre historique.
+Editar medicamento|Edit medication|Modifier le médicament
+Ver tratamiento|View treatment|Voir le traitement
+Editar historial|Edit history|Modifier l’historique
+Registrar nuevo tratamiento|Record new treatment|Enregistrer un nouveau traitement
+Dosis registrada|Recorded dose|Dose enregistrée
+Inicio del tratamiento|Treatment start|Début du traitement
+Finalización prevista|Expected completion|Fin prévue
+Fecha del cambio|Date of change|Date du changement
+Fecha sin registrar|Date not recorded|Date non renseignée
+Estado del tratamiento|Treatment status|Statut du traitement
+Motivo (opcional)|Reason (optional)|Motif (facultatif)
+Cambio registrado por|Change reported by|Changement signalé par
+La paciente|The patient|La patiente
+Profesional de salud|Healthcare professional|Professionnel de santé
+Sin especificar|Not specified|Non précisé
+Notas del cambio|Notes about the change|Notes sur le changement
+Cambios anteriores|Previous changes|Modifications précédentes
+Datos registrados por ti.|Information recorded by you.|Informations renseignées par vous.
+Este registro corresponde a un nuevo episodio de tratamiento.|This record is a new treatment episode.|Ce dossier correspond à un nouvel épisode de traitement.
+La concentración del empaque no es la dosis que tomas. Registra solo tus indicaciones conocidas.|The package strength is not your dose. Record only instructions you know.|Le dosage de l’emballage n’est pas votre dose. Notez uniquement les instructions connues.
+Solo registra lo que ocurrió. Esto no indica que debas suspender o cambiar tu tratamiento.|Only record what happened. This is not an instruction to pause or change treatment.|Notez uniquement ce qui s’est passé. Ceci ne vous demande pas de suspendre ou de modifier votre traitement.
+Hay tratamientos anteriores o pausados. Su relevancia clínica después de la última dosis requiere revisión; esta biblioteca no determina cuándo desaparece el riesgo.|There are previous or paused treatments. Their relevance after the last dose requires review; this library does not determine when risk ends.|Il existe des traitements antérieurs ou suspendus. Leur pertinence après la dernière dose doit être examinée ; cette bibliothèque ne détermine pas la fin du risque.
+Revisa las fechas del tratamiento.|Check the treatment dates.|Vérifiez les dates du traitement.
+Las fechas del tratamiento no coinciden.|The treatment dates are inconsistent.|Les dates du traitement sont incohérentes.
+Selecciona un estado de tratamiento válido.|Select a valid treatment status.|Sélectionnez un statut de traitement valide.
+Selecciona quién indicó el cambio.|Select who instructed the change.|Indiquez qui a demandé le changement.
+No se encontró el tratamiento.|Treatment not found.|Traitement introuvable.
+Usa Editar historial para corregir este tratamiento.|Use Edit history to correct this treatment.|Utilisez Modifier l’historique pour corriger ce traitement.
+Registra un nuevo tratamiento para volver a tomarlo.|Record a new treatment to take it again.|Enregistrez un nouveau traitement pour le reprendre.
+Este tratamiento sigue activo.|This treatment is still active.|Ce traitement est toujours actif.
+No tengo tratamientos anteriores registrados que coincidan.|I have no matching past treatments on record.|Je n’ai aucun traitement antérieur correspondant.
+Tengo varios tratamientos anteriores. ¿De cuál medicamento quieres saber la fecha?|I have several past treatments. Which medication date would you like to know?|J’ai plusieurs traitements antérieurs. De quel médicament souhaitez-vous connaître la date ?
+Esta es la fecha registrada del tratamiento anterior.|This is the recorded date of the previous treatment.|Voici la date enregistrée du traitement antérieur.
+Estos son tus tratamientos anteriores o pausados, no tu lista de medicamentos actuales.|These are your previous or paused treatments, not your current medications.|Voici vos traitements antérieurs ou suspendus, et non vos médicaments actuels.
+Información registrada por la paciente · Datos ficticios|Patient-recorded information · Fictional data|Informations renseignées par la patiente · Données fictives
+¿Qué medicamentos estoy tomando actualmente?|What medications am I currently taking?|Quels médicaments est-ce que je prends actuellement ?
+¿Qué medicamentos tomaba antes?|What medications did I take before?|Quels médicaments prenais-je auparavant ?
+¿Cuándo terminé este tratamiento?|When did I finish this treatment?|Quand ai-je terminé ce traitement ?
+Quién indicó el cambio|Who instructed the change|Qui a demandé le changement
+La paciente (por decisión propia)|Patient's own decision|Décision de la patiente
+Profesional de salud (según la paciente)|Healthcare professional (as reported by the patient)|Professionnel de santé (selon la patiente)
+No se encontró el tratamiento anterior.|Previous treatment not found.|Traitement précédent introuvable.
+El nuevo tratamiento no puede comenzar antes del cambio anterior.|The new treatment cannot begin before the previous change.|Le nouveau traitement ne peut pas commencer avant le changement précédent.
+Actualmente tomo|Currently taking|Je prends actuellement
+Tratamientos anteriores|Previous treatments|Traitements antérieurs
+Tratamientos temporalmente suspendidos|Temporarily paused treatments|Traitements temporairement suspendus
+Prescripciones pendientes de aclarar|Prescriptions awaiting clarification|Prescriptions à clarifier
+Prescripción pendiente de aclarar|Prescription awaiting clarification|Prescription à clarifier
+Concentración pendiente de confirmar|Strength awaiting confirmation|Dosage à confirmer
+Mostrar mi lista de medicamentos|Show my medication list|Afficher ma liste de médicaments
+Mi lista de medicamentos|My medication list|Ma liste de médicaments
+Lista informativa, no es una receta médica.|Informational list, not a prescription.|Liste informative, ce n’est pas une ordonnance.
+Reposición estimada para hoy|Estimated refill today|Renouvellement estimé aujourd’hui
+Reposición estimada en 1 día|Estimated refill in 1 day|Renouvellement estimé dans 1 jour
+Existencias registradas|Recorded supply|Stock enregistré
+Gestionar existencias|Manage medication supply|Gérer le stock de médicaments
+Revisa la cantidad y la unidad.|Check the quantity and unit.|Vérifiez la quantité et l’unité.
+Mi farmacia preferida|My preferred pharmacy|Ma pharmacie préférée
+Sin registrar|Not recorded|Non renseigné
 `.trim();

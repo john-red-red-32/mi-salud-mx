@@ -1,0 +1,33 @@
+name: Medication lifecycle browser verification
+on:
+  push:
+    branches: [feat/medication-scanner]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: node features/medication-scanner/test.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Treatment browser walkthrough
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/treatment-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: treatment-previews
+          path: treatment-previews/
