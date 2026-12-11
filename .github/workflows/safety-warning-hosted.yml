@@ -2,6 +2,9 @@ name: Safety warning hosted verification
 on:
   push:
     branches: [integration/deskathon-demo]
+  pull_request:
+    branches: [integration/deskathon-demo]
+    paths: ['src/features/referrals/**', 'src/features/medications/**', 'features/medication-scanner/**', 'tests/safety-warning-browser.mjs', '.github/workflows/safety-warning-hosted.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,9 +20,18 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
+      - name: Local safety review browser checks
+        run: |
+          npm run build
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/safety-warning-browser.mjs
       - name: Wait for exact deployed commit and run real hosted checks
+        if: github.event_name != 'pull_request'
         env:
-          DESKATHON_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+          DESKATHON_URL: https://mi-salud-mx.pages.dev/
         run: |
           for i in {1..30}; do
             if curl -fsS "${DESKATHON_URL}build-info.json?sha=$GITHUB_SHA" | grep -F "$GITHUB_SHA"; then node tests/safety-warning-browser.mjs; exit $?; fi

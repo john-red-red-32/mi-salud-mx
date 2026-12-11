@@ -61,13 +61,12 @@ try{
   await go('appointments');await page.getByText('20 tabletas registradas',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);await page.close();
  }
- // Explicitly fictional test-only reviewed history adapter. Production never uses this fixture.
- // It allows the existing positive enquiry journey to be tested on the baseline without inventing clinical history in the app.
+ // Use the real history module; clear conditions only in this isolated fictional test store.
+ // The previous module replacement removed initializeMarianaHistory and prevented app startup.
  if(!remote){
  const page=await browser.newPage({viewport:{width:390,height:844}});
- await page.route('**/src/features/safety/history.js',route=>route.fulfill({contentType:'text/javascript',body:'export const safetyHistory=()=>({conditionsReviewed:true,allergiesReviewed:true,conditions:[],allergies:[]});'}));
  await page.goto(base+'#/commercial');await page.locator('.pharmacy-redesign').waitFor();
- await page.evaluate(async()=>{const a=await import('/src/features/appointments/service.js');const d=JSON.parse(localStorage.getItem('mi-salud-demo-v1'));a.setSchedule(d,{medicationId:'warfarin',confirmed:true,zone:a.ZONE,times:['09:00'],mode:'fixed',quantity:1,unit:'tabletas'});localStorage.setItem('mi-salud-demo-v1',JSON.stringify(d));});
+ await page.evaluate(async()=>{const a=await import('/src/features/appointments/service.js');const d=JSON.parse(localStorage.getItem('mi-salud-demo-v1'));a.setSchedule(d,{medicationId:'warfarin',confirmed:true,zone:a.ZONE,times:['09:00'],mode:'fixed',quantity:1,unit:'tabletas'});Object.assign(d.safetyHistoryV2,{conditions:[],episodes:[],allergies:[],conditionsReviewed:true,allergiesReviewed:true,medicationsReviewed:true});localStorage.setItem('mi-salud-demo-v1',JSON.stringify(d));});
  await page.reload();await page.locator('.pharmacy-redesign').waitFor();const avail=page.getByRole('button',{name:'Consultar disponibilidad',exact:true});assert.equal(await avail.isEnabled(),true);
  await avail.click();await page.getByRole('button',{name:'Revisar y confirmar',exact:true}).click();const dialog=page.getByRole('dialog');const confirm=dialog.getByRole('button',{name:'Confirmar y consultar (simulación)'});assert.equal(await confirm.isDisabled(),true);await dialog.getByLabel('Consulta de disponibilidad',{exact:true}).check();assert.equal(await confirm.isDisabled(),true);await dialog.getByLabel('Principio activo, concentración y unidad',{exact:true}).check();assert.equal(await confirm.isEnabled(),true);await confirm.click();await page.getByText(/Disponibilidad simulada; sujeta/).waitFor();
  await page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('mi-salud-demo-v1'));d.medications.push({id:'ibu-test',patientId:d.patient.id,name:'Ibuprofeno',status:'active',ingredients:[{name:'ibuprofeno',strength:400,unit:'mg',confirmedAt:'2026-12-10'}]});d.scannerV1=[{id:'ibu-test',brand:'Ibuprofeno',generic:'ibuprofeno',form:'Tabletas',confirmed:true,treatmentStatus:'taking'}];localStorage.setItem('mi-salud-demo-v1',JSON.stringify(d));});

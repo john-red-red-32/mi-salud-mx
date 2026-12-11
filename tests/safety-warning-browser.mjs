@@ -11,6 +11,12 @@ try{
  for(const width of [390,1280]){
  const p=await browser.newPage({viewport:{width,height:844}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(url+'#/medications');await p.getByRole('heading',{name:'Actualmente tomo'}).waitFor();
+ await btn(p,'Agregar manualmente').click();
+ await p.locator('.ms-ingredient input').nth(0).fill('Ibuprofeno');await p.locator('.ms-ingredient input').nth(1).fill('400');await p.locator('.ms-ingredient select').selectOption('mg');
+ await p.getByLabel('Nombre comercial',{exact:true}).fill('Ibuprofeno');await p.getByLabel('Forma farmacéutica',{exact:true}).fill('Tabletas');
+ await p.locator('#ms-confirm').check();await p.locator('#ms-check').click();await popup(p).waitFor();
+ assert.equal(await popup(p).locator('[data-finding=MS-DDI-001]').count(),1);
+ await btn(p,'Cerrar alerta').click();await btn(p,'Cancelar').click();
  await demo(p);await popup(p).waitFor();
  assert.equal(await popup(p).locator('[data-finding=MS-DDI-001]').count(),1);assert.equal(await popup(p).locator('[data-finding=MS-CON-003]').count(),1);
  assert.equal(await p.getByRole('alertdialog').count(),1);
@@ -25,6 +31,7 @@ try{
  await p.locator('.ms-saved-alerts').getByRole('button',{name:'Revisar seguridad',exact:true}).click();await popup(p).waitFor();assert.equal(await popup(p).locator('.ms-warning-content').count(),2);
  await btn(p,'Cerrar alerta').click();await p.locator('.ms-treatment[data-group=clarify]').getByRole('button',{name:'Ver tratamiento'}).click();
  const detail=p.getByRole('dialog',{name:'Ver tratamiento'});await detail.getByRole('button',{name:'Revisar seguridad'}).click();await popup(p).waitFor();await btn(p,'Cerrar alerta').click();await detail.getByRole('button',{name:'Cerrar',exact:true}).click();
+ await p.goto(url+'#/commercial');await p.locator('.pharmacy-refill').getByRole('button',{name:'Revisar medicamentos',exact:true}).first().click();await popup(p).waitFor();assert.equal(await popup(p).locator('[data-finding=MS-DDI-001]').count(),1);await btn(p,'Cerrar alerta').click();
  await p.goto(url+'#/home');await p.getByText('Alerta de medicamentos',{exact:true}).waitFor();await p.getByRole('button',{name:/Alerta de medicamentos/}).click();await popup(p).waitFor();await popup(p).getByRole('button',{name:'Hablar con Mi Salud'}).click();
  const start=btn(p,'Continuar por escrito');if(await start.isVisible())await start.click();
  await p.getByLabel('Tu mensaje').fill('¿Por qué me salió esta alerta?');await btn(p,'Enviar').click();await p.getByText(/úlcera péptica/i).first().waitFor();await p.getByText(/ibuprofeno y warfarina/i).first().waitFor();
