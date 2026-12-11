@@ -31,7 +31,7 @@ async function judgeQuota(request,env,route,body,input){
  const budget='deskathon-judge-v1';
  if(route==='transcribe'){if(body.byteLength>1024*1024)return false;if(!await reserve(env,budget,'stt-bytes',body.byteLength,24*1024*1024))return false;return reserve(env,budget,'stt-requests',1,24);}
  if(route==='semantic')return env.VOICE_MODEL_ENABLED==='true'&&await reserve(env,budget,'semantic-calls',1,20);
- if(route==='speak'){if(!await reserve(env,budget,'tts-characters',Array.from(input.text).length,9000))return false;return reserve(env,budget,'tts-requests',1,60);}
+ if(route==='speak'){if(!await reserve(env,budget,'tts-characters',Array.from(input.text).length,9000))return false;return reserve(env,budget,'tts-requests',1,300);}
  return false;
 }
 
