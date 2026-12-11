@@ -6,7 +6,8 @@ export const emptyFiscal=():FiscalDetails=>({legalName:'',rfc:'',postalCode:'',r
 const clean=(s:string,max=160)=>s.trim().slice(0,max);
 export const channels:ContactChannel[]=['app','email','phone','whatsapp','sms'];
 export function profile(patient:Patient):PersonalProfile{
- return structuredClone(patient.profile??{version:1,firstNames:patient.name||'Mariana',surnames:'',preferredName:'',birthDate:'',genderIdentity:'',pronouns:'',mobile:'',landline:'',email:'',contactMethod:'app',whatsapp:false,billing:{useDelivery:true},emergency:[],healthcare:[],communicationChannel:'app',repeatReminders:true});
+ const p=structuredClone(patient.profile??{version:1,firstNames:patient.name||'Mariana',surnames:'',preferredName:'',birthDate:'',genderIdentity:'',pronouns:'',mobile:'',landline:'',email:'',contactMethod:'app',whatsapp:false,billing:{useDelivery:true},emergency:[],healthcare:[],communicationChannel:'app',repeatReminders:true} as PersonalProfile);
+ const doctor=patient.careTeam?.doctor;if(doctor?.fictional&&doctor.name&&!p.healthcare.some(c=>c.kind==='primary'))p.healthcare.push({id:'care-doctor',kind:'primary',name:doctor.name,clinic:doctor.clinic||'',phone:doctor.phone||'',membership:''});return p;
 }
 export function displayName(p:Patient){const v=profile(p);return v.preferredName.trim()||v.firstNames.trim()||p.name||'Mariana';}
 export function fullName(p:Patient){const v=profile(p);return [v.firstNames,v.surnames].filter(Boolean).join(' ');}
@@ -53,7 +54,7 @@ export function saveProfile(data:Store,next:PersonalProfile){
  const ids=new Set<string>();n.emergency=n.emergency.map(x=>{const contact=validateEmergency(x);if(ids.has(contact.id))throw Error('Contacto duplicado.');ids.add(contact.id);return contact;});
  if(n.emergency.filter(x=>x.primary).length>1)throw Error('Elige un solo contacto principal.');
  n.healthcare=n.healthcare.map(validateHealthcare);
- data.patient.profile=n;data.patient.name=displayName(data.patient);
+ const primary=n.healthcare.find(c=>c.kind==='primary');const previous=data.patient.careTeam?.doctor;if(primary){data.patient.careTeam={doctor:{name:primary.name,phone:primary.phone,clinic:primary.clinic,fictional:true,source:previous?.name===primary.name&&previous?.phone===primary.phone&&previous?.clinic===primary.clinic?previous.source:'patient-record'}};}else if(data.patient.careTeam!==undefined)data.patient.careTeam={};n.healthcare=n.healthcare.filter(c=>c.kind!=='primary');data.patient.profile=n;data.patient.name=displayName(data.patient);
 }
 export function validateEmergency(raw:EmergencyContact):EmergencyContact{
  const v={...raw,name:clean(raw.name),relationship:clean(raw.relationship),mobile:phone(raw.mobile),alternative:phone(raw.alternative),email:email(raw.email),primary:raw.primary===true};

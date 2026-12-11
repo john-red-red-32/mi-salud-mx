@@ -11,6 +11,7 @@ export function saveReminderPreferences(d:Store,p:ReminderPreferences){
  const c=commerce.read(d);if(commerce.allowed(c,'marketing')!==p.marketing&&(!p.marketing||c.enabled)){commerce.grant(c,'marketing',p.marketing);commerce.save(d,c);}
  const n=profile(d.patient);n.repeatReminders=p.repeat;saveProfile(d,n);
 }
+export function primaryCareContact(d:Store){return profile(d.patient).healthcare.find(c=>c.kind==='primary');}
 export function pharmacyContact(d:Store){const c=commerce.read(d);return c.preference?commerce.partners.find(p=>p.id===c.preference&&p.kind==='pharmacy')?.name||'':c.custom;}
 export function appointmentContacts(d:Store){const a=agenda.state(d);const seen=new Set<string>();return [...d.appointments,...a.history].filter(x=>x.patientId===d.patient.id).flatMap(x=>{const v=a.details[x.id];if(!v?.professional&&!v?.clinic)return [];const key=[v.professional,v.clinic,v.contact].join('|').toLowerCase();if(seen.has(key))return [];seen.add(key);return [{id:x.id,professional:v.professional,clinic:v.clinic,contact:v.contact,specialty:x.specialty}];});}
 // Local access only, explicitly requested for a simulated delivery. Never augment availability payloads.

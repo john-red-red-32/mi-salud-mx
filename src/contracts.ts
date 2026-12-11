@@ -13,7 +13,8 @@ export interface PersonalProfile {
 export type ID = string;
 export type ISODate = string;
 export type Specialty = 'general'|'hematologia'|'gastroenterologia'|'endocrinologia'|'cardiologia'|'otra';
-export interface Patient {id:ID; name:string; locale:ProfileLocale; fictional:true; researchInterestIds:ID[]; profile?:PersonalProfile}
+export interface CareContact {name:string;phone?:string;clinic?:string;fictional:true;source:'demo-fixture'|'patient-record'}
+export interface Patient {id:ID; name:string; locale:ProfileLocale; fictional:true; researchInterestIds:ID[]; profile?:PersonalProfile;careTeam?:{doctor?:CareContact}}
 export interface Ingredient {name:string; strength:number; unit:string; confirmedAt:ISODate}
 export interface Medication {id:ID; patientId:ID; name:string; ingredients:Ingredient[]; status:'active'|'inactive'; schedule?:string}
 export interface MedicationScan {id:ID; candidates:{name:string; strength?:number; unit?:string}[]; status:'needs-confirmation'|'confirmed'}
