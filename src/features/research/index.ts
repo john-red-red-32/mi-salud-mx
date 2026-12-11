@@ -1,7 +1,7 @@
 import type {FeatureView} from '../shared.js';
 import {el,button,alert,field,modal} from '../../ui.js';
 import {publications} from './fixtures.js';
-import {topics,topicSearch,followed,follow,state,mutateState,toggle,stages,stageExplanation,feed,timeline,integrityLabel,regulatoryMX,summary,usable,consultation,notifications,recordDelivery,voiceContext,initializeTopics,type ResearchItem,type Stage,type Frequency} from './service.js';
+import {topics,topicSearch,followed,follow,state,mutateState,toggle,stages,stageExplanation,feed,timeline,integrityLabel,usable,consultation,notifications,recordDelivery,voiceContext,initializeTopics,type ResearchItem,type Stage,type Frequency} from './service.js';
 import {library,refresh,applyRefresh,lastUpdate,rememberPublication} from './live.js';
 import {markForConsultation} from './integration.js';
 export {researchService,publications} from './fixtures.js';
@@ -41,7 +41,7 @@ export const view:FeatureView=ctx=>{
  // One-time opt-in demo fixture migration; existing saved preferences are not overwritten.
  if(!s.initializedTopics){queueMicrotask(()=>{if(root.isConnected)void ctx.update(d=>{initializeTopics(d);});});}
  const interests=followed(data),papers=library(data);
- const close=()=>document.querySelector('dialog[open]')?.closest('dialog')?.close();
+ const close=()=>document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
  function manage(){
   const f=field(t('Buscar temas de salud','Search health topics','Rechercher des thèmes de santé'),'');
   const rows=style(el('div'),'display:grid;gap:8px;');const selected=new Set(interests.map(i=>i.id));
