@@ -178,3 +178,59 @@ body{font-family:var(--mi-font-ui);font-size:var(--mi-copy-size);line-height:var
 .mi-voice-message{font-family:var(--mi-font-ui);font-size:14px;line-height:1.6}.consult-section ul{font-size:13px;line-height:1.6}
 @media(max-width:760px){:root{--mi-card-padding:13px;--mi-card-gap:8px}.dash-value,.metric{font-size:23px}.dash-tile h3{font-size:14px}.dash-tile p{font-size:12px}.ms-shell .ms-alert{padding:14px}.ms-shell .ms-alert h3{font-size:18px}.mi-voice-message{font-size:14px}}
 @media(max-width:360px){.dash-value,.metric{font-size:21px}.dash-tile h3{font-size:13px}}
+
+/* MASTER visual refinement: a readable editorial page, not an administrative form. */
+.main:not([data-route=home]) .page-title{font-size:clamp(28px,3.5vw,36px);margin-bottom:15px}
+.dash-root{gap:18px;padding-top:23px}
+.dash-welcome{background:var(--mi-labs);border:0;box-shadow:none;padding:23px 20px 17px;border-radius:20px}
+.dash-welcome h1{font-size:clamp(31px,4vw,43px);max-width:calc(100% - 65px);line-height:1.1;margin:6px 0}
+.dash-welcome .dash-kicker{font-size:10px;letter-spacing:.08em;max-width:calc(100% - 66px)}
+.dash-welcome p{font-size:13px;line-height:1.45}
+.dash-portrait{width:76px;height:76px;top:-23px;right:17px;border-width:4px;box-shadow:0 2px 8px #294c3d12}
+.dash-actions{margin-top:13px;gap:8px}
+.dash-actions .button{font-size:12px;padding:8px 10px;border-radius:12px;white-space:normal;line-height:1.35}
+.dash-actions .secondary{background:var(--mi-surface);border-color:transparent}
+.dash-heading{font-size:22px;line-height:1.2}
+.dash-notices{border:0;background:none;gap:5px;overflow:visible}
+.dash-notice{border:0;border-radius:13px;padding:10px 11px;min-height:54px}
+.dash-notice-copy strong{font-size:13px;line-height:1.3}
+.dash-notice-copy small{font-size:12px;line-height:1.35}
+.dash-tile{border:0;box-shadow:none;gap:7px}
+.dash-med-card{border:0;box-shadow:none}
+.consult-launch{border:0;box-shadow:none;gap:9px;padding:13px;border-radius:16px}
+.consult-launch h2{font-family:var(--mi-font-ui);font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.35;margin:0 0 3px}
+.consult-launch p{font-size:12px;line-height:1.45}
+.consult-launch-icon{width:38px;height:38px;border-radius:11px}
+.consult-launch>.button{background:transparent;color:var(--mi-appointments-ink);border:0;box-shadow:none;min-height:44px;text-align:left;padding:5px 10px;font-size:13px;line-height:1.3}
+.consult-launch>.button::after{content:' ›';font-size:19px;vertical-align:-1px}
+.consult-launch>.button:hover{background:color-mix(in srgb,var(--mi-appointments-accent) 10%,transparent);transform:none}
+.ms-feature>.ms-shell{background:none;border:0;box-shadow:none;padding:0}
+.ms-shell .ms-form{gap:10px;margin:12px 0}
+.ms-shell .ms-field{gap:4px;font-size:13px;line-height:1.35}
+.ms-shell .ms-ingredient{background:var(--mi-surface);border:0;padding:12px;border-radius:14px;gap:9px}
+.ms-shell .ms-note{padding:10px 12px;border-radius:12px;font-size:13px}
+.ms-shell .ms-result:not(:empty){background:none;border:0;padding:0;display:grid;gap:10px;margin:20px 0}
+.ms-shell .ms-result>h2{font-size:23px;margin:0 0 3px}
+.ms-shell .ms-alert{border:0;border-radius:15px;margin:0;padding:15px;background:var(--mi-warning-bg)}
+.ms-shell .ms-alert[data-tone=info]{background:var(--mi-surface);color:var(--mi-ink)}
+.ms-shell .ms-alert[data-tone=danger]{background:var(--mi-danger-bg);color:var(--mi-danger-ink)}
+.ms-shell .ms-alert[data-tone=danger] .ms-kicker{color:var(--mi-danger-ink)}
+.ms-shell .ms-alert h3{font-size:17px;margin:3px 0 8px;line-height:1.35}
+.ms-shell .ms-alert .ms-kicker{font-size:10px;letter-spacing:.045em;line-height:1.35;margin:0 0 5px}
+.ms-shell .ms-alert p{font-size:13px;line-height:1.5;margin:0 0 8px}
+.ms-shell .ms-alert a{font-size:12px;margin:5px 0}
+.ms-shell .ms-alert button{background:transparent;border:0;padding:7px 0;color:inherit;min-height:44px;text-align:left;box-shadow:none}
+.ms-shell .ms-alert button::after{content:' ›'}
+@media(max-width:760px){
+ .main:not([data-route=home]) .page-title{font-size:28px;margin-bottom:12px}
+ .dash-root{padding-top:22px;gap:16px}
+ .dash-welcome{padding:19px 15px 14px}
+ .dash-welcome h1{font-size:32px;max-width:calc(100% - 55px)}
+ .dash-portrait{width:68px;height:68px;right:13px;top:-21px}
+ .dash-actions .button{flex:1 1 0;min-width:0}
+ .consult-launch{grid-template-columns:38px minmax(0,1fr);gap:5px 9px;padding:12px}
+ .consult-launch>.button{grid-column:2;justify-self:start;min-height:44px;padding:5px 0}
+ .dash-heading{font-size:21px}
+ .ms-shell .ms-alert{padding:13px}
+}
+@media(max-width:360px){.dash-welcome h1{font-size:29px}.dash-welcome .dash-kicker{font-size:9px}.dash-actions .button{font-size:11px}}
