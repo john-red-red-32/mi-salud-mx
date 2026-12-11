@@ -60,7 +60,7 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
    if(!items.length)section.append(el('p',group==='current'?'No hay medicamentos actuales.':'Aún no hay tratamientos en tu historial.','ms-empty'));
    else{const list=el('div',undefined,'ms-rows');for(const d of items)list.append(medicationRow(d,group));section.append(list)}
    groups.append(section);
-   if(group==='current'&&reviewSaved){const report=reviewSaved(rows);const findings=clinicalFindings(report);const warnings=el('section',undefined,'ms-saved-alerts');warnings.append(el('h2','Alertas de seguridad','ms-section-title'));const panel=el('div',undefined,'ms-overview-review');warnings.append(button('Revisar seguridad',()=>{const fresh=reviewSaved(store.load());safetyPanel(panel,fresh,true);const fs=clinicalFindings(fresh);if(fs.some(prominent))openSafetyWarning(shell,fs,{onTalk:all=>explain(all,true)})}));for(const f of findings)warnings.append(findingCard(f,true));warnings.append(panel);groups.append(warnings)}
+   if(group==='current'&&reviewSaved&&view==='list'){const report=reviewSaved(rows);const findings=clinicalFindings(report);const warnings=el('section',undefined,'ms-saved-alerts');warnings.append(el('h2','Alertas de seguridad','ms-section-title'));const panel=el('div',undefined,'ms-overview-review');warnings.append(button('Revisar seguridad',()=>{const fresh=reviewSaved(store.load());safetyPanel(panel,fresh,true);const fs=clinicalFindings(fresh);if(fs.some(prominent))openSafetyWarning(shell,fs,{onTalk:all=>explain(all,true)})}));for(const f of findings)warnings.append(findingCard(f,true));warnings.append(panel);groups.append(warnings)}
   }
   shell.append(groups);
  }

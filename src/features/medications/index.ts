@@ -1,1 +1,1 @@
-export {view,requestScanner,scannerRecords,applyScannerRecords} from './bridge.js';
+export {view,requestScanner,requestSafetyReview,scannerRecords,applyScannerRecords} from './bridge.js';

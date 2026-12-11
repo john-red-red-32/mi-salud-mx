@@ -276,4 +276,17 @@ Existencias inválidas.|Invalid stock quantity.|Quantité de stock non valide.
 Las unidades no coinciden.|Units do not match.|Les unités ne correspondent pas.
 Registra el inventario en Mis citas.|Record your supply in My appointments.|Enregistrez votre stock dans Mes rendez-vous.
 Fecha y zona horaria requeridas.|Date and time zone required.|Date et fuseau horaire requis.
+Alerta de seguridad|Safety alert|Alerte de sécurité
+Encontramos información importante sobre este medicamento.|We found important information about this medication.|Nous avons trouvé des informations importantes sur ce médicament.
+Cerrar alerta|Close alert|Fermer l’alerte
+Cerrar y revisar después|Close and review later|Fermer et revoir plus tard
+Cerrar este aviso no elimina la alerta.|Closing this notice does not remove the alert.|Fermer cet avis ne supprime pas l’alerte.
+Consultar referencias clínicas|View clinical references|Consulter les références cliniques
+Preparar pregunta para mi médico o farmacéutico|Prepare a question for my doctor or pharmacist|Préparer une question pour mon médecin ou pharmacien
+Pregunta para tu médico o farmacéutico|Question for your doctor or pharmacist|Question pour votre médecin ou pharmacien
+Receta pendiente de revisión; no confirma que la estés tomando.|Prescription pending review; this does not confirm that you are taking it.|Ordonnance en attente de vérification ; cela ne confirme pas que vous la prenez.
+Pendiente de revisión|Pending review|En attente de vérification
+Ver alerta|View alert|Voir l’alerte
+Alertas de seguridad|Safety alerts|Alertes de sécurité
+La revisión es limitada y no confirma que un medicamento sea seguro.|This review is limited and does not establish that a medication is safe.|Cette vérification est limitée et ne confirme pas qu’un médicament est sûr.
 `.trim();
