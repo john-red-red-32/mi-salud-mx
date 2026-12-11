@@ -1,3 +1,4 @@
+import {medicationSafety,clinicalFindings} from '../safety/persistent.js';
 import type {Store} from '../../contracts.js';
 import {makeDemoServices,noData,type Result,type Services,type Tool} from './engine.js';
 import {wearableContext,consultationText,voiceAnswer} from '../wearable/service.js';
@@ -12,7 +13,7 @@ export function integratedVoiceServices(data:Store):Services{
  return {read(tool:Tool,id?:string):Result{
   if(!data.patient.fictional||data.patient.id!=='mariana-demo')return noData('unavailable');
   if(tool==='getMedicationDetails'&&id?.startsWith('history'))return readTreatmentHistory(data,id);
-  if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion')return noData();
+  if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion'){const report=medicationSafety(data);const findings=clinicalFindings(report).filter(f=>!id||id==='medication-safety-review'||id===f.id);if(!findings.length)return noData();const body=findings.map(f=>f.combination+': '+f.explanation+' '+f.limitations+' '+f.reference?.url).join('\n');return {status:'ok',text:tool==='preparePharmacistQuestion'?'Claro. Te preparé una pregunta.':body,card:{title:tool==='preparePharmacistQuestion'?'Pregunta para tu farmacéutico':'Alertas de seguridad',body:tool==='preparePharmacistQuestion'?findings.map(f=>f.question).join('\n'):body,url:findings[0].reference?.url},data:{findings}};}
   if(tool==='getResearchInterests')return researchRead(data,id?'getResearchPublication':tool,id);
   if(tool==='getRefillEstimate'){
    const rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='active').map(m=>({name:m.name,forecast:refill(data,m.id,DEMO_NOW)})).filter(x=>x.forecast.status==='estimated');
