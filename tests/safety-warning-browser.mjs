@@ -27,7 +27,7 @@ try{
  const detail=p.getByRole('dialog',{name:'Ver tratamiento'});await detail.getByRole('button',{name:'Revisar seguridad'}).click();await popup(p).waitFor();await btn(p,'Cerrar alerta').click();await detail.getByRole('button',{name:'Cerrar',exact:true}).click();
  await p.goto(url+'#/home');await p.getByText('Alerta de medicamentos',{exact:true}).waitFor();await p.getByRole('button',{name:/Alerta de medicamentos/}).click();await popup(p).waitFor();await popup(p).getByRole('button',{name:'Hablar con Mi Salud'}).click();
  const start=btn(p,'Iniciar conversación');if(await start.isVisible())await start.click();
- await btn(p,'¿Por qué me salió esta alerta?').click();await p.getByText(/úlcera péptica/i).first().waitFor();await p.getByText(/ibuprofeno y warfarina/i).first().waitFor();
+ await p.getByLabel('Tu mensaje').fill('¿Por qué me salió esta alerta?');await btn(p,'Enviar').click();await p.getByText(/úlcera péptica/i).first().waitFor();await p.getByText(/ibuprofeno y warfarina/i).first().waitFor();
  assert.deepEqual(errors,[]);console.log('PASS '+url+' '+width+'px canonical Mariana: both findings, pending save, reload, explicit review, detail, dashboard and contextual voice');await p.close();
  }
  // Real canonical engine, distinct fictional test-only profiles; no fabricated finding objects.

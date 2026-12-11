@@ -27,7 +27,7 @@ try {
   assert(await page.locator('.ms-alert a[href^="https://"]').count()>0,'clinical reference absent');
   await page.getByRole('alertdialog').getByRole('button',{name:'Hablar con Mi Salud'}).click();await btn('Iniciar conversación').click();
   await btn('¿Por qué me salió esta alerta?').click();await has(/sangrado|hemorragia/);
-  await btn('Sí, por favor').click();await has(/Pregunta para tu farmacéutico/);
+  await page.getByLabel('Tu mensaje').fill('Sí, por favor');await page.getByRole('button',{name:'Enviar',exact:true}).click();await has(/Pregunta para tu farmacéutico/);
   await route('wearable');const activate=btn('Activar historial ficticio confirmado');if(await activate.isVisible())await activate.click();
   await btn('Ver mis observaciones').click();await has(/7 h 42 min/);await has(/5 de 7/);await has(/13\.2/);await has(/11\.2/);
   await btn('Preparar mi consulta').click();await page.getByRole('heading',{name:'Resumen para consulta'}).waitFor();
