@@ -7,6 +7,8 @@ export const labNames:Entry[]=[
 {name:'Leucocitos',en:'White blood cells',fr:'Leucocytes',aliases:['white blood cell count','white blood cells','wbc','globulos blancos','globules blancs','leucocytes']},
 {name:'Neutrófilos absolutos',en:'Absolute neutrophil count',fr:'Neutrophiles absolus',aliases:['absolute neutrophils','absolute neutrophil count','anc','neutrofilos absolutos','neutrophiles absolus']},
 {name:'Neutrófilos %',en:'Neutrophils %',fr:'Neutrophiles %',aliases:['neutrophil percentage','porcentaje de neutrofilos','neutrophiles %']},
+{name:'Linfocitos absolutos',en:'Absolute lymphocyte count',fr:'Lymphocytes absolus',aliases:['absolute lymphocytes','alc','linfocitos absolutos','lymphocytes absolus']},
+{name:'Linfocitos %',en:'Lymphocytes %',fr:'Lymphocytes %',aliases:['lymphocyte percentage','porcentaje de linfocitos','pourcentage de lymphocytes']},
 {name:'Ferritina',en:'Ferritin',fr:'Ferritine',aliases:['ferritin','ferritine']},
 {name:'Hierro sérico',en:'Serum iron',fr:'Fer sérique',aliases:['serum iron','fer serique','hierro serico']},
 {name:'25-OH vitamina D',en:'25-OH vitamin D',fr:'25-OH vitamine D',aliases:['25-oh vitamin d','25 oh vitamin d','25 oh vitamina d','25-hydroxyvitamin d','25 hydroxy vitamin d','25-hidroxivitamina d','25-oh vitamine d','vitamina d','vitamin d','vitamine d','25(oh)d','calcidiol']},

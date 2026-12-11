@@ -1,3 +1,4 @@
+import {canonicalLab} from './lab-names.js';
 import {panelFields,panelOriginal} from './panel-fixtures.js';
 import type {Store, MedicalDocument, LabMeasurement, Specialty} from '../../contracts.js';
 
@@ -15,7 +16,7 @@ export const blank=():Fields=>({title:'',date:'',provider:'',professional:'',typ
 export const blankReading=():Reading=>({name:'',value:'',unit:'',low:'',high:'',collected:'',reported:'',lab:'',kind:'numeric'});
 const norm=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 const aliases:Record<string,string>={hemoglobina:'Hemoglobina',hb:'Hemoglobina',hematocrito:'Hematocrito',leucocitos:'Leucocitos','neutrofilos absolutos':'Neutrófilos absolutos','neutrofilos %':'Neutrófilos %',ferritina:'Ferritina','hierro serico':'Hierro sérico',glucosa:'Glucosa','hemoglobina glucosilada':'Hemoglobina glucosilada','hemoglobina glicada':'Hemoglobina glucosilada',hba1c:'Hemoglobina glucosilada',creatinina:'Creatinina','colesterol total':'Colesterol total',trigliceridos:'Triglicéridos',tsh:'TSH','t4 libre':'T4 libre','25-oh vitamina d':'25-OH vitamina D','vitamina b12':'Vitamina B12'};
-export function analyte(name:string){const key=norm(name);return Object.hasOwn(aliases,key)?aliases[key]:undefined;}
+export function analyte(name:string){const key=norm(name);return canonicalLab(name)||(Object.hasOwn(aliases,key)?aliases[key]:undefined);}
 export function suggest(fields:Fields){const found=new Set<string>();if(fields.type==='Laboratorio')found.add('Laboratorio');for(const r of fields.readings){const a=analyte(r.name);if(a&&['Hemoglobina','Hematocrito','Leucocitos','Neutrófilos absolutos','Neutrófilos %','Ferritina','Hierro sérico'].includes(a))found.add('Hematología');if(a&&['TSH','T4 libre','Hemoglobina glucosilada'].includes(a))found.add('Endocrinología');}if(fields.type==='Imagen')found.add('Estudios de imagen');return found.size?[...found]:['Sin clasificar'];}
 function specialty(tags:string[]):Specialty{const map:Record<string,Specialty>={'Hematología':'hematologia','Endocrinología':'endocrinologia','Cardiología':'cardiologia','Gastroenterología':'gastroenterologia','Medicina general':'general'};return tags.filter(t=>Object.hasOwn(map,t)).map(t=>map[t]).find(Boolean)||'otra';}
 const day=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;

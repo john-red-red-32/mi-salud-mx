@@ -1082,7 +1082,7 @@ const unitKey=(s:string)=>s.normalize('NFKC').replace(/μ/g,'µ').replace(/\s/g,
 export type EducationStatus='low'|'high'|'within'|'unknown';
 export function educationStatus(row:LabMeasurement,e=educationFor(row.analyte)):EducationStatus{
  const r=row.referenceRange;if(!e||!e.units.some(u=>unitKey(u)===unitKey(row.unit))||!r||!Number.isFinite(row.value)||!Number.isFinite(r.low)||!Number.isFinite(r.high)||r.low>r.high||row.value<0||r.low<0)return 'unknown';
- if(row.unit==='%'&&(row.value>100||r.high>100))return 'unknown';
+ if(unitKey(row.unit)==='%'&&(row.value>100||r.high>100))return 'unknown';
  return row.value<r.low?'low':row.value>r.high?'high':'within';
 }
 export function educationContent(row:LabMeasurement,l:Locale){
