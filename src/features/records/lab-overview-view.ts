@@ -1,8 +1,8 @@
 import type {FeatureContext} from '../shared.js';
 import {el,button,modal,trend as chart,categoryChip} from '../../ui.js';
-import {currentLocale,translate,formatNumber} from '../../i18n.js';
+import {currentLocale,formatNumber} from '../../i18n.js';
 import {localizedLab} from './lab-names.js';
-import {explanation,type LabGroup,type RepeatTest} from './lab-experience.js';
+import {type LabGroup,type RepeatTest} from './lab-experience.js';
 import {buildLabReview,clinician,upcomingCare,local,shortResult} from './lab-review.js';
 import {requestLabReview} from './lab-review-handoff.js';
 import {openConsultation} from '../consultation/view.js';
@@ -33,7 +33,7 @@ export function personalOverview(ctx:FeatureContext,openDetail:(g:LabGroup)=>voi
  if(review.priorities.length){
  const grid=el('div','lp-grid');for(const item of review.priorities){const g=item.group,b=button('',()=>openDetail(g),'lp-metric');b.dataset.concern=String(g.status==='low'||g.status==='high');const prev=item.history.at(-2),last=g.latest,arrow=!prev?'—':last.value>prev.value?'↑':last.value<prev.value?'↓':'→';const desc=shortResult(item,l);const label=localizedLab(g.name,l);
  b.setAttribute('aria-label',label+' · '+formatNumber(last.value,l)+' '+last.unit+' · '+desc);
- b.append(el('div','lp-metric-head',el('strong','',label),categoryChip('labs','labs')),el('div','lp-number',el('strong','',formatNumber(last.value,l)),el('small','',last.unit),el('span','lp-arrow',arrow)),el('div','lp-graph',item.history.length>1?chart(item.history.map(r=>r.value),last.unit):el('span','lp-note',t('Sin historial comparable','No comparable history','Sans historique comparable'))),el('span','lp-desc',desc),el('span','lp-desc',translate(explanation(g.name),l)),el('span','lp-read',t('Ver detalles','View details','Voir les détails')));grid.append(b);}
+ b.append(el('div','lp-metric-head',el('strong','',label),categoryChip('labs','labs')),el('div','lp-number',el('strong','',formatNumber(last.value,l)),el('small','',last.unit),el('span','lp-arrow',arrow)),el('div','lp-graph',item.history.length>1?chart(item.history.map(r=>r.value),last.unit):el('span','lp-note',t('Sin historial comparable','No comparable history','Sans historique comparable'))),el('span','lp-desc',desc),el('span','lp-read',t('Ver detalles','View details','Voir les détails')));grid.append(b);}
  root.append(el('section','lp-section',el('h2','',t('Lo más importante para ti','What matters most to you','L’essentiel pour vous')),grid));}
  const care=clinician(ctx.data),appt=upcomingCare(ctx.data,care),careCard=el('section','lp-surface lp-blue',el('div','lp-header',categoryChip('appointments','appointments'),el('div','',el('h3','',t('Mi médico de cabecera','My primary care clinician','Mon médecin traitant')))));
  if(care){careCard.append(el('div','lp-person',care.name),el('p','lp-note',[t('Atención primaria','Primary care','Soins primaires'),care.clinic].filter(Boolean).join(' · ')));if(appt)careCard.append(el('p','lp-note',t('Cita registrada: ','Recorded appointment: ','Rendez-vous enregistré : ')+new Intl.DateTimeFormat(l,{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(appt.startsAt))));
