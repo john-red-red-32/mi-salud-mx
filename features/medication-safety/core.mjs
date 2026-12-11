@@ -1,6 +1,6 @@
 /* Mi Salud isolated clinical engine. No network, AI or commercial dependency. */
 function createEngine(){
-  const version="2026.12.10-1";
+  const version="2026.12.10-2";
   const coverage="No encontramos alertas relacionadas en las referencias disponibles. Esto no confirma que el medicamento sea seguro para ti.";
   const limitation="Biblioteca de demostración limitada a reglas seleccionadas. No sustituye una revisión completa de tus medicamentos.";
   const verifyDate="2026-12-10";
@@ -9,8 +9,9 @@ function createEngine(){
   const ibu=dm("4b75bd6f-5455-4237-991c-eacc0fdcf709");
   const fda="https://www.fda.gov/safety/medical-product-safety-information/neurontin-gralise-horizant-gabapentin-and-lyrica-lyrica-cr-pregabalin-drug-safety-communication";
   const para=dm("537219ac-552a-a30e-e063-6394a90aa9d1");
-  const rule=(id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations)=>({id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations,severity:"not-graded",criteria:{route:"oral",confirmedIngredients:true,distinctRecords:type==="duplicate",conditionSource:condition?"clinician":null}});
+  const rule=(id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations)=>({id,type,ingredients,condition,allergy,combination,explanation,rationale,question,reference,limitations,severity:"not-graded",criteria:{route:"oral",confirmedIngredients:true,distinctRecords:type==="duplicate",conditionSource:condition?"clinician":null,...(id==="MS-CON-003"?{minimumDistinctEpisodes:2,episodeCode:"peptic-ulcer",strengthMg:400,form:"tablet"}:{})}});
   const rules=[
+    rule("MS-CON-003","contraindication",["ibuprofen"],"recurrent-peptic-ulcer",null,"Antecedentes de úlcera péptica","Tienes dos episodios distintos de úlcera péptica confirmados en tu expediente. La ficha técnica de ibuprofeno oral identifica este antecedente como una contraindicación por el riesgo de úlcera y sangrado.","La ficha técnica AEMPS, sección 4.3, contraindica el uso con antecedentes recurrentes: al menos dos episodios distintos de ulceración o hemorragia comprobados.","Tengo antecedentes de úlceras pépticas recurrentes. ¿Cómo podemos revisar este medicamento?",{title:"Ibuprofeno Aurovitas Spain 400 mg comprimidos recubiertos con película",url:"https://cima.aemps.es/cima/dochtml/ft/83436/FT_83436.html",section:"4.3 Contraindicaciones; 4.4 Advertencias",date:"2025-04",organisation:"AEMPS (CIMA)",jurisdiction:"España",verifiedAt:verifyDate,applicability:"Ficha española de comprimidos orales de 400 mg; no confirma la autorización ni la ficha mexicana."},"Regla limitada a dos episodios históricos de úlcera confirmados y distintos, no a síntomas, anemia ni una sola úlcera. La úlcera activa es una contraindicación distinta que esta regla no evalúa."),
     rule("MS-DDI-001","interaction",["ibuprofen","warfarin"],null,null,"Ibuprofeno y warfarina","Esta combinación puede aumentar el riesgo de sangrado, especialmente en el estómago o intestino. Consulta con tu médico o farmacéutico antes de tomar el nuevo medicamento.","La información de prescripción describe un mayor riesgo de hemorragia gastrointestinal con el uso concomitante.","Estoy tomando warfarina. ¿Qué opciones tengo para aliviar el dolor sin aumentar el riesgo de sangrado?",ref("Ibuprofen tablets",ibu,"Precautions — Drug interactions — Warfarin-type anticoagulants","2025-10-27"),"No estima riesgo individual ni dosis; aplica a uso oral concomitante."),
     ...["gabapentin","pregabalin"].map((g,i)=>rule("MS-DDI-00"+(i+2),"interaction",[g,"morphine"],null,null,(i?"Pregabalina":"Gabapentina")+" y morfina","Esta combinación puede causar somnolencia intensa y problemas graves de respiración. Coméntala con tu médico o farmacéutico.","La FDA identifica a los opioides como factor de riesgo de depresión respiratoria durante el uso de gabapentinoides.","¿Cómo podemos revisar el riesgo de somnolencia y problemas para respirar con mis medicamentos?",ref("FDA: Serious breathing problems",fda,"Issue; Recommendation","2019-12-19","FDA"),"Solo morfina oral en esta demostración; otros opioides no están cubiertos.")),
     ...["gabapentin","pregabalin"].map((g,i)=>rule("MS-PRE-00"+(i+1),"precaution",[g],"copd",null,(i?"Pregabalina":"Gabapentina")+" y EPOC","Si tienes EPOC, este medicamento puede aumentar el riesgo de problemas graves de respiración. Coméntalo con tu médico o farmacéutico.","La FDA identifica la EPOC como factor de riesgo de problemas respiratorios con gabapentinoides.","¿Cómo afecta mi EPOC al uso de este medicamento?",ref("FDA: Serious breathing problems",fda,"Issue; Recommendation","2019-12-19","FDA"),"Solo diagnóstico de EPOC registrado por profesional; no incluye ronquidos ni inferencias de relojes.")),
@@ -28,14 +29,14 @@ function createEngine(){
     if(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(Number(v))||Number(v)<=0||!["mg","g","µg","mcg","mg/mL","mg/5 mL","mL","UI","µg/dosis","UI/mL","%","mmol","mEq"].includes(u))return null;
     const factor=u==="g"?1000:u==="µg"||u==="mcg"?0.001:1;if(!Number.isFinite(Number(v)*factor))return null;return {value:Number(v),unit:u,normalizedValue:Number(v)*factor,normalizedUnit:factor!==1?"mg":u};
   }
-  function route(m){const k=key(m.route);if(k)return ["oral","via oral","by mouth"].includes(k)?"oral":"other";return ["tableta","tabletas","tablet","tablets","capsula","capsulas","capsule","capsules"].includes(key(m.form))?"oral":"unknown";}
+  function route(m){const k=key(m.route);if(k)return ["oral","via oral","by mouth"].includes(k)?"oral":"other";return ["tableta","tabletas","tablet","tablets","capsula","capsulas","capsule","capsules","comprimido","comprimidos","comprimido recubierto","comprimidos recubiertos","film-coated tablet","film-coated tablets"].includes(key(m.form))?"oral":"unknown";}
   const supported=new Set(Object.values(aliases));
   const referenceKeys=new Set(rules.map(x=>JSON.stringify(x)));
   function validRule(x){return !!x&&referenceKeys.has(JSON.stringify(x))&&!!x.reference?.section&&/^https:\/\//.test(x.reference.url)&&x.reference.verifiedAt===verifyDate;}
   function evaluate(input,library=rules){
     try{
       if(!input||!Array.isArray(input.medications)||!Array.isArray(library)||library.length!==rules.length||new Set(library.map(x=>x.id)).size!==rules.length||!library.every(validRule))throw Error("invalid reference or request");
-      const findings=[],seen=new Set(), meds=[], active=input.medications.filter(x=>x?.archived!==true), ids=new Set();
+      const findings=[],seen=new Set(), meds=[], active=input.medications.filter(x=>x?.archived!==true&&(!x?.treatmentStatus||x.treatmentStatus==="taking"||x.treatmentStatus==="proposed")), ids=new Set();
       const add=f=>{if(!seen.has(f.id)){seen.add(f.id);findings.push(f);}};
       const info=(id,type,explanation)=>add({id,type,combination:type==="unsupported"?"Medicamento fuera de cobertura":"Información por confirmar",explanation,rationale:"La biblioteca no permite completar esta parte de la revisión.",question:"¿Podemos revisar los datos de mis medicamentos y antecedentes?",reference:null,limitations:limitation,severity:"not-graded",medications:[]});
       for(const m of active){
@@ -52,15 +53,24 @@ function createEngine(){
           if(s&&r==="oral")entries.push({ingredient:n,originalName:a.name,strength:s});
         }
         if(new Set(entries.map(e=>e.ingredient)).size!==entries.length){info("conflict:"+m.id,"insufficient","Hay principios activos repetidos dentro del mismo registro. Revisa la captura.");continue;}
-        meds.push({id:m.id,brand:typeof m.brand==="string"?m.brand:"",route:r,ingredients:entries});
+        meds.push({id:m.id,brand:typeof m.brand==="string"?m.brand:"",route:r,form:key(m.form),ingredients:entries});
       }
       if(!active.length)info("medications:missing","insufficient","Agrega y confirma tus medicamentos.");
       const history=input.history;
       const conditions=Array.isArray(history?.conditions)?history.conditions:[];
       const allergies=Array.isArray(history?.allergies)?history.allergies:[];
-      const acceptedCondition=c=>c&&c.source==="clinician"&&c.confirmed===true&&c.present!==false&&["copd","nsaid-induced-asthma"].includes(c.code)&&!conditions.some(other=>other?.code===c.code&&other.source==="clinician"&&other.present===false);
-      const acceptedAllergy=a=>a&&a.confirmed===true&&a.present!==false&&["clinician","patient"].includes(a.source)&&normalize(a.ingredient)&&!allergies.some(other=>normalize(other?.ingredient)===normalize(a.ingredient)&&["clinician","patient"].includes(other.source)&&other.present===false);
+      const acceptedCondition=c=>c&&c.source==="clinician"&&c.confirmed===true&&c.present!==false&&typeof c.code==="string"&&!!c.code.trim()&&!conditions.some(other=>other?.code===c.code&&other.source==="clinician"&&other.present===false);
+      const dateValid=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d&&d<=verifyDate;
+      const validEpisode=e=>e&&e.code==="peptic-ulcer"&&e.source==="clinician"&&e.confirmed===true&&e.status==="resolved"&&typeof e.episodeId==="string"&&!!e.episodeId.trim()&&typeof e.documentId==="string"&&!!e.documentId.trim()&&dateValid(e.occurredAt)&&dateValid(e.confirmedAt)&&e.confirmedAt>=e.occurredAt;
+      const episodes=Array.isArray(history?.episodes)?history.episodes:[];
+      const ulcerEpisodes=episodes.filter(validEpisode);
+      const distinctUlcers=[];for(const ep of ulcerEpisodes){if(!distinctUlcers.some(x=>x.episodeId===ep.episodeId||x.documentId===ep.documentId||x.occurredAt===ep.occurredAt))distinctUlcers.push(ep);}
+      const recurrent=distinctUlcers.length>=2&&!conditions.some(x=>x?.code==="recurrent-peptic-ulcer"&&x.source==="clinician"&&x.present===false);
+      if(episodes.some(x=>!validEpisode(x))||(conditions.some(x=>x?.code==="recurrent-peptic-ulcer")&&!recurrent))info("history:episodes","insufficient","Los episodios de úlcera registrados requieren revisión de sus fechas y fuentes.");
+      if(ulcerEpisodes.length===1||conditions.some(x=>x?.code==="peptic-ulcer"&&acceptedCondition(x)))info("history:ulcer","insufficient","El antecedente de úlcera requiere revisión clínica; esta regla solo evalúa episodios recurrentes confirmados.");
+      const acceptedAllergy=a=>a&&a.confirmed===true&&a.present!==false&&["clinician","patient"].includes(a.source)&&typeof a.ingredient==="string"&&!!a.ingredient.trim()&&!allergies.some(other=>other?.ingredient&&key(other.ingredient)===key(a.ingredient)&&["clinician","patient"].includes(other.source)&&other.present===false);
       if(history?.conditionsReviewed!==true||!Array.isArray(history.conditions)||conditions.some(c=>!acceptedCondition(c)))info("history:conditions","insufficient","Los antecedentes médicos están incompletos o requieren confirmación.");
+      if(history?.medicationsReviewed===false)info("history:medications","insufficient","Falta revisar la lista actual de medicamentos.");
       if(history?.allergiesReviewed!==true||!Array.isArray(history.allergies)||allergies.some(a=>!acceptedAllergy(a)))info("history:allergies","insufficient","Falta confirmar los antecedentes de alergias.");
       const candidates=n=>meds.filter(m=>m.ingredients.some(a=>a.ingredient===n));
       for(const x of library){
@@ -71,17 +81,19 @@ function createEngine(){
           // One confirmed combination product also establishes concurrent ingredients.
           const same=a.filter(m=>b.some(n=>n.id===m.id));if(pairs.length||same.length)match=[...a,...b];
         }else if(x.type==="duplicate"){if(a.length>1)match=a;}
+        else if(x.id==="MS-CON-003"){if(recurrent)match=a.filter(m=>["tableta","tabletas","tablet","tablets","comprimido","comprimidos","comprimido recubierto","comprimidos recubiertos","film-coated tablet","film-coated tablets"].includes(m.form)&&m.ingredients.some(i=>i.ingredient==="ibuprofen"&&i.strength.normalizedUnit==="mg"&&i.strength.normalizedValue===400));if(recurrent&&!match.length)info("history:ulcer-form","insufficient","El antecedente de úlcera requiere revisión para esta presentación; la ficha verificada corresponde a comprimidos orales de 400 mg.");}
         else if(x.condition&&conditions.some(c=>acceptedCondition(c)&&c.code===x.condition))match=a;
         else if(x.allergy&&allergies.some(a=>acceptedAllergy(a)&&normalize(a.ingredient)===x.allergy))match=a;
-        if(match.length)add({...x,medications:[...new Map(match.map(m=>[m.id,m])).values()].sort((a,b)=>a.id.localeCompare(b.id))});
+        if(match.length)add({...x,...(x.id==="MS-CON-003"?{conditionEvidence:distinctUlcers.map(ep=>({...ep}))}:{}),medications:[...new Map(match.map(m=>[m.id,m])).values()].sort((a,b)=>a.id.localeCompare(b.id))});
       }
+      const priority={contraindication:0,interaction:1,precaution:2,duplicate:3,insufficient:4,unsupported:5};findings.sort((a,b)=>priority[a.type]-priority[b.type]);
       const clinical=findings.some(f=>["interaction","precaution","contraindication","duplicate"].includes(f.type));
       const status=clinical?"findings":findings.length?"insufficient":"no-match";
       return {status,findings,version,limitation,message:status==="no-match"?coverage:status==="insufficient"?"No se pudo completar la revisión con los datos y referencias disponibles.": "Encontramos información que conviene revisar.",complete:false};
     }catch{return {status:"unavailable",findings:[],version,limitation,message:"No pudimos revisar tus medicamentos en este momento. Inténtalo de nuevo o consulta a tu farmacéutico.",complete:false};}
   }
   function scannerAdapter({candidate,medications,conditions,history,historicalMedications=[]}){
-    if(!candidate||!Array.isArray(medications))return evaluate(null); let candidateId=candidate.id||"scanner-candidate"; if(!candidate.id)while(medications.some(m=>m.id===candidateId))candidateId+="-new"; const historicalContext=Array.isArray(historicalMedications)?historicalMedications.filter(m=>m&&typeof m.id==='string'&&['completed','stopped','paused','unknown'].includes(m.treatmentStatus)).map(m=>JSON.parse(JSON.stringify(m))):[]; const evaluated=evaluate({medications:[...medications.filter(m=>m.id!==candidateId),{...candidate,id:candidateId}],history:history||{conditions,conditionsReviewed:false,allergiesReviewed:false}});const result={...evaluated,historicalContext,...(historicalContext.length&&evaluated.status==='no-match'?{status:'insufficient',message:'Hay tratamientos anteriores o pausados cuya relevancia clínica requiere revisión.'}:{})};
+    if(!candidate||!Array.isArray(medications))return evaluate(null); let candidateId=candidate.id||"scanner-candidate"; if(!candidate.id)while(medications.some(m=>m.id===candidateId))candidateId+="-new"; const historicalContext=Array.isArray(historicalMedications)?historicalMedications.filter(m=>m&&typeof m.id==='string'&&['completed','stopped','paused','unknown'].includes(m.treatmentStatus)).map(m=>JSON.parse(JSON.stringify(m))):[]; const evaluated=evaluate({medications:[...medications.filter(m=>m.id!==candidateId),{...candidate,id:candidateId,archived:false,treatmentStatus:'proposed'}],history:history||{conditions,conditionsReviewed:false,allergiesReviewed:false}});const result={...evaluated,historicalContext,...(historicalContext.length&&evaluated.status==='no-match'?{status:'insufficient',message:'Hay tratamientos anteriores o pausados cuya relevancia clínica requiere revisión.'}:{})};
     // Scanner v0 accepts only four types and empty findings on non-findings states.
     return {...result,allFindings:result.findings,findings:result.status==="findings"?result.findings.map(f=>({...f,clinicalType:f.type,type:f.type==="duplicate"?"precaution":f.type==="unsupported"?"insufficient":f.type})):[]};
   }
