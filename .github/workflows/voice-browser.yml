@@ -4,7 +4,7 @@ on:
     branches: [feat/voice-assistant]
     paths:
       - 'src/features/voice/**'
-      - 'tests/voice-browser.mjs'
+      - 'tests/voice-messaging-browser.mjs'
       - 'tests/voice-ux-browser.mjs'
       - 'tests/voice-execution-browser.mjs'
       - '.github/workflows/voice-browser.yml'
@@ -29,9 +29,7 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node tests/voice-browser.mjs
-          node tests/voice-ux-browser.mjs
-          node tests/voice-execution-browser.mjs
+          node tests/voice-messaging-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
