@@ -18,7 +18,7 @@ try{
  await sheet.getByRole('button',{name:'Guardar medicamento'}).click();
  await sheet.getByRole('alert').getByText(/fechas/).waitFor();
  await sheet.getByLabel('Fecha del cambio').fill('2026-12-01');
- await sheet.getByLabel('Cambio registrado por').selectOption('professional');
+ await sheet.getByLabel('Quién indicó el cambio').selectOption('professional');
  await page.screenshot({path:'treatment-previews/'+width+'-edit.png',fullPage:true});
  await sheet.getByRole('button',{name:'Guardar medicamento'}).click();
  await page.getByRole('button',{name:'Ver tratamiento'}).waitFor();
