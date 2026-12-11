@@ -24,10 +24,11 @@ test('stopped and paused treatments do not generate refill estimates; no automat
  for(const status of ['stopped','paused']){const s=C.store(memory()),m=saveFixture(s);const ended=C.save(s,{...m,treatmentStatus:status,changeDate:'2026-12-01',remaining:'10',dailyUse:'1'},true,m.id);assert.equal(C.refill(ended),null);assert.throws(()=>C.save(s,{...ended,treatmentStatus:'taking'},true,m.id,{historyCorrection:true}),/nuevo tratamiento/);}
 });
 test('a new episode requires confirmation and never copies dose, frequency, prescription or schedule',()=>{
- const s=C.store(memory()),m=saveFixture(s);const ended=C.save(s,{...m,treatmentStatus:'stopped'},true,m.id);
+ const s=C.store(memory()),m=saveFixture(s);const ended=C.save(s,{...m,treatmentStatus:'stopped',changeDate:'2026-12-01'},true,m.id);
  const next=C.newEpisode(ended);assert.equal(next.previousEpisodeId,m.id);assert.equal(next.confirmed,undefined);
  for(const k of ['dose','frequency','schedule','prescriptionDate','prescribedInstructions','notes','startDate','remaining'])assert.equal(next[k],'');
  assert.throws(()=>C.save(s,next,false),/Confirma/);
+ assert.throws(()=>C.save(s,{...next,startDate:'2026-10-01'},true),/fechas|anterior/);
  const added=C.save(s,next,true);assert.notEqual(added.id,m.id);assert.equal(s.load().find(x=>x.id===m.id).schedule,m.schedule);
  assert.throws(()=>C.save(s,next,true),/Ya tienes/);
 });
