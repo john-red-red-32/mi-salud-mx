@@ -6,6 +6,7 @@ for(const name of ['medication-scanner','medication-safety','wearable-insights']
 
 await copyFile('_headers','dist/_headers');
 await cp('assets/voice','dist/assets/voice',{recursive:true});
+await writeFile('dist/assets/voice/diagnostic-es.ogg',Buffer.from((await readFile('assets/voice/diagnostic-es.base64','utf8')).trim(),'base64'));
 import {voiceHeaders} from './voice-headers.mjs';
 
  // Deskathon preview privacy: no real uploads, no outbound data transfer.
