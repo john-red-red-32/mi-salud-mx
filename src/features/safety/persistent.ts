@@ -1,0 +1,22 @@
+import type {Store} from '../../contracts.js';
+import {safetyEngine,type Finding,type SafetyResult} from '../../../features/medication-safety/core.mjs';
+import {scannerRecords,treatmentStatus} from '../medications/model.js';
+import {safetyHistory} from './history.js';
+import {el,button} from '../../ui.js';
+import {lineIcon} from '../../design.js';
+export const clinicalFindings=(r:SafetyResult)=>r.findings.filter(f=>f.reference?.verifiedAt&&safetyEngine.voiceFinding(r,f.id).available);
+export function medicationSafety(data:Store):SafetyResult{
+ if(data.patient.id!=='mariana-demo'||!data.patient.fictional)return safetyEngine.evaluate({medications:[]});
+ const rows=scannerRecords(data);
+ const report=safetyEngine.evaluate({medications:rows.filter(m=>['taking','pending'].includes(treatmentStatus(m))).map(m=>({...m,archived:false,treatmentStatus:treatmentStatus(m)==='pending'?'proposed':'taking'})),history:safetyHistory(data)});
+ if(rows.some(m=>m.confirmed&&!['taking','pending'].includes(treatmentStatus(m)))&&report.status==='no-match')return {...report,status:'insufficient',message:'Hay tratamientos anteriores o pausados cuya relevancia clínica requiere revisión.'};
+ return report;
+}
+type Snapshot={finding:Finding;version:string;recordedAt:string};
+type Extended=Store & {safetySnapshotsV1?:Snapshot[]};
+export function rememberSafety(data:Store){const d=data as Extended;const report=medicationSafety(data);const snapshots=d.safetySnapshotsV1||[];for(const finding of clinicalFindings(report)){const key=JSON.stringify(finding);if(!snapshots.some(x=>x.version===report.version&&JSON.stringify(x.finding)===key))snapshots.push({finding,version:report.version,recordedAt:new Date().toISOString()});}d.safetySnapshotsV1=snapshots;}
+export const findingLabel=(f:Finding)=>({contraindication:'Contraindicación',interaction:'Interacción documentada',precaution:'Precaución',duplicate:'Principio activo repetido',insufficient:'Información insuficiente',unsupported:'Fuera de cobertura'}[f.type]);
+export function alertCount(n:number){return n===1?'1 alerta de seguridad':n+' alertas de seguridad';}
+export function safetyCard(f:Finding){const d=el('details','persistent-warning');d.dataset.finding=f.id;d.dataset.kind=f.type;const icon=el('span','persistent-icon',lineIcon('warning'));const label=el('span','persistent-label',el('small','',findingLabel(f)),el('strong','',f.combination));d.append(el('summary','',icon,label,lineIcon('arrow')));const body=el('div','persistent-body',el('p','',f.explanation),el('p','',f.medications.flatMap(m=>m.ingredients.map(i=>i.originalName+' '+i.strength.value+' '+i.strength.unit)).join(' · ')),...(f.conditionEvidence||[]).map(e=>el('p','muted',e.occurredAt+' · '+e.documentId)),el('p','', 'Comenta estos hallazgos con tu médico o farmacéutico.'),el('p','',f.question));if(f.reference){const a=el('a','',f.reference.title);a.href=f.reference.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a,el('small','muted',f.reference.section+' · '+f.reference.verifiedAt),el('p','muted',f.reference.applicability),el('p','muted',f.limitations));}d.append(body);return d;}
+export function renderSafetyAlerts(report:SafetyResult,onVoice?:(report:SafetyResult)=>void){const findings=clinicalFindings(report);const section=el('div','persistent-safety',el('h2','ms-section-title','Alertas de seguridad'),...findings.map(safetyCard));if(findings.length&&onVoice)section.append(button('Hablar con Mi Salud sobre estas alertas',()=>onVoice(report),'button secondary'));const gaps=report.findings.filter(f=>!f.reference);if(gaps.length){section.append(el('details','persistent-gaps',el('summary','','Información pendiente de revisar'),...gaps.map(f=>el('p','muted',f.explanation))));}if(!findings.length)section.append(el('p','muted',report.message));section.append(el('p','muted',report.limitation));return section;}
+export function renderHistoricalAlerts(data:Store,id:string){const current=clinicalFindings(medicationSafety(data));const rows=((data as Extended).safetySnapshotsV1||[]).filter(x=>x.finding.medications.some(m=>m.id===id)&&!current.some(f=>JSON.stringify(f)===JSON.stringify(x.finding)));const section=el('div','persistent-history');if(rows.length)section.append(el('h3','','Alertas históricas'),el('p','muted','Hallazgos registrados anteriormente; no confirman que el riesgo haya desaparecido.'),...rows.map(x=>safetyCard(x.finding)));return section;}
