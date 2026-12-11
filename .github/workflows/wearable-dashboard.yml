@@ -1,0 +1,32 @@
+name: Wearable dashboard verification
+on:
+  push:
+    branches: [integration/deskathon-demo, feat/wearable-insights]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Browser and screenshots
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/wearable-dashboard-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wearable-mobile-desktop
+          path: wearable-screenshots/

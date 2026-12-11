@@ -56,7 +56,7 @@ export function respond(input:string,entry:Entry,services:Services,pending:Pendi
  if(/alerta|interaccion|por que.*salio/.test(s))return entry.kind==='safety'&&entry.id?retrieve('getMedicationSafetyFinding',entry.id,'question',' ¿Quieres que te ayude a preparar una pregunta?'):say('Abre la alerta específica para que pueda explicarte esa información.');
  if(/cansad|fatiga/.test(s))return retrieve('getContextualInsight',entry.kind==='insight'?entry.id:undefined,'summary',' ¿Quieres que reúna esta información en un resumen?');
  if(/hemoglobina|laboratorio|analisis/.test(s))return retrieve('getLaboratoryTrend',entry.kind==='lab'||entry.kind==='trend'?entry.id:undefined);
- if(/dorm|sueno|ronquid/.test(s))return retrieve('getWearableSummary',entry.kind==='wearable'?entry.id:undefined);
+ if(/dorm|sueno|ronquid|descanso|pasos|oxigen|spo2|saturacion|frecuencia cardiaca|pulso/.test(s))return retrieve('getWearableSummary',entry.kind==='wearable'?entry.id:undefined);
  if(/cita|consulta.*cuando/.test(s))return retrieve('getUpcomingAppointments',entry.kind==='appointment'?entry.id:undefined);
  if(/cuando (?:termine|finalice|deje) (?:este|el|mi) tratamiento|cuando termine de tomar|cuando termine el medicamento/.test(s)){const named=s.match(/(?:cuando termine de tomar|cuando termine el tratamiento de) (.+)$/);return retrieve('getMedicationDetails','history:end:'+(entry.kind==='medication'&&entry.id?entry.id:named?.[1]||''));}
  if(/(?:medicamentos?|medicinas?|tratamientos?) (?:tomaba|tomaba antes|anteriores|pasados)|historial de medicamentos|que tomaba antes|medicamentos que (?:tomaba|tome)/.test(s))return retrieve('getMedicationDetails','history');

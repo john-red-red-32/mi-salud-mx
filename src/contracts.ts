@@ -24,7 +24,7 @@ export interface LabMeasurement {id:ID; patientId:ID; analyte:string; value:numb
 export interface MedicalDocument {id:ID; patientId:ID; title:string; date:ISODate; specialty:Specialty; classification:'suggested'|'confirmed'; storageKey?:string}
 export interface Appointment {id:ID; patientId:ID; title:string; specialty:Specialty; startsAt:ISODate; location?:string}
 export interface Reminder {id:ID; patientId:ID; targetId:ID; kind:'appointment'|'medication'; dueAt:ISODate; completed:boolean}
-export interface WearableObservation {id:ID; patientId:ID; date:ISODate; source:'mock'|'samsung'; sleepMinutes:number; snoringObserved:boolean|null}
+export interface WearableObservation {id:ID; patientId:ID; date:ISODate; source:'mock'|'samsung'; sleepMinutes:number; snoringObserved:boolean|null;steps?:number|null;snoringMinutes?:number|null;oxygen?:{threshold:number;recordedMinutes:number;belowMinutes:number}|null;restingHeartRate?:number|null}
 export interface HealthInsight {id:ID; patientId:ID; summary:string; evidenceIds:ID[]; limitations:string; kind:'contextual'}
 export interface VoiceConversation {id:ID; patientId:ID; status:'idle'|'connecting'|'active'|'ended'|'error'; startedAt?:ISODate; adapter:'mock'|'elevenlabs'}
 export interface ResearchInterest {id:ID; patientId:ID; topic:string}

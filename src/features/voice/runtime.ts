@@ -1,6 +1,7 @@
 import type {Store} from '../../contracts.js';
 import {makeDemoServices,noData,type Result,type Services,type Tool} from './engine.js';
 import {wearableContext,consultationText,voiceAnswer} from '../wearable/service.js';
+import {metricLines} from '../wearable/metrics.js';
 import {confirmedLabs} from '../records/service.js';
 import {researchRead} from '../research/integration.js';
 import {refill,DEMO_NOW} from '../appointments/service.js';
@@ -22,7 +23,7 @@ export function integratedVoiceServices(data:Store):Services{
    const i=wearableContext(data),w=i.wearables;
    if(tool==='getContextualInsight'){if(id&&id!=='fatigue-demo')return noData();return {status:'ok',text:voiceAnswer(i,'fatigue').answer,card:{title:'Observaciones para tu consulta',body:[...i.observations,...i.missing,...i.limitations].join('\n'),source},data:i};}
    if(tool==='prepareConsultationSummary'){if(id&&id!=='fatigue-demo')return noData();return {status:'ok',text:'Te preparé un resumen para llevar a tu consulta.',card:{title:'Resumen para consulta',body:consultationText(i),source},data:i};}
-   if(tool==='getWearableSummary'){if(id&&id!=='sleep-week'||w.averageSleepMinutes===null)return noData();const body=voiceAnswer(i,'sleep').answer+' '+voiceAnswer(i,'snoring').answer;return {status:'ok',text:body,card:{title:'Sueño registrado · simulación',body:body+' '+i.limitations[1],source},data:w};}
+   if(tool==='getWearableSummary'){if(id&&id!=='sleep-week'||!Object.values(w.metrics).some(x=>x.known))return noData();const body=voiceAnswer(i,'sleep').answer+' '+voiceAnswer(i,'snoring').answer+' '+metricLines(w.metrics).join(' ');return {status:'ok',text:body,card:{title:'Sueño registrado · simulación',body:body+' '+i.limitations[1],source},data:w};}
    const rows=i.trend.records.filter(l=>!id||id==='hemoglobin'||id===l.id);if(!rows.length)return noData();const body=rows.map(l=>l.date+' · '+l.value+' '+l.unit+' · '+l.source).join('\n');return {status:'ok',text:body,card:{title:'Hemoglobina · resultados confirmados',body,source},data:rows};
   }
   if(tool==='getMedicalRecords'){const result=base.read(tool,id);if(result.status!=='ok')return result;return {...result,data:confirmedLabs(data).filter(l=>!id||l.documentId===id)};}
