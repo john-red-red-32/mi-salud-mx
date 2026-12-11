@@ -15,7 +15,6 @@ export function createSafetyHandoff(engine,{patientId,fictional,history,baseServ
     try{
       const result=engine.scannerAdapter({...request,history:typeof history==="function"?history():history??request.history});
       accept(result);
-      // Dated inactive episodes are contextual only: the current verified library has no persistence/washout rules.
       return result;
     }catch{return engine.evaluate(null);}
   }
@@ -41,5 +40,23 @@ export function createSafetyHandoff(engine,{patientId,fictional,history,baseServ
     };
     return {entry:{kind:"safety",id},services:{read}};
   }
-  return {scannerAdapter,open,clear};
+  function openReview(){
+    if(!report||report.status!=="findings")return null;
+    const ids=report.findings.map(f=>f.id).filter(id=>engine.voiceFinding(report,id).available);
+    if(!ids.length)return null;
+    const revisionAtOpen=revision,id="medication-safety-review";
+    const read=(tool,requestedId)=>{
+      if(revision!==revisionAtOpen||!report)return unavailable("unavailable");
+      if(tool!=="getMedicationSafetyFinding"&&tool!=="preparePharmacistQuestion")return baseServices?.read(tool,requestedId)??unavailable("unsupported");
+      if(requestedId!==id)return unavailable();
+      const findings=ids.map(id=>engine.voiceFinding(report,id)).filter(p=>p.available).map(p=>p.finding);
+      if(findings.length!==ids.length)return unavailable("unavailable");
+      const question=findings.map(f=>f.question).join("\n");
+      if(tool==="preparePharmacistQuestion")return {status:"ok",text:"Claro. Te preparé una pregunta.",card:{title:"Pregunta para tu médico o farmacéutico",body:question},data:{findings,question}};
+      const body=findings.map(f=>f.combination+": "+f.explanation).join("\n\n");
+      return {status:"ok",text:body,card:{title:"Revisión de seguridad de medicamentos",body:body+"\n\n"+engine.limitation,source:findings.map(f=>f.reference.organisation+" · "+f.reference.verifiedAt).join("\n"),url:findings[0].reference.url},data:{findings,question,references:findings.map(f=>f.reference),version:engine.version,limitation:engine.limitation}};
+    };
+    return {entry:{kind:"safety",id},services:{read}};
+  }
+  return {scannerAdapter,open,openReview,accept,clear};
 }
