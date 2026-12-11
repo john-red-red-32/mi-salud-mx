@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/features/voice/**'
       - 'tests/voice-browser.mjs'
+      - 'tests/voice-ux-browser.mjs'
+      - 'tests/voice-execution-browser.mjs'
       - '.github/workflows/voice-browser.yml'
 permissions:
   contents: read
@@ -29,6 +31,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node tests/voice-browser.mjs
           node tests/voice-ux-browser.mjs
+          node tests/voice-execution-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
