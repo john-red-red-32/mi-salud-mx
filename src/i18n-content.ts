@@ -109,6 +109,40 @@ Probar Plus (sin cobro)|Try Plus (no charge)|Essayer Plus (sans frais)
 Volver a Gratis (demo)|Return to Free (demo)|Revenir à Gratuit (démo)
 Plus simulado activo|Simulated Plus active|Plus simulé actif
 Plan Gratis · seguridad siempre disponible|Free plan · safety always available|Offre gratuite · sécurité toujours disponible
+Tu próxima consulta, preparada|Your next consultation, prepared|Votre prochain rendez-vous, préparé
+Reúne tus análisis, medicamentos y sueño en un solo resumen.|Bring your blood tests, medications and sleep together in one summary.|Rassemblez vos analyses, médicaments et sommeil dans un seul résumé.
+Prepara un resumen de mis análisis recientes, mis medicamentos y mi sueño para mi próxima consulta.|Prepare a summary of my recent blood tests, medications and sleep for my next consultation.|Préparez un résumé de mes analyses récentes, médicaments et sommeil pour ma prochaine consultation.
+Preparar mi resumen|Prepare my summary|Préparer mon résumé
+Ver último resumen guardado|View last saved summary|Voir le dernier résumé enregistré
+Consultando tus registros…|Retrieving your records…|Consultation de vos dossiers…
+✓ Resumen listo para tu consulta|✓ Summary ready for your consultation|✓ Résumé prêt pour votre consultation
+No hay información para preparar el resumen|No information to prepare a summary|Aucune information pour préparer le résumé
+Agrega o confirma tus registros y vuelve a intentarlo.|Add or confirm your records and try again.|Ajoutez ou confirmez vos données et réessayez.
+No pudimos completar todas las consultas. Revisa la información disponible y vuelve a intentarlo.|We could not complete all lookups. Review the available information and try again.|Impossible de terminer toutes les consultations de données. Vérifiez les informations disponibles et réessayez.
+No pudimos preparar el resumen. Intenta de nuevo.|We could not prepare the summary. Try again.|Impossible de préparer le résumé. Réessayez.
+Volver a preparar|Prepare again|Préparer à nouveau
+Actividad de las herramientas|Tool activity|Activité des outils
+Ejecución local por reglas; no es una llamada autónoma a un modelo de IA.|Local rule-based execution; not an autonomous AI model call.|Exécution locale par règles ; ce n'est pas un appel autonome à un modèle d'IA.
+Consultar próximas citas|Retrieve upcoming appointments|Consulter les rendez-vous à venir
+Recuperar análisis confirmados|Retrieve confirmed blood tests|Récupérer les analyses confirmées
+Consultar medicamentos activos|Retrieve active medications|Consulter les médicaments actifs
+Consultar actividad y sueño|Retrieve activity and sleep|Consulter l'activité et le sommeil
+Revisar referencias de seguridad|Review safety references|Vérifier les références de sécurité
+Consultar seguimientos registrados|Retrieve recorded follow-ups|Consulter les suivis enregistrés
+Descargar resumen|Download summary|Télécharger le résumé
+Resumen guardado en tu expediente.|Summary saved in your medical file.|Résumé enregistré dans votre dossier médical.
+Puedes descargar el archivo o seleccionar el texto.|You can download the file or select the text.|Vous pouvez télécharger le fichier ou sélectionner le texte.
+Próxima consulta|Next consultation|Prochaine consultation
+Resultados recientes|Recent results|Résultats récents
+Medicamentos confirmados|Confirmed medications|Médicaments confirmés
+Actividad y sueño|Activity and sleep|Activité et sommeil
+Seguimiento registrado|Recorded follow-up|Suivi enregistré
+Alcance|Scope|Portée
+Sin información confirmada disponible.|No confirmed information available.|Aucune information confirmée disponible.
+No hay una cita futura registrada.|No future appointment is recorded.|Aucun rendez-vous à venir n'est enregistré.
+Datos ficticios. Revisa el documento con tu profesional de salud. La concentración no equivale a una dosis indicada.|Fictional data. Review the document with your healthcare professional. Strength is not a prescribed dose.|Données fictives. Examinez le document avec votre professionnel de santé. Le dosage du produit n'est pas une dose prescrite.
+Voy a consultar tus registros y preparar el resumen.|I'll retrieve your records and prepare the summary.|Je vais consulter vos dossiers et préparer le résumé.
+MI SALUD · RESUMEN PARA CONSULTA|MI SALUD · CONSULTATION SUMMARY|MI SALUD · RÉSUMÉ DE CONSULTATION
 Organiza tus tratamientos actuales y conserva tu historial.|Organise your current treatments and keep your history.|Organisez vos traitements actuels et conservez votre historique.
 Mis medicamentos actuales|My current medications|Mes médicaments actuels
 Historial de medicamentos|Medication history|Historique des médicaments
