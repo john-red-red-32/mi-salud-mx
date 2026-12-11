@@ -18,4 +18,8 @@ jobs:
       - run: node tests/voice-debug-deployed.mjs
         env:
           JUDGES_HOST: https://mi-salud-mx.pages.dev
-          LIVE_VOICE_TEST: ${{ contains(github.event.head_commit.message, '[live-stt-once]') && 'stt' || contains(github.event.head_commit.message, '[live-tts-once]') && 'tts' || '' }}
+          LIVE_VOICE_TEST: ${{ contains(github.event.head_commit.message, '[live-voice-once]') && '1' || contains(github.event.head_commit.message, '[live-stt-once]') && 'stt' || contains(github.event.head_commit.message, '[live-tts-once]') && 'tts' || '' }}
+      - name: Verify repaired capture interactions on canonical hosted build (stub provider)
+        run: node tests/desktop-voice-regression.mjs
+        env:
+          VOICE_TEST_URL: https://mi-salud-mx.pages.dev
