@@ -1,0 +1,54 @@
+name: Integrated voice scroll and release integrity
+on:
+  push:
+    branches: [fix/integrated-voice-scroll-cache, integration/deskathon-demo]
+    paths:
+      - 'src/features/voice/**'
+      - 'assets/voice/**'
+      - 'scripts/build.mjs'
+      - 'scripts/voice-headers.mjs'
+      - 'tests/integrated-voice-scroll-browser.mjs'
+      - '.github/workflows/integrated-voice-scroll.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test release-qualified local build
+        run: |
+          CF_PAGES_COMMIT_SHA="$GITHUB_SHA" CF_PAGES_BRANCH=integration/deskathon-demo npm run build
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/integrated-voice-scroll-browser.mjs
+      - name: Read deployed capability and cache metadata for both aliases
+        run: |
+          for host in https://mi-salud-mx.pages.dev https://integration-deskathon-demo.mi-salud-mx.pages.dev; do
+            echo "$host"
+            curl -fsSI "$host/" | grep -iE 'permissions-policy|cache-control|HTTP/'
+            curl -fsS "$host/build-info.json"
+            curl -fsS "$host/api/voice/capabilities?diagnostics=1"
+            echo
+          done
+      - name: Verify actual integrated production browser
+        if: github.ref == 'refs/heads/integration/deskathon-demo'
+        env:
+          VOICE_URL: https://mi-salud-mx.pages.dev
+        run: |
+          for i in {1..15}; do
+            if curl -fsS "$VOICE_URL/build-info.json" | grep -q "$GITHUB_SHA"; then node tests/integrated-voice-scroll-browser.mjs; exit $?; fi
+            sleep 8
+          done
+          echo 'Exact integrated commit did not reach canonical Pages deployment'
+          exit 1

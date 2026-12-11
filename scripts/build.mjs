@@ -21,3 +21,25 @@ import {voiceHeaders} from './voice-headers.mjs';
  await writeFile('dist/_headers',voiceHeaders(process.env.CF_PAGES_BRANCH==='integration/deskathon-demo'));
 
 await writeFile('dist/build-info.json',JSON.stringify({commit:process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||'local'}));
+
+/* Cloudflare releases use immutable build-qualified module URLs. A desktop tab
+ * must never mix the former private-demo JS with today's voice CSS. Local Node
+ * tests retain their usual module identity. */
+const release=process.env.CF_PAGES_COMMIT_SHA;
+if(release&&/^[a-f0-9]{40}$/.test(release)){
+ const version='?v='+release;
+ const index=await readFile('dist/index.html','utf8');
+ await writeFile('dist/index.html',index.replace(/(src|href)="(\.\/[^"?#]+\.(?:js|css))"/g,(_,attr,url)=>attr+'="'+url+version+'"'));
+ async function versionModules(dir){
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+   const path=dir+'/'+entry.name;
+   if(entry.isDirectory()){await versionModules(path);continue;}
+   if(!entry.name.endsWith('.js'))continue;
+   const code=await readFile(path,'utf8');
+   const updated=code.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.\.?\/[^'"\n]+\.js)\2/g,(_,prefix,quote,url)=>prefix+quote+url+version+quote)
+    .replace(/(['"])\/assets\/voice\/experience\.css\1/g,(_,quote)=>quote+'/assets/voice/experience.css'+version+quote);
+   if(updated!==code)await writeFile(path,updated);
+  }
+ }
+ await versionModules('dist/src');
+}
