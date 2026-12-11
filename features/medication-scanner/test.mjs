@@ -27,7 +27,7 @@ async function runTests(C,uiSource){
  await test("unsourced finding rejected",async()=>assert((await C.safety(C.fixture(),true,[],[],async()=>({status:"findings",findings:[{id:"x",type:"interaction",combination:"A+B",explanation:"x",question:"x"}]}))).status==="unavailable"));
  await test("patient isolation",()=>assert(C.store(mem(),"other-demo").load().length===0));
  class N{
- constructor(tag){this.tag=tag;this.children=[];this.events={};this.textContent="";this.value="";this.disabled=false}
+ constructor(tag){this.tag=tag;this.children=[];this.events={};this.dataset={};this.textContent="";this.value="";this.disabled=false}
  append(...n){this.children.push(...n);n.forEach(x=>x.parent=this)} replaceChildren(...n){this.children=[];this.append(...n)} remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
  setAttribute(k,v){this[k]=v} addEventListener(k,v){this.events[k]=v}
  all(){return [this,...this.children.flatMap(x=>x.all())]}
