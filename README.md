@@ -24,6 +24,9 @@ Node 22; `git clone -b integration/deskathon-demo https://github.com/john-red-re
 
 ## Real versus simulated
 
-Real: browser-local records, confirmed lab grouping and status, medication confirmation, source-linked clinical rule evaluation, local task execution and document generation, local reminder logic, saved summary, language preference, research links to cached real references. Simulated: patient information, package recognition/OCR, Samsung Health ingestion, live ElevenLabs session (not configured in the public preview), pharmacy/lab/clinic availability, commercial transactions, research monitoring. No real patient data or credentials, no paid external requests. Deska community panel is a separate feature branch; no installation claim until package and host tests are verified. See submission document.
+Real: browser-local records, confirmed lab grouping and status, medication confirmation, source-linked clinical rule evaluation, local task execution and document generation, local reminder logic, saved summary, language preference, research links to cached real references. Simulated: patient information, package recognition/OCR, Samsung Health ingestion, live ElevenLabs session (not configured in the public preview), pharmacy/lab/clinic availability, commercial transactions, research monitoring. No real patient data or credentials, no paid external requests. Deska community panel is bundled in this repository; native host testing remains outstanding. See submission document.
 
 Read AGENTS.md and docs before implementing. No direct merge to main.
+
+## Deska community panel
+Load [panels/mi-salud](panels/mi-salud/README.md) in Deska desktop 2.9.0+ to try the standalone fictional health panel and its eight MCP actions. See the panel README for installation, demonstration, and tests. Native runtime verification is required; no live sync or Marketplace approval is claimed.

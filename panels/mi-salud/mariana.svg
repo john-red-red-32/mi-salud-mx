@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Retrato ilustrado ficticio de Mariana">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f5e6ca"/><stop offset="1" stop-color="#c3cbb1"/></linearGradient><linearGradient id="skin" x2=".7" y2="1"><stop stop-color="#e8b68d"/><stop offset="1" stop-color="#b97750"/></linearGradient><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#65422f"/><stop offset="1" stop-color="#332621"/></linearGradient><linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#769078"/><stop offset="1" stop-color="#456952"/></linearGradient></defs>
+<rect width="320" height="320" fill="url(#bg)"/><circle cx="60" cy="55" r="72" fill="#fff4d9" opacity=".45"/><path d="M240 315q-30-165 70-250M275 213q-50-15-38-80 40 16 38 80M284 157q28-57 38-30-4 36-38 30" fill="none" stroke="#758c6f" stroke-width="8" opacity=".35"/>
+<path d="M13 320q10-72 67-91l49-19h62l52 19q58 21 66 91" fill="url(#shirt)"/><path d="M126 183v43q35 31 69 0v-43" fill="url(#skin)"/><path d="M127 211q33 22 67-1v-17h-67" fill="#a66b50" opacity=".48"/>
+<path d="M87 165Q66 92 105 51q56-50 119 0 44 38 14 124l-22 31H99Z" fill="url(#hair)"/>
+<ellipse cx="99" cy="151" rx="16" ry="22" fill="#c78d65"/><ellipse cx="222" cy="151" rx="16" ry="22" fill="#c78d65"/>
+<path d="M102 104q13-46 58-47 51 0 64 48v49q-2 54-39 76-23 12-50 0-35-22-35-76Z" fill="url(#skin)"/>
+<path d="M101 128Q79 99 97 69q22-34 66-32 55 0 71 42 8 28-9 57l-10-48q-50 24-97 8l-11 42Z" fill="url(#hair)"/>
+<path d="M101 86q37-30 90-27M103 76q40-37 96-23" stroke="#96694c" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>
+<path d="M118 130q15-11 29-1M173 129q16-10 29 1" stroke="#61402f" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M119 148q13-12 26 0M175 148q13-12 26 0" stroke="#422e28" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M158 147q-4 17-8 23 7 5 15 0" fill="none" stroke="#ac7155" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="120" cy="171" rx="14" ry="7" fill="#b95548" opacity=".23"/><ellipse cx="200" cy="171" rx="14" ry="7" fill="#b95548" opacity=".23"/>
+<path d="M135 186q25 10 50 0-8 28-25 28-17 0-25-28" fill="#8a453e"/><path d="M138 187q22 7 44 0l-5 9q-17 5-34 0Z" fill="#fff8e9"/><path d="M122 224q38 34 77 0l-7 25q-32 18-64 0Z" fill="#eadbc1" opacity=".92"/>
+<circle cx="98" cy="175" r="5" fill="#e9c47f"/><circle cx="223" cy="175" r="5" fill="#e9c47f"/>
+</svg>
