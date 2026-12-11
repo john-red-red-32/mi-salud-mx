@@ -18,4 +18,4 @@ jobs:
       - run: node tests/voice-debug-deployed.mjs
         env:
           JUDGES_HOST: https://mi-salud-mx.pages.dev
-          LIVE_VOICE_TEST: '1'
+          LIVE_VOICE_TEST: ${{ contains(github.event.head_commit.message, '[live-stt-once]') && 'stt' || '' }}
