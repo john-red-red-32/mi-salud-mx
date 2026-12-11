@@ -25,7 +25,7 @@ try{
   assert.equal(await page.locator('.dash-tile').filter({hasText:'Glucosa'}).count(),0);
   await shot('dashboard');await page.screenshot({path:'health-ux-screenshots/'+label+'-'+width+'-dashboard-viewport.png'});
   await page.getByRole('button',{name:'Mostrar mis medicamentos'}).click();
-  assert.match(await dialog().innerText(),/Warfarina/);assert.match(await dialog().innerText(),/Dosis y frecuencia no registradas/);await shot('medications');await close();
+  assert.match(await dialog().innerText(),/Warfarina/);assert.match(await dialog().innerText(),/Dosis registrada: Sin registrar/);await shot('medications');await close();
   await route('labs');await fit();assert.equal(await page.locator('.lab-row').count(),13);await shot('lab-categories');
   await page.getByRole('button',{name:'Fuera de intervalo',exact:true}).click();assert.equal(await page.locator('.lab-row').count(),5);
   await page.getByRole('button',{name:'Próximos análisis',exact:true}).click();assert.equal(await page.locator('.lab-row').count(),2);
