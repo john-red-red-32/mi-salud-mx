@@ -162,4 +162,20 @@ La paciente (por decisión propia)|Patient's own decision|Décision de la patien
 Profesional de salud (según la paciente)|Healthcare professional (as reported by the patient)|Professionnel de santé (selon la patiente)
 No se encontró el tratamiento anterior.|Previous treatment not found.|Traitement précédent introuvable.
 El nuevo tratamiento no puede comenzar antes del cambio anterior.|The new treatment cannot begin before the previous change.|Le nouveau traitement ne peut pas commencer avant le changement précédent.
+Actualmente tomo|Currently taking|Je prends actuellement
+Tratamientos anteriores|Previous treatments|Traitements antérieurs
+Tratamientos temporalmente suspendidos|Temporarily paused treatments|Traitements temporairement suspendus
+Prescripciones pendientes de aclarar|Prescriptions awaiting clarification|Prescriptions à clarifier
+Prescripción pendiente de aclarar|Prescription awaiting clarification|Prescription à clarifier
+Concentración pendiente de confirmar|Strength awaiting confirmation|Dosage à confirmer
+Mostrar mi lista de medicamentos|Show my medication list|Afficher ma liste de médicaments
+Mi lista de medicamentos|My medication list|Ma liste de médicaments
+Lista informativa, no es una receta médica.|Informational list, not a prescription.|Liste informative, ce n’est pas une ordonnance.
+Reposición estimada para hoy|Estimated refill today|Renouvellement estimé aujourd’hui
+Reposición estimada en 1 día|Estimated refill in 1 day|Renouvellement estimé dans 1 jour
+Existencias registradas|Recorded supply|Stock enregistré
+Gestionar existencias|Manage medication supply|Gérer le stock de médicaments
+Revisa la cantidad y la unidad.|Check the quantity and unit.|Vérifiez la quantité et l’unité.
+Mi farmacia preferida|My preferred pharmacy|Ma pharmacie préférée
+Sin registrar|Not recorded|Non renseigné
 `.trim();
