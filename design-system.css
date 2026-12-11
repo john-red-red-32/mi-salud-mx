@@ -237,3 +237,36 @@ body{font-family:var(--mi-font-ui);font-size:var(--mi-copy-size);line-height:var
 
 /* Canonical tagline, directly beneath the personalised greeting. */
 .dash-welcome .dash-tagline{font-family:var(--mi-font-ui);font-size:14px;font-weight:400;line-height:1.5;color:var(--mi-muted);margin:5px 0 0}
+
+/* Pharmacy redesign: independent sibling cards; scoped to commercial patient route. */
+.main[data-route="commercial"],.dialog[data-category="commercial"]{font-family:Inter,var(--mi-font-ui,system-ui),sans-serif}
+.main[data-route="commercial"] :is(h1,h2,h3,.metric),.dialog[data-category="commercial"] :is(h1,h2,h3,.metric){font-family:Inter,var(--mi-font-ui,system-ui),sans-serif;letter-spacing:-.025em;font-weight:600}
+.main[data-route="commercial"] .page-title{font-size:clamp(25px,3vw,34px);margin-bottom:15px}
+.pharmacy-redesign{display:grid;gap:20px;max-width:850px;min-width:0;color:var(--mi-ink)}
+.pharmacy-redesign>section,.pharmacy-redesign>details{min-width:0}
+.pharmacy-redesign .pharmacy-preferred{background:var(--mi-labs);border:0;border-radius:20px;padding:15px 17px;display:grid;gap:8px;box-shadow:none}
+.pharmacy-redesign .pharmacy-identity{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:start;gap:10px}
+.pharmacy-redesign .pharmacy-identity .mi-icon-chip{width:40px;height:40px;background:var(--mi-surface);color:var(--mi-sage);border-radius:12px}
+.pharmacy-identity-copy{min-width:0;display:grid;gap:3px}.pharmacy-kicker{font-size:11px;color:var(--mi-labs-ink);font-weight:500}
+.pharmacy-titleline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--mi-sage)}
+.pharmacy-redesign .pharmacy-titleline h2{font-size:clamp(16px,2vw,21px);line-height:1.3;margin:0;overflow-wrap:anywhere;color:var(--mi-ink)}
+.pharmacy-titleline svg{flex:none;width:16px;height:16px}.pharmacy-place,.pharmacy-hours{font-size:12px;color:var(--mi-muted);line-height:1.35}
+.pharmacy-redesign .pharmacy-change{min-height:44px;padding:8px 11px;background:var(--mi-surface);border:0;color:var(--mi-sage);font-weight:550;max-width:100%;overflow-wrap:anywhere}
+.pharmacy-relationship{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:var(--mi-muted)}
+.pharmacy-relationship span+span:before{content:'· ';margin-right:3px}
+.pharmacy-redesign .pharmacy-info{padding:0;background:transparent;border:0;border-radius:12px;color:var(--mi-muted);font-size:12px}
+.pharmacy-redesign .pharmacy-info summary{min-height:36px;display:list-item;font-weight:500;color:var(--mi-sage);font-size:12px;line-height:1.5;padding:9px 0;cursor:pointer}
+.pharmacy-redesign .pharmacy-info[open]>summary{margin-bottom:4px}.pharmacy-redesign .pharmacy-info p{font-size:12px;margin:3px 0;line-height:1.5}
+.pharmacy-section{display:grid;gap:9px;min-width:0}.pharmacy-section>h2{font-size:19px;margin:0}.pharmacy-section>p{font-size:12px}
+.pharmacy-redesign .pharmacy-refills{display:grid;gap:9px;border:0;padding:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.pharmacy-redesign .pharmacy-refill{background:var(--mi-medications);border:0;border-radius:20px;box-shadow:none;padding:14px 15px;display:grid;gap:8px;min-width:0}
+.pharmacy-med-header{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:start;min-width:0}.pharmacy-med-header>.mi-icon-chip{background:var(--mi-surface)}
+.pharmacy-med-name{min-width:0}.pharmacy-med-name h3{font-size:16px;overflow-wrap:anywhere}.pharmacy-med-name p{margin-top:3px;font-size:12px}
+.pharmacy-date{display:grid;gap:2px;text-align:right;justify-items:end}.pharmacy-date strong{font-size:14px;font-weight:600;line-height:1.3}.pharmacy-date .muted,.pharmacy-synthetic{font-size:10px;line-height:1.3}.pharmacy-synthetic{color:var(--mi-medications-ink)}
+.pharmacy-days{font-size:13px!important;color:var(--mi-medications-ink);font-weight:550}.pharmacy-stock{display:grid;gap:5px}.pharmacy-stock progress{appearance:none;width:100%;height:5px;border:0;border-radius:99px;overflow:hidden;background:var(--mi-surface);accent-color:var(--mi-sage)}.pharmacy-stock progress::-webkit-progress-bar{background:var(--mi-surface)}.pharmacy-stock progress::-webkit-progress-value{background:var(--mi-sage);border-radius:99px}
+.pharmacy-clarification{background:var(--mi-warning-bg);color:var(--mi-warning-ink);border-radius:12px;display:flex;gap:7px;align-items:start;padding:8px 10px;font-size:12px;line-height:1.45}.pharmacy-clarification[data-tone=danger]{background:var(--mi-danger-bg);color:var(--mi-danger-ink)}.pharmacy-clarification .mi-icon{width:16px;height:16px;margin-top:1px;flex:none}
+.pharmacy-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.pharmacy-actions>.button{font-size:12px;min-height:44px;padding:8px 10px;border:0;font-weight:550;white-space:normal}.pharmacy-actions>.secondary,.pharmacy-actions>.pharmacy-stock-action{background:var(--mi-surface);color:var(--mi-sage)}.pharmacy-actions>.button:disabled{background:#dcdcd0;color:#4f5b50;opacity:1}
+.pharmacy-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pharmacy-service{display:grid;gap:7px;align-content:start;justify-items:start;text-align:left;border:0;border-radius:20px;background:var(--category-bg);color:var(--category-ink);padding:14px;min-width:0;font:inherit;min-height:124px}.pharmacy-service .mi-icon-chip{background:var(--mi-surface)}.pharmacy-service-title{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.pharmacy-service-copy{font-size:12px;line-height:1.35;overflow-wrap:anywhere}.pharmacy-service-link{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:550}.pharmacy-service-link .mi-icon{width:14px;height:14px}.pharmacy-service:hover{filter:brightness(.97)}
+.pharmacy-request{display:grid;gap:5px;padding:13px;border-radius:18px;background:var(--mi-labs)}.pharmacy-request .button{justify-self:start}.pharmacy-directory{display:grid;gap:9px}.pharmacy-directory .pharmacy-directory-card{border:0;box-shadow:none;border-radius:20px}.pharmacy-directory .appointment{flex-wrap:wrap}.pharmacy-directory .appointment>div{flex:1;min-width:0}
+.pharmacy-redesign>details.pharmacy-info{padding:1px 0;border-top:1px solid var(--mi-border);border-radius:0}.pharmacy-redesign>details.pharmacy-info>summary{font-size:13px;min-height:44px}.pharmacy-redesign .card{border:0;border-radius:20px}
+@media(max-width:760px){.pharmacy-redesign{gap:16px}.pharmacy-redesign .pharmacy-preferred{padding:13px}.pharmacy-redesign .pharmacy-identity{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}.pharmacy-redesign .pharmacy-identity .mi-icon-chip{width:34px;height:34px}.pharmacy-redesign .pharmacy-change{font-size:12px;padding:7px 9px}.pharmacy-med-header{grid-template-columns:30px minmax(0,1fr) auto;gap:7px}.pharmacy-med-header>.mi-icon-chip{width:30px;height:30px}.pharmacy-date{max-width:112px}.pharmacy-date strong{font-size:12px}.pharmacy-redesign .pharmacy-refill{padding:12px}.pharmacy-service{padding:12px;min-height:118px}.pharmacy-service-title{font-size:14px}.pharmacy-section>h2{font-size:18px}.pharmacy-actions>.button{flex:1 1 auto}.pharmacy-redesign .pharmacy-info summary{min-height:44px}}
