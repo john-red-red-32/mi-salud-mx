@@ -4,7 +4,7 @@
 
 ## Try the actual integrated application
 
-- Public preview: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+- Canonical Deskathon application: https://mi-salud-mx.pages.dev/ (production branch: integration/deskathon-demo)
 - Runnable source: https://github.com/john-red-red-32/mi-salud-mx/tree/integration/deskathon-demo
 - Integration draft: https://github.com/john-red-red-32/mi-salud-mx/pull/10
 
