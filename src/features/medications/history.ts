@@ -1,12 +1,12 @@
 import type {Store} from '../../contracts.js';
 import type {ScannerRecord,TreatmentStatus} from '../../../features/medication-scanner/ui.mjs';
 import type {Result} from '../voice/engine.js';
-const labels:Record<TreatmentStatus,string>={taking:'Actualmente lo tomo',completed:'Tratamiento finalizado',stopped:'He dejado de tomarlo',paused:'Temporalmente suspendido',unknown:'Estado sin confirmar'};
+const labels:Record<TreatmentStatus,string>={taking:'Actualmente lo tomo',completed:'Tratamiento finalizado',stopped:'He dejado de tomarlo',paused:'Temporalmente suspendido',unknown:'Estado sin confirmar',pending:'Inicio sin confirmar'};
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function readTreatmentHistory(data:Store,id?:string):Result{
  if(!data.patient.fictional||data.patient.id!=='mariana-demo')return {status:'unavailable',text:'No pude consultar esa información por ahora.'};
  const details=(data as Store & {scannerV1?:ScannerRecord[]}).scannerV1||[];
- let rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='inactive').map(m=>{
+ let rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='inactive'&&details.find(x=>x.id===m.id)?.treatmentStatus!=='pending').map(m=>{
  const d=details.find(x=>x.id===m.id);const status=d?.treatmentStatus&&d.treatmentStatus!=='taking'?d.treatmentStatus:'unknown';
  return {id:m.id,name:m.name,ingredients:m.ingredients.map(i=>i.name+' '+i.strength+' '+i.unit).join(' + '),status,startDate:d?.startDate||'',changeDate:d?.changeDate||'',dose:d?.dose||'',frequency:d?.frequency||'',prescriptionDate:d?.prescriptionDate||'',prescriber:d?.prescriber||'',notes:d?.notes||'',reportedBy:d?.changeSource||'unknown'};
  });
