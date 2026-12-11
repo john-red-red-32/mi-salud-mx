@@ -27,7 +27,7 @@ Restablecer demostración|Reset demo|Réinitialiser la démo
 Restablecer datos|Reset data|Réinitialiser les données
 Se eliminarán los cambios locales.|Local changes will be deleted.|Les modifications locales seront supprimées.
 Restablecer|Reset|Réinitialiser
-Tu salud, en un solo lugar.|Your health, in one place.|Votre santé, au même endroit.
+Mantén el control de tu salud.|Stay in control of your health.|Gardez le contrôle de votre santé.
 Centro de avisos|Notifications|Notifications
 Mi Salud · No sustituye la atención médica.|Mi Salud · Not a substitute for medical care.|Mi Salud · Ne remplace pas les soins médicaux.
 No pudimos cargar la demostración. Recarga la página.|We could not load the demo. Reload the page.|Impossible de charger la démo. Actualisez la page.
@@ -52,7 +52,6 @@ Fecha|Date|Date
 Hora|Time|Heure
 Idioma|Language|Langue
 ● DEMO · DATOS FICTICIOS|● DEMO · FICTIONAL DATA|● DÉMO · DONNÉES FICTIVES
-TU SALUD, A TU RITMO|YOUR HEALTH, AT YOUR PACE|VOTRE SANTÉ, À VOTRE RYTHME
 Esto es lo que importa hoy.|Here is what matters today.|Voici ce qui compte aujourd'hui.
 Lo que sigue|Coming up|À venir
 ＋ Escanear medicamento|＋ Scan medication|＋ Scanner un médicament
@@ -553,7 +552,6 @@ Actuales|Current|Actuels
 No hay medicamentos en esta vista.|No medications in this view.|Aucun médicament dans cette vue.
 HISTÓRICO|HISTORY|HISTORIQUE
 CONFIRMADO POR TI|CONFIRMED BY YOU|CONFIRMÉ PAR VOUS
-TU SALUD, EN UN SOLO LUGAR.|YOUR HEALTH, IN ONE PLACE.|VOTRE SANTÉ, AU MÊME ENDROIT.
 PASO 1 DE 3 · CAPTURA|STEP 1 OF 3 · CAPTURE|ÉTAPE 1 SUR 3 · CAPTURE
 Escanea tu medicamento|Scan your medication|Scannez votre médicament
 Toma una foto clara donde se lean el nombre y la concentración.|Take a clear photo showing the name and strength.|Prenez une photo nette où le nom et le dosage sont lisibles.
