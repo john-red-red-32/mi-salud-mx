@@ -13,7 +13,7 @@ test('fatigue walkthrough uses sibling outputs',()=>{const a=respond('Últimamen
 test('lab card contains source and dates',()=>assert.match(respond('¿Cómo ha cambiado mi hemoglobina?',fatigue,f).card.body,/2026-09-01.*13.2.*hb-0/));
 test('wearable card states limitations',()=>assert.match(respond('¿Cuánto he dormido?',fatigue,f).card.body,/no demuestra/));
 test('missing wearable is not fabricated',()=>assert.match(respond('¿Cuánto he dormido?',general,g).text,/No tengo información/));
-test('missing document not fabricated',()=>assert.match(respond('Mis documentos',general,g).text,/No tengo información/));
+test('missing document not fabricated',()=>assert.match(respond('Mis documentos',general,makeDemoServices({...seed,documents:[]})).text,/No tengo información/));
 test('unconfirmed medication excluded',()=>{const d=structuredClone(seed);d.medications[0].ingredients[0].confirmedAt='';assert.match(respond('¿Qué medicamentos tengo?',general,makeDemoServices(d)).text,/No tengo información/);});
 test('medication and appointment retrieval',()=>{assert.match(respond('¿Qué medicamentos tengo?',general,g).text,/Warfarina/);assert.match(respond('¿Cuándo es mi próxima cita?',general,g).text,/Consulta de seguimiento/);});
 test('cross-patient record filtered',()=>{const d=structuredClone(seed);d.medications[0].patientId='otro';assert.match(respond('medicamentos',general,makeDemoServices(d)).text,/No tengo información/);});
