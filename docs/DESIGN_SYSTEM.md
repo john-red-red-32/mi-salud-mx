@@ -1,5 +1,5 @@
 # Mi Salud — global visual standard
-Consumer health, calm and personal. **Tu salud, en un solo lugar.** The dashboard establishes the visual language for every feature. This is a fictional Deskathon prototype; design never changes clinical classification or the underlying evidence.
+Consumer health, calm and personal. **Mantén el control de tu salud.** The dashboard establishes the visual language for every feature. This is a fictional Deskathon prototype; design never changes clinical classification or the underlying evidence.
 
 ## Canonical tokens
 Use `design-system.css` as the last shared stylesheet (after legacy feature styles and `health.css`). `src/design.ts` owns the category-to-route mapping and stroke icons. Never hard-code a second brand palette.
