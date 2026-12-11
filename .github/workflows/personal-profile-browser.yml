@@ -1,7 +1,7 @@
 name: Personal profile browser checks
 on:
   push:
-    branches: [feat/personal-profile]
+    branches: [feat/personal-profile, integration/deskathon-demo, feat/voice-judges-live]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,28 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/personal-profile-browser.mjs
+      - name: Verify deployed integration profile
+        if: github.ref_name == 'integration/deskathon-demo'
+        env:
+          PROFILE_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsS "${PROFILE_URL}build-info.json" | grep -q "$GITHUB_SHA"; then break; fi
+            sleep 5
+          done
+          curl -fsS "${PROFILE_URL}build-info.json" | grep "$GITHUB_SHA"
+          node tests/personal-profile-browser.mjs
+      - name: Verify deployed judges profile
+        if: github.ref_name == 'feat/voice-judges-live'
+        env:
+          PROFILE_URL: https://mi-salud-mx.pages.dev/
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsS "${PROFILE_URL}build-info.json" | grep -q "$GITHUB_SHA"; then break; fi
+            sleep 5
+          done
+          curl -fsS "${PROFILE_URL}build-info.json" | grep "$GITHUB_SHA"
           node tests/personal-profile-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
