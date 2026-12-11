@@ -87,7 +87,7 @@ function createMedicationCore() {
       const raw=await adapter({candidate:{...confirmed,archived:false,treatmentStatus:status(confirmed)==="pending-clarification"?"proposed":status(confirmed)},medications:existing.filter(x=>x.confirmed&&status(x)==="taking"&&x.id!==confirmed.id),historicalMedications:safetyHistory(existing,confirmed.id),conditions});
       if(!raw||!["findings","insufficient","no-match","unavailable"].includes(raw.status)||!Array.isArray(raw.findings))return unavailable();
       if(raw.status!=="findings")return raw.findings.length?unavailable():{status:raw.status==="no-match"&&safetyHistory(existing,confirmed.id).length?"insufficient":raw.status,findings:[],...(Array.isArray(raw.allFindings)?{allFindings:raw.allFindings.filter(f=>["insufficient","unsupported"].includes(f.type)&&clean(f.explanation))}:{}),historicalContext:safetyHistory(existing,confirmed.id)};
-      if(!raw.findings.length||raw.findings.some(f=>!["interaction","contraindication","precaution","insufficient"].includes(f.type)||!clean(f.id)||!clean(f.combination)||!clean(f.explanation)||!clean(f.question)||(f.type!=="insufficient"&&(!clean(f.reference?.title)||!/^https:\/\//.test(f.reference?.url||"")))))return unavailable();
+      if(!raw.findings.length||raw.findings.some(f=>!["interaction","contraindication","precaution","contextual","insufficient"].includes(f.type)||!clean(f.id)||!clean(f.combination)||!clean(f.explanation)||!clean(f.question)||(f.type!=="insufficient"&&(!clean(f.reference?.title)||!/^https:\/\//.test(f.reference?.url||"")))))return unavailable();
       return {...raw,historicalContext:safetyHistory(existing,confirmed.id)};
     }catch{return unavailable();}
   }
