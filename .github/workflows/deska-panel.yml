@@ -1,0 +1,26 @@
+name: Deska panel checks
+on:
+  push:
+    branches: ['feat/deska-integration', 'integration/deskathon-demo']
+    paths: ['panels/mi-salud/**', 'tests/deska-panel-browser.mjs', '.github/workflows/deska-panel.yml']
+  pull_request:
+    paths: ['panels/mi-salud/**', 'tests/deska-panel-browser.mjs', '.github/workflows/deska-panel.yml']
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test panels/mi-salud/core.test.mjs
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/deska-panel-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deska-panel-mock-preview
+          path: deska-test-artifacts/
