@@ -4,7 +4,7 @@ export type Entry={kind:'dashboard'|'safety'|'medication'|'lab'|'trend'|'documen
 export type Tool='getPatientProfile'|'getCurrentMedications'|'getMedicationDetails'|'getMedicationSafetyFinding'|'getLaboratoryResults'|'getLaboratoryTrend'|'getMedicalRecords'|'getWearableSummary'|'getContextualInsight'|'getUpcomingAppointments'|'getResearchInterests'|'getRefillEstimate'|'preparePharmacistQuestion'|'prepareConsultationSummary'|'getHealthObservations'|'getMedicationInformation'|'getMedicalHistory';
 export type Finding=typeof fixture.finding;
 export type Insight=typeof fixture.insight;
-export type Card={title:string;body:string;url?:string;source?:string;route?:string};
+export type Card={title:string;body:string;url?:string;source?:string;route?:string;localized?:boolean;references?:{title:string;url:string}[]};
 export type Result={status:'ok';text:string;card?:Card;data?:unknown}|{status:'missing'|'unsupported'|'unavailable';text:string};
 export type Services={read:(tool:Tool,id?:string)=>Result};
 export type Pending='question'|'summary'|null;

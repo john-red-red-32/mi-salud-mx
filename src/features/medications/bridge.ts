@@ -2,6 +2,7 @@ import type {Store,Medication} from '../../contracts.js';
 import type {FeatureView} from '../shared.js';
 import {el,button,alert} from '../../ui.js';
 import {mountMedicationScanner,type ScannerRecord,type TreatmentStatus,type TreatmentHistory} from '../../../features/medication-scanner/ui.mjs';
+import {localizedFinding} from '../../../features/medication-safety/localization.mjs';
 import {setSleepScenario,scenarioActive} from '../safety/sleep-scenario.js';
 import {registeredContact} from '../care-team.js';
 import {requestDoctorAppointment} from '../appointments/index.js';
@@ -72,7 +73,7 @@ export const view:FeatureView=ctx=>{
     if(id!==entry.id&&tool!=='prepareConsultationSummary')return {status:'missing',text:'No hay una alerta verificada para explicar.'};
     const values=facts.map(x=>tool==='getMedicationSafetyFinding'?x.alert:tool==='prepareConsultationSummary'&&x.f.type==='contextual'?x.result.services.read('prepareConsultationSummary',x.result.entry.id):x.question).filter(x=>x.status==='ok');
     if(values.length!==facts.length)return {status:'unavailable',text:'No pude consultar todas las alertas.'};
-    const cards=values.flatMap(x=>x.status==='ok'&&x.card?[x.card]:[]);
+    const cards=values.flatMap((x,i)=>{if(x.status!=='ok'||!x.card)return [];const f=facts[i].f,localized=localizedFinding(f);return [{...x.card,title:tool==='getMedicationSafetyFinding'?localized.title:x.card.title,body:tool==='getMedicationSafetyFinding'?localized.body:tool==='preparePharmacistQuestion'?localized.question:x.card.body,localized:true,references:localized.references}];});
     return {status:'ok',text:values.map(x=>x.text).join(' '),card:cards[0],data:{findings:facts.map(x=>x.f),cards}};
    }
    return baseServices.read(tool,id);

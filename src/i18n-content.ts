@@ -381,4 +381,7 @@ Estudio observacional de hipoxemia nocturna; no demuestra la causa de un resulta
 Recommendations 1–2; Good Practice Statements|Recommendations 1–2; Good Practice Statements|Recommandations 1–2 ; bonnes pratiques
 Abstract — Results and Conclusion|Abstract — Results and Conclusion|Résumé — Résultats et conclusion
 Abstract — Results|Abstract — Results|Résumé — Résultats
+Receta pendiente de aclaración; no se puede solicitar una reposición.|Prescription pending clarification; a refill cannot be requested.|Prescription en attente de clarification ; aucun renouvellement ne peut être demandé.
+Revisar medicamentos|Review medications|Vérifier les médicaments
+Tratamiento registrado como actual|Treatment recorded as current|Traitement enregistré comme actuel
 `.trim();
