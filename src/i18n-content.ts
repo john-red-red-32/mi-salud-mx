@@ -305,4 +305,5 @@ Una foto del medicamento es suficiente. Los documentos adicionales son opcionale
 Capletas|Caplets|Comprimés oblongs
 Dosis, horarios y duración del tratamiento.|Dose, schedule and treatment duration.|Dose, horaires et durée du traitement.
 Información incluida con tu medicamento.|Information supplied with your medication.|Informations fournies avec votre médicament.
+Verifica la concentración sugerida directamente en el envase.|Verify the suggested strength directly on the package.|Vérifiez le dosage suggéré directement sur l’emballage.
 `.trim();

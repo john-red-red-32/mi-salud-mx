@@ -33,6 +33,57 @@ export function extractMedication(pages){
  if(rx.length&&!directions.length)uncertainty.push('No se identificaron indicaciones personalizadas con claridad.');
  return {brand,generic:ingredients.map(i=>i.name).join(' + '),ingredients,form:one(forms,'Presentación'),manufacturer,quantity,expiry,batch,route,source:'extracted',dose,frequency,duration,prescribedInstructions:directions.join('\n').slice(0,1000),prescriber:one(rx.flatMap(l=>[l.match(/^(?:m[eé]dico|prescriptor|Dr\.?|Dra\.?)\s*[:\-]?\s*(.{2,80})$/i)?.[1]]),'Profesional'),uncertainty,ocrPages:pages.map(p=>({kind:p.kind,confidence:Math.round(p.confidence),text:p.kind==='package'?p.text.slice(0,5000):lines(p.text).filter(l=>/\b(?:cada|tomar|dosis|durante|v[ií]a|oral|aplicar|veces|conservar|almacenar|storage|take|daily|alimentos)\b/i.test(l)).join('\n').slice(0,2000)}))};
 }
+// A clearly printed strength is a suggestion for patient confirmation, not a verified dose.
+const formWords=/(?:\b(?:tabletas?|tablets?|comprimidos?|caplets?|capletas?|c[aá]psulas?|capsules?|suspensi[oó]n|suspension|soluci[oó]n|solution)\b)/i;
+const instructionLine=/\b(?:take|tomar|dosis|dose|cada|every|daily|maximum|m[aá]xim[oa]|per day|al d[ií]a|adultos|adults|children|niños|contains|contiene|excipientes?|excipients?|equivalent(?:e)?|equivalente|sodium|sodio)\b/i;
+const identity=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+export function resolvePrintedStrength(extracted,pages){
+ for(const ingredient of extracted.ingredients){
+  const votes=new Map();
+  const record=(key,strong,confidence)=>{const v=votes.get(key)||{count:0,clear:false};v.count++;v.clear||=strong&&confidence>=60;votes.set(key,v);};
+  for(const page of pages.filter(p=>p.kind==='package'&&p.confidence>=45)){
+   const pageIngredients=extractMedication([{kind:'package',text:page.text,confidence:page.confidence}]).ingredients;
+   const single=extracted.ingredients.length===1&&pageIngredients.length===1&&identity(pageIngredients[0].name)===identity(ingredient.name);
+   const known=names.find(([n])=>identity(n)===identity(ingredient.name));
+   for(const pass of page.passes||[{text:page.text,confidence:page.confidence}]){
+    if(pass.confidence<45)continue;
+    const ls=lines(pass.text),linked=new Set(),clear=new Set();
+    const candidate=extractMedication([{kind:'package',text:pass.text,confidence:pass.confidence}]).ingredients.find(i=>identity(i.name)===identity(ingredient.name));
+    if(candidate?.strength&&candidate.unit)linked.add(candidate.strength+'|'+candidate.unit);
+    if(known){
+     const pattern=known[1];
+     for(const l of ls){
+      if(instructionLine.test(l)||!pattern.test(l))continue;
+      const m=l.match(pattern);let tail=l.slice(m.index+m[0].length);
+      for(const [other,re] of names){if(identity(other)!==identity(ingredient.name)){const next=tail.match(re);if(next)tail=tail.slice(0,next.index);}}
+      // Only an explicit number + unit printed alongside the ingredient.
+      for(const value of strengths(tail)){linked.add(value);clear.add(value);}
+     }
+    }
+    // A separate OCR crop may read "500mg CAPLETS" without the name.
+    // Link that only to a single identified ingredient on this same package photograph.
+    // Never assign such a value to a combination product or read a dosing instruction.
+    if(single){
+     const values=uniq(ls.filter(l=>formWords.test(l)&&!instructionLine.test(l)).flatMap(l=>strengths(l)));
+     if(values.length===1){linked.add(values[0]);clear.add(values[0]);}
+     else for(const value of values)linked.add(value);
+    }
+    for(const key of linked)record(key,clear.has(key),pass.confidence);
+   }
+  }
+  const accepted=[...votes.entries()].filter(([,v])=>v.count>=2||v.clear);
+  if(votes.size===1&&accepted.length===1){
+   [ingredient.strength,ingredient.unit]=accepted[0][0].split('|');
+   // Remove stale missing-strength warning from preliminary extraction; add clear review cue.
+   extracted.uncertainty=extracted.uncertainty.filter(s=>!s.startsWith('Concentración de '+ingredient.name+':'));
+   if(accepted[0][1].count<2&&!extracted.uncertainty.includes('Verifica la concentración sugerida directamente en el envase.'))extracted.uncertainty.push('Verifica la concentración sugerida directamente en el envase.');
+  }else{
+   ingredient.strength='';ingredient.unit='';
+   extracted.uncertainty.push('Concentración de '+ingredient.name+': no se confirmó la lectura en las fotografías.');
+  }
+ }
+ return extracted;
+}
 let loading;
 function library(){if(globalThis.Tesseract)return Promise.resolve(globalThis.Tesseract);if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('../../ocr/tesseract.min.js',import.meta.url).href;s.onload=()=>resolve(globalThis.Tesseract);s.onerror=()=>{loading=null;s.remove();reject(Error('No pudimos cargar el lector local.'))};document.head.append(s)});return loading;}
 async function scaled(file){const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();const ratio=Math.min(2.4,2400/Math.max(image.naturalWidth,image.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(image.naturalWidth*ratio);cv.height=Math.round(image.naturalHeight*ratio);cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height);return cv;}finally{URL.revokeObjectURL(url)}}
@@ -77,10 +128,7 @@ export async function recognizePhotos({file,images,signal,onProgress}){
  try{if(signal?.aborted)throw Error('Escaneo cancelado.');const lib=await library();const root=new URL('../../ocr/',import.meta.url).href;worker=await lib.createWorker(['spa','eng'],1,{workerPath:root+'worker.min.js',corePath:root,langPath:root.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',logger:m=>onProgress?.(m.progress)});if(signal?.aborted)throw Error('Escaneo cancelado.');
  const pages=[];for(const x of files){if(signal?.aborted)throw Error('Escaneo cancelado.');const canvas=await scaled(x.file);pages.push(await readImage(worker,canvas,x.kind,signal));canvas.width=0;canvas.height=0;}
  const extracted=extractMedication(pages);
- // Never combine fragments from unrelated OCR passes into a concentration. A value must
- // independently recur in two passes, with the ingredient linked on the same/adjacent line.
- for(const ingredient of extracted.ingredients){const votes=new Map();for(const page of pages.filter(p=>p.kind==='package'))for(const pass of page.passes||[]){const candidate=extractMedication([{kind:'package',text:pass.text,confidence:pass.confidence}]).ingredients.find(i=>i.name===ingredient.name);if(candidate?.strength&&candidate.unit){const key=candidate.strength+'|'+candidate.unit;votes.set(key,(votes.get(key)||0)+1);}}
- const accepted=[...votes.entries()].filter(([,n])=>n>=2);if(votes.size===1&&accepted.length===1){[ingredient.strength,ingredient.unit]=accepted[0][0].split('|');}else{ingredient.strength='';ingredient.unit='';extracted.uncertainty.push('Concentración de '+ingredient.name+': no se confirmó la lectura en las fotografías.');}}
+ resolvePrintedStrength(extracted,pages);
  // Capitalise only the human-facing OCR suggestion after canonical matching/voting.
  const capitalise=s=>s?s[0].toLocaleUpperCase('es-MX')+s.slice(1):s;
  for(const ingredient of extracted.ingredients)ingredient.name=capitalise(ingredient.name);
