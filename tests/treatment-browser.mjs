@@ -15,7 +15,7 @@ try{
  const scan=page.getByRole('button',{name:'Escanear medicamento',exact:true}), manual=page.getByRole('button',{name:'Agregar manualmente',exact:true});
  const [sa,ma]=await Promise.all([scan.boundingBox(),manual.boundingBox()]);assert.ok(Math.abs(sa.y-ma.y)<2&&Math.abs(sa.width-ma.width)<2,'equal side-by-side actions');
  assert.equal(await page.locator('.ms-add-scan').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(50, 99, 79)');
- assert.equal(await page.locator('.ms-treatment[data-group=current]').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(242, 233, 215)');
+ assert.equal(await page.locator('.ms-treatment[data-group=current]').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(227, 237, 229)');
  await page.getByText('Reposición estimada en 6 días',{exact:true}).waitFor();
  await page.screenshot({path:'treatment-previews/'+width+'-overview.png',fullPage:true});
  await page.getByRole('button',{name:'Mostrar mi lista de medicamentos'}).click();
