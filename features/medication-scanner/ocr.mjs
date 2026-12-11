@@ -35,12 +35,27 @@ export function extractMedication(pages){
 }
 let loading;
 function library(){if(globalThis.Tesseract)return Promise.resolve(globalThis.Tesseract);if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('../../ocr/tesseract.min.js',import.meta.url).href;s.onload=()=>resolve(globalThis.Tesseract);s.onerror=()=>{loading=null;s.remove();reject(Error('No pudimos cargar el lector local.'))};document.head.append(s)});return loading;}
-async function scaled(file){const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();const ratio=Math.min(1,2200/Math.max(image.naturalWidth,image.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(image.naturalWidth*ratio);cv.height=Math.round(image.naturalHeight*ratio);cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height);return cv;}finally{URL.revokeObjectURL(url)}}
+async function scaled(file){const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();const ratio=Math.min(2.4,2400/Math.max(image.naturalWidth,image.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(image.naturalWidth*ratio);cv.height=Math.round(image.naturalHeight*ratio);cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height);return cv;}finally{URL.revokeObjectURL(url)}}
+// Independent contrast passes recover text on dark and coloured labels. Never infer a strength from a brand.
+function highContrast(src,mode){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const ctx=c.getContext('2d');ctx.drawImage(src,0,0);const im=ctx.getImageData(0,0,c.width,c.height),a=im.data;for(let j=0;j<a.length;j+=4){const r=a[j],g=a[j+1],b=a[j+2];let v=mode==='white'?255-Math.min(r,g,b):mode==='yellow'?255-Math.min(r,g):.299*r+.587*g+.114*b;v=Math.max(0,Math.min(255,(v-110)*2.4+128));a[j]=a[j+1]=a[j+2]=v;}ctx.putImageData(im,0,0);return c;}
+function score(s){const hits=names.filter(([,p])=>p.test(s)).length;return hits*5+Math.min(3,strengths(s).length)*4;}
+async function readImage(worker,canvas,kind,signal){
+ const passes=[];
+ async function pass(input,psm){if(signal?.aborted)throw Error('Escaneo cancelado.');await worker.setParameters({tessedit_pageseg_mode:String(psm)});const {data}=await worker.recognize(input);if(data.text.trim())passes.push({text:data.text,confidence:data.confidence,score:score(data.text)});}
+ await pass(canvas,11);if(kind==='package'){
+  await pass(canvas,6);
+  for(const mode of ['white','yellow','gray']){const converted=highContrast(canvas,mode);try{await pass(converted,11)}finally{converted.width=0;converted.height=0}}
+ }else if(!passes.length||passes[0].confidence<65)await pass(canvas,6);
+ const usable=passes.filter(p=>p.confidence>=45);const sorted=(usable.length?usable:passes).sort((a,b)=>b.score-a.score||b.confidence-a.confidence);
+ // Preserve readable observations from independent passes, excluding low-confidence output from candidate extraction.
+ const text=[...new Set(sorted.flatMap(p=>p.text.split(/\\r?\\n/).map(l=>l.trim()).filter(Boolean)))].join('\\n');
+ return {kind,text,confidence:usable.length?Math.max(...usable.map(p=>p.confidence)):Math.max(0,...passes.map(p=>p.confidence))};
+}
 export async function recognizePhotos({file,images,signal,onProgress}){
  const files=images?.length?images:[{file,kind:'package'}];if(files.length>6||!files.some(x=>x.kind==='package'))throw Error('Agrega una foto del medicamento (máximo seis fotos).');
  let worker;const abort=()=>{if(worker)void worker.terminate();};signal?.addEventListener('abort',abort,{once:true});
  try{if(signal?.aborted)throw Error('Escaneo cancelado.');const lib=await library();const root=new URL('../../ocr/',import.meta.url).href;worker=await lib.createWorker(['spa','eng'],1,{workerPath:root+'worker.min.js',corePath:root,langPath:root.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',logger:m=>onProgress?.(m.progress)});if(signal?.aborted)throw Error('Escaneo cancelado.');
- const pages=[];for(const x of files){if(signal?.aborted)throw Error('Escaneo cancelado.');const canvas=await scaled(x.file);const {data}=await worker.recognize(canvas);pages.push({kind:x.kind,text:data.text,confidence:data.confidence});canvas.width=0;canvas.height=0;}
+ const pages=[];for(const x of files){if(signal?.aborted)throw Error('Escaneo cancelado.');const canvas=await scaled(x.file);pages.push(await readImage(worker,canvas,x.kind,signal));canvas.width=0;canvas.height=0;}
  return extractMedication(pages);
  }finally{signal?.removeEventListener('abort',abort);if(worker)await worker.terminate().catch(()=>{});}
 }
