@@ -1,6 +1,5 @@
 import type {FeatureView} from '../shared.js';
 import {el,button,alert,field,modal} from '../../ui.js';
-import {publications} from './fixtures.js';
 import {topics,topicSearch,followed,follow,state,mutateState,toggle,stages,stageExplanation,feed,timeline,integrityLabel,usable,consultation,notifications,recordDelivery,voiceContext,initializeTopics,type ResearchItem,type Stage,type Frequency} from './service.js';
 import {library,refresh,applyRefresh,lastUpdate,rememberPublication} from './live.js';
 import {markForConsultation} from './integration.js';
