@@ -10,7 +10,7 @@ export function extractMedication(pages){
  for(const [name,pattern] of names){
   const matches=ls.filter(l=>pattern.test(l));if(!matches.length)continue;
   const values=uniq(matches.flatMap(l=>{const m=l.match(pattern);let tail=l.slice(m.index+m[0].length);for(const [other,re] of names){if(other!==name){const next=tail.match(re);if(next)tail=tail.slice(0,next.index);}}return strengths(tail);}));
-  if(!values.length&&names.filter(([,p])=>p.test(text)).length===1){const a=uniq(strengths(text));if(a.length===1)values.push(a[0]);}
+  if(!values.length&&names.filter(([,p])=>p.test(text)).length===1){const adjacent=ls.flatMap((l,i)=>pattern.test(l)?[ls[i-1]||'',ls[i+1]||'']:[]);const a=uniq(adjacent.flatMap(strengths));if(a.length===1)values.push(a[0]);}
   const [strength='',u='']=values.length===1?values[0].split('|'):[];if(!strength)uncertainty.push('Concentración de '+name+': confirma en el empaque.');
   ingredients.push({name,strength,unit:u});
  }
@@ -49,13 +49,18 @@ async function readImage(worker,canvas,kind,signal){
  const usable=passes.filter(p=>p.confidence>=45);const sorted=(usable.length?usable:passes).sort((a,b)=>b.score-a.score||b.confidence-a.confidence);
  // Preserve readable observations from independent passes, excluding low-confidence output from candidate extraction.
  const text=[...new Set(sorted.flatMap(p=>p.text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)))].join('\n');
- return {kind,text,confidence:usable.length?Math.max(...usable.map(p=>p.confidence)):Math.max(0,...passes.map(p=>p.confidence))};
+ return {kind,text,passes:usable,confidence:usable.length?Math.max(...usable.map(p=>p.confidence)):Math.max(0,...passes.map(p=>p.confidence))};
 }
 export async function recognizePhotos({file,images,signal,onProgress}){
  const files=images?.length?images:[{file,kind:'package'}];if(files.length>6||!files.some(x=>x.kind==='package'))throw Error('Agrega una foto del medicamento (máximo seis fotos).');
  let worker;const abort=()=>{if(worker)void worker.terminate();};signal?.addEventListener('abort',abort,{once:true});
  try{if(signal?.aborted)throw Error('Escaneo cancelado.');const lib=await library();const root=new URL('../../ocr/',import.meta.url).href;worker=await lib.createWorker(['spa','eng'],1,{workerPath:root+'worker.min.js',corePath:root,langPath:root.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',logger:m=>onProgress?.(m.progress)});if(signal?.aborted)throw Error('Escaneo cancelado.');
  const pages=[];for(const x of files){if(signal?.aborted)throw Error('Escaneo cancelado.');const canvas=await scaled(x.file);pages.push(await readImage(worker,canvas,x.kind,signal));canvas.width=0;canvas.height=0;}
- return extractMedication(pages);
+ const extracted=extractMedication(pages);
+ // Never combine fragments from unrelated OCR passes into a concentration. A value must
+ // independently recur in two passes, with the ingredient linked on the same/adjacent line.
+ for(const ingredient of extracted.ingredients){const votes=new Map();for(const page of pages.filter(p=>p.kind==='package'))for(const pass of page.passes||[]){const candidate=extractMedication([{kind:'package',text:pass.text,confidence:pass.confidence}]).ingredients.find(i=>i.name===ingredient.name);if(candidate?.strength&&candidate.unit){const key=candidate.strength+'|'+candidate.unit;votes.set(key,(votes.get(key)||0)+1);}}
+ const accepted=[...votes.entries()].filter(([,n])=>n>=2);if(votes.size===1&&accepted.length===1){[ingredient.strength,ingredient.unit]=accepted[0][0].split('|');}else{ingredient.strength='';ingredient.unit='';extracted.uncertainty.push('Concentración de '+ingredient.name+': no se confirmó la lectura en las fotografías.');}}
+ return extracted;
  }finally{signal?.removeEventListener('abort',abort);if(worker)await worker.terminate().catch(()=>{});}
 }
