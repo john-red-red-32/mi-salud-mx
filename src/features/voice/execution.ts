@@ -39,9 +39,9 @@ export function completeSummary(data:Store,base:Services,entry:Entry,concern:str
  let saved=false;const start=performance.now();if(fictional(data)&&prepared.status==='ok'&&(labs.length||w)){try{if(!storage)throw Error('storage_unavailable');const raw=JSON.stringify(summary);storage.setItem(summaryKey,raw);if(storage.getItem(summaryKey)!==raw)throw Error('readback_failed');saved=true;record.add({tool:'saveConsultationSummary',status:'ok',durationMs:ms(start),records:1});}catch{record.add({tool:'saveConsultationSummary',status:'error',durationMs:ms(start),records:0,error:'storage_unavailable_or_readback_failed'});}}else record.add({tool:'saveConsultationSummary',status:'denied',durationMs:ms(start),records:0,error:'insufficient_verified_evidence'});
  return {summary,saved,prepared,usable:fictional(data)&&prepared.status==='ok'&&(labs.length>0||!!w)};
 }
-export function executeRequest(input:string,entry:Entry,base:Services,pending:Pending,locale:Language,concern:string,data:Store,storage?:SummaryStorage,focus?:LabFocus,conversation?:ConversationFocus,model?:ConversationPlan){
+export function executeRequest(input:string,entry:Entry,base:Services,pending:Pending,locale:Language,concern:string,data:Store,storage?:SummaryStorage,focus?:LabFocus,conversation?:ConversationFocus,model?:ConversationPlan,planningMs=0){
  const record=createTrace(model?'model-selected-tools':'local-rule-planner'),t=translator(locale),plan=requestPlan(input,locale,pending),svc=measuredServices(base,data,record);
- if(model)record.add({tool:'provider.plan',status:'ok',durationMs:0,records:0});
+ if(model)record.add({tool:'provider.plan',status:'ok',durationMs:planningMs,records:0});
  const scoped=entry.kind==='safety'&&entry.id;const intent=!plan.blocked&&!plan.summary&&!plan.negative&&!scoped?(model||fallbackIntent(input,data,locale,conversation,pending)):null;
  if(intent){const reply=answerConversation(intent,svc,data,entry);if(reply)return {...reply,trace:record.finish(record.trace.steps.some(s=>s.status==='ok')?'completed':record.trace.steps.length?'partial':'response')};}
  const q=!plan.blocked?(model?.intent==='labs'&&model.measurements?.length?{names:model.measurements,from:model.from,abnormal:false,previous:false,dateOnly:false,trend:!!model.from,general:false}:labQuery(input,data,focus)):null;

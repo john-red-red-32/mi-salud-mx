@@ -19,7 +19,7 @@ export function integratedVoiceServices(data:Store):Services{
   const patientResult=patientRead(data,tool,id);if(patientResult)return patientResult;
   if(tool==='getResearchInterests')return researchRead(data,id?'getResearchPublication':tool,id);
   if(tool==='getRefillEstimate'){
-   const rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='active').map(m=>({name:m.name,forecast:refill(data,m.id,DEMO_NOW)})).filter(x=>x.forecast.status==='estimated');
+   const rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='active'&&(!id||m.id===id)).map(m=>({name:m.name,forecast:refill(data,m.id,DEMO_NOW)})).filter(x=>x.forecast.status==='estimated');
    return rows.length?{status:'ok',text:rows.map(x=>x.name+' · reposición estimada: '+x.forecast.depletion+' (no es una indicación de dosis).').join(' '),data:rows}:noData();
   }
   if((tool==='getLaboratoryResults'||tool==='getLaboratoryTrend')&&id?.startsWith('lab:')){const rows=lookupLab(data,id.slice(4));return rows.length?{status:'ok',text:'Resultados confirmados',data:rows}:noData();}

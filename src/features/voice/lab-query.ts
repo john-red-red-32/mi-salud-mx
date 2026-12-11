@@ -24,7 +24,7 @@ export function labQuery(input:string,data:Store,focus?:LabFocus):Query|null{
  const firstQuestion=input.indexOf('¿');if(contrasts.length===1&&firstQuestion>=0&&extract(text(input.slice(firstQuestion)),data).length)target=text(input.slice(firstQuestion));
  let names=extract(target,data);const all=groups(data);if(!names.some(n=>n.startsWith('Neutrófilos'))&&/\b(?:neutrofilos|neutrophils|neutrophiles)\b/.test(target)){const variants=['Neutrófilos absolutos','Neutrófilos %'];const known=variants.filter(n=>all.some(g=>g.name===n));names.push(...(known.length?known:variants));}for(const d of domains)if(d.pattern.test(target)&&!names.length){const known=d.names.filter(n=>all.some(g=>g.name===n));names.push(...(known.length?known:[d.names[0]]));}
  const abnormal=/fuera (?:de |del )?(?:rango|intervalo)|abnormal|out of range|hors (?:norme|intervalle)/.test(target);
- const general=/\b(?:analisis|resultados|laboratorio|blood tests?|blood work|lab results?|analyses|resultats|bilan sanguin)\b/.test(target);
+ const general=/\b(?:analisis|resultados|laboratorio|blood tests?|blood results?|blood ?work|lab results?|analyses|resultats|bilan sanguin)\b/.test(target);
  const previous=/\b(?:cuanto tenia antes|cuanto era antes|anterior|previous|before|auparavant|precedent|avant)\b/.test(target);
  const dateOnly=/\b(?:cuando|ultima vez|fecha|when|last time|date|quand|derniere fois)\b/.test(target);
  const trend=/cambi|evoluci|mejor|empeor|compar|histor|trend|chang|improv|wors|evolu|amelior|degrad|depuis|since|desde/.test(target);
