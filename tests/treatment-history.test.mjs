@@ -4,7 +4,7 @@ import {medicationCore as C} from '../features/medication-scanner/core.mjs';
 import {safetyEngine} from '../features/medication-safety/core.mjs';
 import {createSafetyHandoff} from '../features/medication-safety/handoff.mjs';
 import {seed,makeRepository} from '../dist/src/demo.js';
-import {scannerRecords,applyScannerRecords} from '../dist/src/features/medications/bridge.js';
+import {scannerRecords,applyScannerRecords,medicationRefill} from '../dist/src/features/medications/bridge.js';
 import {state,persist,DEMO_NOW,refill} from '../dist/src/features/appointments/service.js';
 import {integratedVoiceServices} from '../dist/src/features/voice/runtime.js';
 import {respond} from '../dist/src/features/voice/engine.js';
@@ -73,4 +73,17 @@ test('repository reload retains ended episode and dashboard projection; voice di
 });
 test('shared language catalog translates all lifecycle statuses and read actions',()=>{
  for(const es of Object.values(C.statuses).concat(['Editar medicamento','Historial de medicamentos','Editar historial','Registrar nuevo tratamiento'])){assert.notEqual(translate(es,'en-GB'),es);assert.notEqual(translate(es,'fr-FR'),es);}
+});
+
+test('overview refill comes from shared agenda inventory and disappears after ending treatment',()=>{
+ const d=fresh();assert.equal(medicationRefill(d,'warfarin').days,6);const a=state(d);a.inventory[0].quantity=9;persist(d,a);assert.equal(medicationRefill(d,'warfarin').days,9);
+ applyScannerRecords(d,scannerRecords(d).map(x=>({...x,treatmentStatus:'completed'})));assert.equal(medicationRefill(d,'warfarin').status,'uncertain');
+});
+test('existing inactive and unconfirmed records survive unrelated scanner edits',()=>{
+ const d=fresh();d.medications.push({id:'old',patientId:d.patient.id,name:'Ejemplo anterior',ingredients:[],status:'inactive'},{id:'pending',patientId:d.patient.id,name:'Ejemplo pendiente',ingredients:[{name:'Ejemplo',strength:0,unit:'mg',confirmedAt:''}],status:'active'});
+ const rows=scannerRecords(d);assert.equal(rows.find(x=>x.id==='old').treatmentStatus,'unknown');assert.equal(rows.find(x=>x.id==='old').changeDate,undefined);assert.equal(rows.find(x=>x.id==='pending').confirmed,false);
+ applyScannerRecords(d,rows);assert.ok(d.medications.some(m=>m.id==='old'));assert.ok(d.medications.some(m=>m.id==='pending'));
+});
+test('refill and overview phrases localise with the shared catalog',()=>{
+ for(const phrase of ['Actualmente tomo','Tratamientos anteriores','Tratamientos temporalmente suspendidos','Prescripciones pendientes de aclarar','Mostrar mi lista de medicamentos','Reposición estimada en 6 días'])for(const locale of ['en-GB','fr-FR'])assert.notEqual(translate(phrase,locale),phrase);
 });
