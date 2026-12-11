@@ -5,11 +5,30 @@ const unit=s=>s.replace(/\s/g,'').replace(/^(mcg|ug|μg)$/i,'µg').replace(/\/5m
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 const strengths=s=>Array.from(s.matchAll(amounts),x=>x[1]+'|'+unit(x[2]));
+// A formulation qualifier can separate the printed ingredient from its strength.
+// Only traverse a small contiguous label block, never unrelated instructions or another ingredient.
+const releaseQualifier=/^(?:[\s|\\—–\-:]*)(?:(?:sustained|extended|prolonged|controlled|modified|delayed|slow|immediate)\s+release|liberaci[oó]n\s+(?:prolongada|sostenida|controlada|modificada|retardada|inmediata)|(?:SR|XR|ER|CR|LP|MR|DR))[\s|\\—–\-:.]*$/i;
+const dosageFormLine=/^[\s|\\—–\-:]*((?:film[\s-]+coated\s+)?(?:tabletas?|tablets?|comprimidos?|caplets?|capletas?|c[aá]psulas?|capsules?|suspensi[oó]n|suspension|soluci[oó]n|solution))\b/i;
+function labelledBlockStrengths(ls,pattern){
+ const values=[];
+ for(let i=0;i<ls.length;i++){
+  const l=ls[i];if(!pattern.test(l)||instructionLine.test(l))continue;
+  const m=l.match(pattern),tail=l.slice(m.index+m[0].length);
+  if(tail.trim()&&!releaseQualifier.test(tail))continue;
+  let j=i+1;
+  while(j<ls.length&&j<=i+3&&releaseQualifier.test(ls[j]))j++;
+  if(j>i+3||j>=ls.length||instructionLine.test(ls[j]))continue;
+  const next=ls[j];if(!dosageFormLine.test(next)||names.some(([,re])=>re.test(next)))continue;
+  const printed=uniq(strengths(next));if(printed.length===1)values.push(printed[0]);
+ }
+ return uniq(values);
+}
 export function extractMedication(pages){
  const pack=pages.filter(p=>p.kind==='package'&&p.confidence>=45);const ls=pack.flatMap(p=>lines(p.text));const text=ls.join('\n');const uncertainty=[],ingredients=[];
  for(const [name,pattern] of names){
   const matches=ls.filter(l=>pattern.test(l));if(!matches.length)continue;
   const values=uniq(matches.flatMap(l=>{const m=l.match(pattern);let tail=l.slice(m.index+m[0].length);for(const [other,re] of names){if(other!==name){const next=tail.match(re);if(next)tail=tail.slice(0,next.index);}}return strengths(tail);}));
+  if(!values.length)values.push(...labelledBlockStrengths(ls,pattern));
   if(!values.length&&names.filter(([,p])=>p.test(text)).length===1){const adjacent=ls.flatMap((l,i)=>pattern.test(l)?[ls[i-1]||'',ls[i+1]||'']:[]);const a=uniq(adjacent.flatMap(strengths));if(a.length===1)values.push(a[0]);}
   const [strength='',u='']=values.length===1?values[0].split('|'):[];if(!strength)uncertainty.push('Concentración de '+name+': confirma en el empaque.');
   ingredients.push({name,strength,unit:u});
@@ -48,10 +67,11 @@ export function resolvePrintedStrength(extracted,pages){
    for(const pass of page.passes||[{text:page.text,confidence:page.confidence}]){
     if(pass.confidence<45)continue;
     const ls=lines(pass.text),linked=new Set(),clear=new Set();
-    const candidate=extractMedication([{kind:'package',text:pass.text,confidence:pass.confidence}]).ingredients.find(i=>identity(i.name)===identity(ingredient.name));
+    const candidate=extractMedication([{kind:'package',text:ls.filter(l=>!instructionLine.test(l)).join('\n'),confidence:pass.confidence}]).ingredients.find(i=>identity(i.name)===identity(ingredient.name));
     if(candidate?.strength&&candidate.unit)linked.add(candidate.strength+'|'+candidate.unit);
     if(known){
      const pattern=known[1];
+     for(const value of labelledBlockStrengths(ls,pattern)){linked.add(value);clear.add(value);}
      for(const l of ls){
       if(instructionLine.test(l)||!pattern.test(l))continue;
       const m=l.match(pattern);let tail=l.slice(m.index+m[0].length);
@@ -102,12 +122,19 @@ function tiltedLabel(src,degrees,channel,crop=false){
  oc.putImageData(im,0,0);c.width=0;c.height=0;return out;
 }
 function score(s){const hits=names.filter(([,p])=>p.test(s)).length;return hits*5+Math.min(3,strengths(s).length)*4;}
+function centreLabel(src){
+ const c=document.createElement('canvas'),x=Math.round(src.width*.18),y=Math.round(src.height*.25);
+ c.width=Math.round(src.width*.64);c.height=Math.round(src.height*.48);c.getContext('2d').drawImage(src,x,y,c.width,c.height,0,0,c.width,c.height);return c;
+}
 async function readImage(worker,canvas,kind,signal){
  const passes=[];
  async function pass(input,psm){if(signal?.aborted)throw Error('Escaneo cancelado.');await worker.setParameters({tessedit_pageseg_mode:String(psm)});const {data}=await worker.recognize(input);if(data.text.trim())passes.push({text:data.text,confidence:data.confidence,score:score(data.text)});}
  await pass(canvas,11);if(kind==='package'){
   await pass(canvas,6);
   for(const mode of ['white','yellow','gray']){const converted=highContrast(canvas,mode);try{await pass(converted,11)}finally{converted.width=0;converted.height=0}}
+  // A photo of a package displayed on a screen often has unrelated text and glare around the label.
+  // A central sparse-text pass reduces that interference; it is additional evidence, not a replacement.
+  const centre=centreLabel(canvas);try{await pass(centre,11)}finally{centre.width=0;centre.height=0;}
   const initial=extractMedication(passes.filter(p=>p.confidence>=45).map(p=>({kind:'package',text:p.text,confidence:p.confidence})));
   const corroborated=initial.ingredients.length&&initial.ingredients.every(i=>i.strength&&passes.filter(p=>p.confidence>=45&&extractMedication([{kind,text:p.text,confidence:p.confidence}]).ingredients.some(j=>j.name===i.name&&j.strength===i.strength&&j.unit===i.unit)).length>=2);
   if(!initial.quantity||!corroborated){
