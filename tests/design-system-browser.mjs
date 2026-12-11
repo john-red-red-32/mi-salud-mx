@@ -18,6 +18,17 @@ try{for(const width of [390,1280]){
   assert.equal(t.category,category);assert.equal(t.bg.toUpperCase(),hex);assert.equal(t.ink.toUpperCase(),'#294C3D');
   assert.equal(await page.locator('header .mi-header-actions button').count(),3);
   assert.equal(await page.locator('header .mi-header-actions button svg').count(),3);
+  if(route==='home'){
+    const v=await page.locator('.consult-launch h2').evaluate(n=>({family:getComputedStyle(n).fontFamily,size:parseFloat(getComputedStyle(n).fontSize)}));assert.ok(v.family.includes('system-ui')&&v.size<=16,'compact consultation card title');
+    assert.equal(await page.locator('.dash-welcome').evaluate(n=>getComputedStyle(n).borderTopWidth),'0px');
+    assert.equal(await page.locator('html').getAttribute('translate'),'no');
+  }
+  if(route==='medications'){
+    assert.equal(await page.getByRole('heading',{name:'Mis medicamentos',exact:true}).count(),1);
+    assert.equal(await page.locator('.ms-shell input[type=search]').count(),0);
+    assert.equal(await page.locator('.ms-shell').evaluate(n=>getComputedStyle(n).boxShadow),'none');
+    assert.equal(await page.locator('.ms-add-card').count(),2);
+  }
   if(route==='records'){assert.ok(await page.getByText('Más filtros',{exact:true}).isVisible());assert.ok(await page.getByText('Más opciones',{exact:true}).first().isVisible());}
   if(route==='research'){assert.ok(await page.getByText('Filtros de investigación',{exact:true}).isVisible());assert.ok(await page.getByText('Tus temas',{exact:true}).isVisible());}
   if(route==='wearable'){assert.ok(await page.getByText('Historial por noche',{exact:true}).isVisible());if(width===390)assert.equal(await page.locator('.metrics').first().evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);}
@@ -35,6 +46,6 @@ try{for(const width of [390,1280]){
  await page.getByRole('button',{name:'Acciones rápidas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Agregar un documento',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Confirmar y guardar',exact:true}).waitFor();await close();
  await page.getByRole('button',{name:'Acciones rápidas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Organizar una cita',exact:true}).click();await page.getByRole('dialog').waitFor();await close();
  await page.getByRole('button',{name:'Centro de avisos',exact:true}).click();await page.locator('[data-action="notifications"]').waitFor();
- await go('home');await page.getByRole('button',{name:'Acciones rápidas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Escanear un medicamento',exact:true}).click();await page.getByRole('button',{name:'Usar muestra de demostración'}).click();await page.getByRole('button',{name:'Analizar medicamento'}).click();await page.locator('#ms-confirm').check();await page.getByRole('button',{name:'Revisar seguridad'}).click();await page.locator('.ms-alert[data-tone="warning"]').first().waitFor();await fit('scanner');await page.screenshot({path:'design-system-screenshots/'+label+'-'+width+'-clinical-warning.png',fullPage:true});
+ await go('home');await page.getByRole('button',{name:'Acciones rápidas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Escanear un medicamento',exact:true}).click();await page.getByRole('button',{name:'Usar muestra de demostración'}).click();await page.getByRole('button',{name:'Analizar medicamento'}).click();await page.locator('#ms-confirm').check();await page.getByRole('button',{name:'Revisar seguridad'}).click();await page.locator('.ms-alert[data-tone="warning"]').first().waitFor();await fit('scanner');assert.equal(await page.locator('.ms-result').evaluate(n=>getComputedStyle(n).borderTopWidth),'0px');assert.equal(await page.locator('.ms-alert[data-tone=warning]').first().evaluate(n=>getComputedStyle(n).borderLeftWidth),'0px');await page.screenshot({path:'design-system-screenshots/'+label+'-'+width+'-clinical-warning.png',fullPage:true});
  assert.deepEqual(errors,[]);console.log('PASS design '+label+' '+width+'px: 11 routes, exact category tokens, contrast, icons, disclosures, profile, header actions and clinical warning.');await page.close();
 }}finally{await browser.close();}
