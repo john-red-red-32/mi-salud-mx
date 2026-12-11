@@ -212,4 +212,56 @@ Gestionar existencias|Manage medication supply|Gérer le stock de médicaments
 Revisa la cantidad y la unidad.|Check the quantity and unit.|Vérifiez la quantité et l’unité.
 Mi farmacia preferida|My preferred pharmacy|Ma pharmacie préférée
 Sin registrar|Not recorded|Non renseigné
+
+Revisión de seguridad de medicamentos|Medication safety review|Vérification de la sécurité des médicaments
+Encontramos dos aspectos importantes relacionados con tus medicamentos y tu historial médico.|We found two important findings related to your medicines and medical history.|Deux éléments importants concernent vos médicaments et vos antécédents médicaux.
+Precaución documentada|Documented precaution|Précaution documentée
+Principio activo repetido|Duplicate active ingredient|Principe actif en double
+Antecedentes de úlcera péptica|History of peptic ulcers|Antécédents d’ulcère gastroduodénal
+Tienes dos episodios distintos de úlcera péptica confirmados en tu expediente. La ficha técnica de ibuprofeno oral identifica este antecedente como una contraindicación por el riesgo de úlcera y sangrado.|Your records contain two distinct confirmed episodes of peptic ulceration. The oral ibuprofen prescribing information identifies this history as a contraindication because of the risk of ulcers and bleeding.|Votre dossier contient deux épisodes distincts d’ulcère gastroduodénal confirmés. Le résumé des caractéristiques de l’ibuprofène oral indique que ces antécédents constituent une contre-indication en raison du risque d’ulcère et de saignement.
+Esta combinación puede aumentar el riesgo de sangrado, especialmente en el estómago o intestino.|This combination can increase the risk of bleeding, especially in the stomach or intestines.|Cette association peut augmenter le risque de saignement, notamment dans l’estomac ou les intestins.
+De tu historial médico|From your medical history|D’après vos antécédents médicaux
+De tus medicamentos registrados|From your recorded medications|D’après vos médicaments enregistrés
+Consultar evidencia clínica|View clinical evidence|Consulter les données cliniques
+Información pendiente de revisar|Information still to review|Informations restant à vérifier
+Próximo paso|Next step|Prochaine étape
+Consulta con tu médico o farmacéutico antes de empezar a tomar el ibuprofeno.|Consult your doctor or pharmacist before starting ibuprofen.|Consultez votre médecin ou votre pharmacien avant de commencer l’ibuprofène.
+Comenta estos hallazgos con tu médico o farmacéutico.|Discuss these findings with your doctor or pharmacist.|Discutez de ces éléments avec votre médecin ou votre pharmacien.
+Llamar a mi médico|Call my doctor|Appeler mon médecin
+Llamar a mi farmacia|Call my pharmacy|Appeler ma pharmacie
+Contacto ficticio · no se realizará una llamada.|Fictional contact · no call will be placed.|Contact fictif · aucun appel ne sera passé.
+Guardar como medicamento pendiente de aclaración|Record medicine pending clarification|Enregistrer le médicament en attente de clarification
+Guardarlo no significa que hayas empezado a tomarlo ni que se haya confirmado su seguridad.|Saving it does not mean you have started taking it or that its safety has been established.|L’enregistrer ne signifie pas que vous avez commencé à le prendre ni que sa sécurité est confirmée.
+Estoy tomando warfarina y tengo antecedentes de dos úlceras pépticas confirmadas. ¿Podemos revisar qué opciones tengo para aliviar el dolor considerando ambos riesgos?|I take warfarin and have a history of two confirmed peptic ulcers. Can we review pain relief options considering both risks?|Je prends de la warfarine et j’ai des antécédents de deux ulcères gastroduodénaux confirmés. Pouvons-nous examiner les options contre la douleur en tenant compte des deux risques ?
+Revisión de medicamentos|Medication review|Revue des médicaments
+Falta revisar la lista actual de medicamentos.|The current medication list still needs review.|La liste actuelle des médicaments doit encore être revue.
+El antecedente de úlcera requiere revisión clínica; esta regla solo evalúa episodios recurrentes confirmados.|The ulcer history needs clinical review; this rule only assesses confirmed recurrent episodes.|Les antécédents d’ulcère nécessitent une revue clinique ; cette règle ne couvre que les épisodes récurrents confirmés.
+Los episodios de úlcera registrados requieren revisión de sus fechas y fuentes.|The dates and sources of recorded ulcer episodes need review.|Les dates et les sources des épisodes d’ulcère enregistrés doivent être vérifiées.
+Referencia española|Spanish reference|Référence espagnole
+España|Spain|Espagne
+Estados Unidos|United States|États-Unis
+Fuera de cobertura|Outside reference coverage|Hors couverture des références
+La ficha técnica AEMPS, sección 4.3, contraindica el uso con antecedentes recurrentes: al menos dos episodios distintos de ulceración o hemorragia comprobados.|AEMPS prescribing information, section 4.3, contraindicates use with recurrent history: at least two distinct proven episodes of ulceration or bleeding.|Le RCP de l’AEMPS, section 4.3, contre-indique l’utilisation en cas d’antécédents récurrents : au moins deux épisodes distincts prouvés d’ulcération ou de saignement.
+Ficha española de comprimidos orales de 400 mg; no confirma la autorización ni la ficha mexicana.|Spanish prescribing information for 400 mg oral tablets; it does not establish Mexican authorisation or labelling.|RCP espagnol de comprimés oraux à 400 mg ; il ne confirme ni l’autorisation ni le RCP mexicain.
+Regla limitada a dos episodios históricos de úlcera confirmados y distintos, no a síntomas, anemia ni una sola úlcera. La úlcera activa es una contraindicación distinta que esta regla no evalúa.|Rule limited to two distinct confirmed historical ulcer episodes, not symptoms, anaemia or a single ulcer. Active ulceration is a separate contraindication not assessed by this rule.|Règle limitée à deux épisodes historiques distincts et confirmés, et non aux symptômes, à l’anémie ou à un seul ulcère. Un ulcère actif constitue une contre-indication distincte non évaluée par cette règle.
+Alertas de seguridad|Safety alerts|Alertes de sécurité
+Pendiente de revisión|Pending review|En attente de vérification
+Inicio sin confirmar|Start not confirmed|Début non confirmé
+Hablar con Mi Salud sobre estas alertas|Talk to Mi Salud about these alerts|Parler à Mi Salud de ces alertes
+Alertas históricas|Historical alerts|Alertes historiques
+Hallazgos registrados anteriormente; no confirman que el riesgo haya desaparecido.|Previously recorded findings; they do not establish that the risk has passed.|Constats enregistrés antérieurement ; ils ne prouvent pas que le risque a disparu.
+Copiar lista|Copy list|Copier la liste
+Compartir lista|Share list|Partager la liste
+Ver mis medicamentos|View my medications|Voir mes médicaments
+Lista copiada.|List copied.|Liste copiée.
+Lista compartida.|List shared.|Liste partagée.
+Selecciona y copia el texto.|Select and copy the text.|Sélectionnez et copiez le texte.
+Concentración confirmada|Confirmed strength|Dosage confirmé
+Datos ficticios|Fictional data|Données fictives
+1 alerta de seguridad|1 safety alert|1 alerte de sécurité
+2 alertas de seguridad|2 safety alerts|2 alertes de sécurité
+Consulta de gastroenterología · primer episodio de úlcera péptica|Gastroenterology consultation · first peptic ulcer episode|Consultation de gastro-entérologie · premier épisode d’ulcère
+Consulta de gastroenterología · segundo episodio de úlcera péptica|Gastroenterology consultation · second peptic ulcer episode|Consultation de gastro-entérologie · deuxième épisode d’ulcère
+Revisión de antecedentes, alergias y medicamentos|Review of history, allergies and medications|Revue des antécédents, allergies et médicaments
+Tengo antecedentes de úlceras pépticas recurrentes. ¿Cómo podemos revisar este medicamento?|I have a history of recurrent peptic ulcers. How can we review this medicine?|J’ai des antécédents d’ulcères récidivants. Comment pouvons-nous revoir ce médicament ?
 `.trim();
