@@ -1,6 +1,6 @@
 # Mi Salud — Guadalajara Deskathon 2026
 
-**Tu salud, en un solo lugar.** Mexico-first personal health organiser. All patient records in this prototype are fictional.
+**Mantén el control de tu salud.** Mexico-first personal health organiser. All patient records in this prototype are fictional.
 
 ## Try the actual integrated application
 
