@@ -22,3 +22,6 @@
 .ms-summary-group{padding:10px 0;border-top:1px solid var(--mi-border,#dce3d9)}.ms-shell .ms-summary-group h3{font:650 15px/1.35 var(--mi-font-ui,system-ui,sans-serif);margin:0 0 6px}.ms-summary-row{padding:8px 0;border-bottom:1px solid var(--mi-border,#dce3d9);overflow-wrap:anywhere}.ms-summary-row:last-child{border-bottom:0}.ms-summary-row .ms-date-row{font-size:13px}
 @media(min-width:900px){.ms-shell .ms-add-grid{gap:14px}.ms-shell button.ms-add-card{min-height:112px;padding:18px}.ms-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.ms-shell button.ms-add-card{padding:11px;font-size:13px;min-height:91px}.ms-shell button.ms-row-open{padding:10px;gap:8px}.ms-shell .ms-pill{width:30px;height:30px}}
+
+/* The shared stylesheet loads after this file; keep the overview flat even with legacy global scanner rules. */
+.ms-feature>.ms-shell{max-width:900px;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}.ms-shell .ms-add-card>span{overflow-wrap:anywhere}.ms-shell .ms-summary-group .ms-strength{color:var(--mi-ink,#294c3d)}.ms-row-open>.ms-icon:last-child{width:17px;height:17px;align-self:center;color:var(--mi-muted,#50665b)}
