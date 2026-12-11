@@ -37,6 +37,12 @@ try{
  await p.getByLabel('Tu mensaje').fill('¿Por qué me salió esta alerta?');await btn(p,'Enviar').click();await p.getByText(/úlcera péptica/i).first().waitFor();await p.getByText(/ibuprofeno y warfarina/i).first().waitFor();
  assert.deepEqual(errors,[]);console.log('PASS '+url+' '+width+'px canonical Mariana: both findings, pending save, reload, explicit review, detail, dashboard and contextual voice');await p.close();
  }
+ // Exercise desktop browsers in which the native warning dialog cannot be opened.
+ const fallback=await browser.newPage({viewport:{width:1440,height:900}});
+ await fallback.goto(url+'#/medications');await fallback.getByRole('heading',{name:'Actualmente tomo'}).waitFor();
+ await fallback.evaluate(()=>{const native=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.classList.contains('ms-warning-popup'))throw new Error('Simulated native dialog failure');return native.call(this)}});
+ await demo(fallback);await popup(fallback).waitFor();assert.equal(await popup(fallback).getAttribute('data-presentation'),'fallback');assert.equal(await popup(fallback).locator('.ms-warning-content').count(),2);
+ await btn(fallback,'Cerrar alerta').click();await popup(fallback).waitFor({state:'detached'});await btn(fallback,'Ver alerta de seguridad').click();await popup(fallback).waitFor();await fallback.keyboard.press('Escape');await popup(fallback).waitFor({state:'detached'});await fallback.close();console.log('PASS desktop native-dialog failure: fallback, close, reopen, Escape');
  // Real canonical engine, distinct fictional test-only profiles; no fabricated finding objects.
  const p=await browser.newPage({viewport:{width:390,height:844}});
  await p.goto(url);const scenarios=await p.evaluate(async()=>{

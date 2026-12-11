@@ -122,6 +122,7 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
  function safetyPanel(panel,report=result,saved=false){
   panel.replaceChildren();if(!report)return;panel.append(el('h2','Revisión de seguridad'));
   if(report.status!=='findings'){const messages={unavailable:'El servicio de seguridad no está disponible. No se realizó una revisión clínica.',insufficient:'No hay información suficiente para evaluar este medicamento.', 'no-match':'No se encontraron alertas en las referencias disponibles. Esto no confirma que el medicamento sea seguro.'};panel.append(el('p',messages[report.status]));return}
+  const fs=clinicalFindings(report);if(fs.some(prominent))panel.append(button('Ver alerta de seguridad',()=>openSafetyWarning(shell,fs,{onTalk:all=>explain(all,saved)}),'primary'));
   for(const f of report.findings)panel.append(findingCard(f,saved));
   panel.append(el('p','La revisión es limitada y no confirma que un medicamento sea seguro.','ms-muted'));
  }
