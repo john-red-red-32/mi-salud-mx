@@ -21,7 +21,7 @@ export function makeDemoServices(data:Store,scenario:'safety'|'fatigue'|'general
  const meds=own(data.medications).filter(m=>m.status==='active'&&m.ingredients.length&&m.ingredients.every(x=>x.confirmedAt&&x.strength>0&&x.unit));
  const list=(items:string[])=>items.length?ok(items.join('; ')+'.'):noData();
  switch(tool){
- case 'getPatientProfile':return ok('Mariana · perfil ficticio');
+ case 'getPatientProfile':return ok(data.patient.name+' · perfil ficticio');
  case 'getCurrentMedications':return list(meds.map(m=>m.name));
  case 'getMedicationDetails':{const m=meds.find(x=>x.id===id);return m?ok(m.name+': '+m.ingredients.map(x=>x.name+' '+x.strength+' '+x.unit).join(', ')+(m.schedule?' · Instrucción registrada: '+m.schedule:' · Sin horario confirmado.')):noData();}
  case 'getMedicationSafetyFinding':
