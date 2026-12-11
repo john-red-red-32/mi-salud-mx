@@ -6,7 +6,7 @@ function createMedicationCore() {
   const statuses={taking:"Actualmente lo tomo",completed:"Tratamiento finalizado",stopped:"He dejado de tomarlo",paused:"Temporalmente suspendido",unknown:"Estado sin confirmar"};
   const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const copy=x=>JSON.parse(JSON.stringify(x));
-  const status=d=>Object.hasOwn(statuses,d.treatmentStatus)?d.treatmentStatus:d.archived?"unknown":"taking";
+  const status=d=>Object.hasOwn(statuses,d.treatmentStatus)?d.treatmentStatus:d.treatmentStatus!==undefined||d.archived?"unknown":"taking";
   const migrate=d=>({...d,treatmentStatus:status(d),archived:status(d)!=="taking",dose:d.dose??"",frequency:d.frequency??"",startDate:d.startDate??"",expectedEndDate:d.expectedEndDate??"",changeDate:d.changeDate??"",changeReason:d.changeReason??"",changeSource:d.changeSource??"unknown",changeNotes:d.changeNotes??"",revisions:Array.isArray(d.revisions)?d.revisions:[]});
   const empty=()=>({treatmentStatus:"taking",dose:"",frequency:"",startDate:"",expectedEndDate:"",changeDate:"",changeReason:"",changeSource:"unknown",changeNotes:"",revisions:[],brand:"",generic:"",ingredients:[{name:"",strength:"",unit:"mg"}],form:"",manufacturer:"",quantity:"",expiry:"",source:"manual",prescribedInstructions:"",schedule:"",prescriptionDate:"",prescriber:"",remaining:"",dailyUse:"",notes:""});
   const fixture=()=>({...empty(),brand:"Ibuprofeno Mi Salud",generic:"Ibuprofeno",ingredients:[{name:"Ibuprofeno",strength:"400",unit:"mg"}],form:"Tabletas",manufacturer:"Laboratorio ficticio",quantity:"20",expiry:"2028-12",source:"demo"});
@@ -52,6 +52,7 @@ function createMedicationCore() {
     if(id&&!prior)throw Error("No se encontró el tratamiento.");
     if(prior&&status(prior)!=="taking"&&!historyCorrection)throw Error("Usa Editar historial para corregir este tratamiento.");
     if(prior&&status(prior)!=="taking"&&status(d)==="taking")throw Error("Registra un nuevo tratamiento para volver a tomarlo.");
+    if(d.previousEpisodeId){const previous=list.find(x=>x.id===d.previousEpisodeId);if(!previous||status(previous)==="taking")throw Error("No se encontró el tratamiento anterior.");if(d.startDate&&previous.changeDate&&d.startDate<previous.changeDate)throw Error("El nuevo tratamiento no puede comenzar antes del cambio anterior.");}
     const c=confirm(d,checked),record={...c,id:id||("med-"+Date.now()+"-"+Math.random().toString(36).slice(2))};
     if(prior&&sameIdentity(prior,c))record.confirmedAt=prior.confirmedAt;
     if(status(record)==="taking"){record.changeDate="";record.changeReason="";record.changeSource="unknown";record.changeNotes="";}
