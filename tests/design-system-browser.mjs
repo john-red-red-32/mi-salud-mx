@@ -23,6 +23,12 @@ try{for(const width of [390,1280]){
   if(route==='wearable'){assert.ok(await page.getByText('Historial por noche',{exact:true}).isVisible());if(width===390)assert.equal(await page.locator('.metrics').first().evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);}
   if(route==='voice')assert.ok(await page.locator('.mi-voice-orb svg').isVisible());
   if(route==='profile')await page.waitForFunction(()=>document.querySelector('.mi-profile-portrait')?.naturalWidth>0);
+  // Clinical values must use the shared sans data typeface, not editorial Georgia.
+  for(const locator of await page.locator('.metric,.dash-value,.lab-big,.lab-statline strong,.lab-row-value').all()){
+   const typography=await locator.evaluate(n=>({family:getComputedStyle(n).fontFamily,nums:getComputedStyle(n).fontVariantNumeric}));
+   assert.ok(typography.family.includes('system-ui')&&!typography.family.includes('Georgia'),'clinical data typeface '+route);
+   assert.ok(typography.nums.includes('tabular-nums'),'aligned clinical numerals '+route);
+  }
   await page.screenshot({path:'design-system-screenshots/'+label+'-'+width+'-'+route+'.png',fullPage:false});
  }
  await go('home');await page.getByRole('button',{name:'Buscar sección',exact:true}).click();await page.getByRole('searchbox',{name:'Buscar sección'}).fill('analisis');await page.getByRole('dialog').getByRole('button',{name:'Mis análisis',exact:true}).click();await page.locator('main[data-route="labs"]').waitFor();
