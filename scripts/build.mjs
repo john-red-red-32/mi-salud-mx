@@ -6,6 +6,7 @@ for(const name of ['medication-scanner','medication-safety','wearable-insights']
 
 await copyFile('_headers','dist/_headers');
 await cp('assets/voice','dist/assets/voice',{recursive:true});
+await cp('assets/fonts','dist/assets/fonts',{recursive:true});
 import {voiceHeaders} from './voice-headers.mjs';
 
  // Deskathon preview privacy: no real uploads, no outbound data transfer.
