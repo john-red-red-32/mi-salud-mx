@@ -1,3 +1,4 @@
+import {patientRead} from './patient-tools.js';
 import {registeredContact} from '../care-team.js';
 import type {Store} from '../../contracts.js';
 import {makeDemoServices,noData,type Result,type Services,type Tool} from './engine.js';
@@ -15,7 +16,7 @@ export function integratedVoiceServices(data:Store):Services{
   if(!data.patient.fictional||data.patient.id!=='mariana-demo')return noData('unavailable');
   if(tool==='getPatientProfile'&&(id==='care:doctor'||id==='care:pharmacy')){const c=registeredContact(data,id==='care:doctor'?'doctor':'pharmacy');return c?{status:'ok',text:c.name,data:c}:noData();}
   if(tool==='getMedicationDetails'&&id?.startsWith('history'))return readTreatmentHistory(data,id);
-  if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion')return noData();
+  const patientResult=patientRead(data,tool,id);if(patientResult)return patientResult;
   if(tool==='getResearchInterests')return researchRead(data,id?'getResearchPublication':tool,id);
   if(tool==='getRefillEstimate'){
    const rows=data.medications.filter(m=>m.patientId===data.patient.id&&m.status==='active').map(m=>({name:m.name,forecast:refill(data,m.id,DEMO_NOW)})).filter(x=>x.forecast.status==='estimated');
