@@ -12,6 +12,6 @@ import {voiceHeaders} from './voice-headers.mjs';
  const html=await readFile('dist/index.html','utf8');
  await writeFile('dist/index.html',html.replace('</head>','<script defer src="./preview-privacy.js"></script></head>'));
  await writeFile('dist/preview-privacy.js',`(()=>{if(!location.hostname.endsWith('.pages.dev'))return;const lock=()=>document.querySelectorAll('input[type=file]').forEach(x=>{x.disabled=true;x.title='Usa las muestras ficticias de esta demostración.';});new MutationObserver(lock).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type']});document.addEventListener('DOMContentLoaded',lock);})();`);
- await writeFile('dist/_headers',voiceHeaders(process.env.CF_PAGES_BRANCH==='feat/voice-final-activation'));
+ await writeFile('dist/_headers',voiceHeaders(['feat/voice-final-activation','feat/voice-judges-live'].includes(process.env.CF_PAGES_BRANCH)));
 
 await writeFile('dist/build-info.json',JSON.stringify({commit:process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||'local'}));

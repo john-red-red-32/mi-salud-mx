@@ -8,7 +8,7 @@ const parse=s=>JSON.parse(new TextDecoder().decode(decode(s)));
 const privateHost=(request,env)=>!!env.VOICE_PRIVATE_HOST&&new URL(request.url).hostname===env.VOICE_PRIVATE_HOST;
 const enc=new TextEncoder();
 // Password-free, budgeted judging on the single configured preview host only.
-const judgeMode=(request,env)=>env.VOICE_JUDGES_ENABLED==='true'&&env.VOICE_ENABLED==='true'&&!!env.VOICE_QUOTA&&privateHost(request,env)&&new URL(request.url).hostname==='feat-voice-final-activation.mi-salud-mx.pages.dev';
+const judgeMode=(request,env)=>env.VOICE_JUDGES_ENABLED==='true'&&env.VOICE_ENABLED==='true'&&!!env.VOICE_QUOTA&&privateHost(request,env)&&['feat-voice-final-activation.mi-salud-mx.pages.dev','mi-salud-mx.pages.dev'].includes(new URL(request.url).hostname);
 async function reserve(env,period,kind,cost,limit){try{if(!Number.isSafeInteger(cost)||cost<1||cost>limit)return false;const row=await env.VOICE_QUOTA.prepare('INSERT INTO voice_quota(day,kind,n) VALUES(?,?,?) ON CONFLICT(day,kind) DO UPDATE SET n=n+excluded.n WHERE n<=? RETURNING n').bind(period,kind,cost,limit-cost).first();return !!row;}catch{return false;}}
 async function judgeQuota(request,env,route,body,input){
  // Shared IP limit intentionally permits multiple judges on the same Wi-Fi. Hash is ephemeral by minute, no raw IP stored.

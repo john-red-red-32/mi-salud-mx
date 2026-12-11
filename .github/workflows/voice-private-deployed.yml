@@ -1,7 +1,7 @@
 name: Private voice deployed verification
 on:
   push:
-    branches: [feat/voice-final-activation]
+    branches: [feat/voice-judges-live]
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -16,3 +16,5 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/voice-private-deployed.mjs
+        env:
+          JUDGES_HOST: https://mi-salud-mx.pages.dev
