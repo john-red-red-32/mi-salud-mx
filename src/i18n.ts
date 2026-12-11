@@ -33,6 +33,7 @@ export function translate(source:string,l:Locale=locale):string{
  if((m=raw.match(/^Hola, (.+)\.$/)))return (fr?'Bonjour ':'Hello, ')+m[1]+'.';
  if((m=raw.match(/^(.*) (baja|bajo|bajos|alta|alto|altos)$/))&&pairs.has(m[1])){const label=lookup(m[1],l);return fr?(m[2].startsWith('b')?'Taux bas : ':'Taux élevé : ')+label:(m[2].startsWith('b')?'Low ':'High ')+label?.toLowerCase();}
  if((m=raw.match(/^¿Qué mide (.+)\?$/)))return fr?'Que mesure '+translate(m[1],l)+' ?':'What does '+translate(m[1],l).toLowerCase()+' measure?';
+ if((m=raw.match(/^(\d+) alertas de seguridad$/)))return m[1]+(fr?' alertes de sécurité':' safety alerts');
  if((m=raw.match(/^En (\d+) días$/)))return fr?'Dans '+m[1]+' jours':'In '+m[1]+' days';
  if((m=raw.match(/^Vencido hace (\d+) días$/)))return fr?'En retard de '+m[1]+' jours':'Overdue by '+m[1]+' days';
  if((m=raw.match(/^Reposición estimada en (\d+) días$/)))return fr?'Renouvellement estimé dans '+m[1]+' jours':'Estimated refill in '+m[1]+' days';
