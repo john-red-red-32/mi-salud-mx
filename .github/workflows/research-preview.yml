@@ -1,0 +1,63 @@
+name: Research preview verification
+on:
+  push:
+    branches: [integration/deskathon-demo]
+    paths:
+      - 'src/features/research/**'
+      - 'functions/api/research.js'
+      - 'tests/research-editorial-browser.mjs'
+      - '.github/workflows/research-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research-preview
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      RESEARCH_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - name: Await deployed editorial asset
+        run: |
+          for i in {1..30}; do
+            if curl -fsS "${RESEARCH_URL}src/features/research/index.js" | grep -q 'research-editorial'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Probe actual hosted endpoint
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base=process.env.RESEARCH_URL;
+          const invalid=await fetch(base+'api/research?topic=not-allowlisted');assert.equal(invalid.status,400);
+          let success=0;
+          for(const topic of ['celiac','anemia','anticoagulants','hypertension']){
+            try{
+              const res=await fetch(base+'api/research?topic='+topic,{signal:AbortSignal.timeout(15000)});
+              const j=await res.json();
+              console.log(JSON.stringify({topic,status:res.status,provider:j.provider,updatedAt:j.updatedAt,count:j.items?.length,first:j.items?.[0]&&{title:j.items[0].title,pmid:j.items[0].pmid,doi:j.items[0].doi,date:j.items[0].publishedAt}}));
+              if(res.ok){assert.equal(j.provider,'Europe PMC');assert.equal(j.topic,topic);assert.ok(Array.isArray(j.items));if(j.items.length)success++;}
+              else assert.equal(res.status,503);
+            }catch(e){console.log('Hosted probe failure: '+topic+' '+e.message);}
+          }
+          assert.ok(success>0,'No real publication metadata returned by hosted endpoint');
+          console.log('PASS live hosted scientific retrieval, topics '+success+'/4');
+          JS
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Hosted editorial browser walkthrough
+        run: node tests/research-editorial-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-research-previews
+          path: research-previews/

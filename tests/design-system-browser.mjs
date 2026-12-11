@@ -30,7 +30,7 @@ try{for(const width of [390,1280]){
     assert.equal(await page.locator('.ms-add-card').count(),2);
   }
   if(route==='records'){assert.ok(await page.getByText('Más filtros',{exact:true}).isVisible());assert.ok(await page.getByText('Más opciones',{exact:true}).first().isVisible());}
-  if(route==='research'){assert.ok(await page.getByText('Filtros de investigación',{exact:true}).isVisible());assert.ok(await page.getByText('Tus temas',{exact:true}).isVisible());}
+  if(route==='research'){assert.ok(await page.getByText('Más opciones',{exact:true}).isVisible());assert.ok(await page.getByText('Temas que sigo',{exact:true}).isVisible());}
   if(route==='wearable'){assert.ok(await page.getByText('Historial por noche',{exact:true}).isVisible());if(width===390)assert.equal(await page.locator('.metrics').first().evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);}
   if(route==='voice')assert.ok(await page.locator('.mi-voice-orb svg').isVisible());
   if(route==='profile')await page.waitForFunction(()=>document.querySelector('.mi-profile-portrait')?.naturalWidth>0);

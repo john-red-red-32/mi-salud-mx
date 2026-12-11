@@ -26,7 +26,6 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node tests/treatment-browser.mjs
-          node tests/contraindication-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

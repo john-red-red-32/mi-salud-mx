@@ -3,7 +3,7 @@ function createMedicationCore() {
   const units=["mg","g","µg","mL","UI","mg/mL","mg/5 mL","µg/dosis","UI/mL","%","mmol","mEq"];
   const clean=v=>typeof v==="string"?v.trim().slice(0,240):"";
   const key=v=>clean(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const statuses={taking:"Actualmente lo tomo",completed:"Tratamiento finalizado",stopped:"He dejado de tomarlo",paused:"Temporalmente suspendido",unknown:"Estado sin confirmar"};
+  const statuses={"pending-clarification":"Pendiente de revisión",taking:"Actualmente lo tomo",completed:"Tratamiento finalizado",stopped:"He dejado de tomarlo",paused:"Temporalmente suspendido",unknown:"Estado sin confirmar"};
   const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const copy=x=>JSON.parse(JSON.stringify(x));
   const status=d=>Object.hasOwn(statuses,d.treatmentStatus)?d.treatmentStatus:d.treatmentStatus!==undefined||d.archived?"unknown":"taking";
@@ -50,8 +50,8 @@ function createMedicationCore() {
   function save(store,d,checked,id,{historyCorrection=false}={}) {
     const list=store.load(),prior=list.find(x=>x.id===id);
     if(id&&!prior)throw Error("No se encontró el tratamiento.");
-    if(prior&&status(prior)!=="taking"&&!historyCorrection)throw Error("Usa Editar historial para corregir este tratamiento.");
-    if(prior&&status(prior)!=="taking"&&status(d)==="taking")throw Error("Registra un nuevo tratamiento para volver a tomarlo.");
+    if(prior&&!["taking","pending-clarification"].includes(status(prior))&&!historyCorrection)throw Error("Usa Editar historial para corregir este tratamiento.");
+    if(prior&&!["taking","pending-clarification"].includes(status(prior))&&status(d)==="taking")throw Error("Registra un nuevo tratamiento para volver a tomarlo.");
     if(d.previousEpisodeId){const previous=list.find(x=>x.id===d.previousEpisodeId);if(!previous||status(previous)==="taking")throw Error("No se encontró el tratamiento anterior.");if(d.startDate&&previous.changeDate&&d.startDate<previous.changeDate)throw Error("El nuevo tratamiento no puede comenzar antes del cambio anterior.");}
     const c=confirm(d,checked),record={...c,id:id||("med-"+Date.now()+"-"+Math.random().toString(36).slice(2))};
     if(prior&&sameIdentity(prior,c))record.confirmedAt=prior.confirmedAt;
@@ -61,7 +61,7 @@ function createMedicationCore() {
     store.write([...list.filter(x=>x.id!==record.id),record]);return record;
   }
   function newEpisode(previous){if(status(previous)==="taking")throw Error("Este tratamiento sigue activo.");return {...empty(),brand:previous.brand,generic:previous.generic,form:previous.form,ingredients:copy(previous.ingredients),previousEpisodeId:previous.id};}
-  function safetyHistory(existing,exclude){return existing.filter(x=>x.confirmed&&x.id!==exclude&&status(x)!=="taking").map(x=>({id:x.id,brand:x.brand,generic:x.generic,ingredients:copy(x.ingredients),form:x.form,treatmentStatus:status(x),startDate:x.startDate||null,changeDate:x.changeDate||null,changeSource:x.changeSource||"unknown",confirmedAt:x.confirmedAt||null}));}
+  function safetyHistory(existing,exclude){return existing.filter(x=>x.confirmed&&x.id!==exclude&&!["taking","pending-clarification"].includes(status(x))).map(x=>({id:x.id,brand:x.brand,generic:x.generic,ingredients:copy(x.ingredients),form:x.form,treatmentStatus:status(x),startDate:x.startDate||null,changeDate:x.changeDate||null,changeSource:x.changeSource||"unknown",confirmedAt:x.confirmedAt||null}));}
   function store(storage,patientId="mariana-demo") {
     const k="mi-salud:medication-scanner:v1:"+patientId;
     const seed=()=>[{...confirm({...empty(),brand:"Warfarina",generic:"Warfarina",ingredients:[{name:"Warfarina",strength:"5",unit:"mg"}],source:"manual",form:"Tabletas"},true),id:"mariana-warfarina",archived:false}];
@@ -81,7 +81,7 @@ function createMedicationCore() {
     const confirmed=confirm(d,checked);
     if(!adapter)return unavailable();
     try{
-      const raw=await adapter({candidate:confirmed,medications:existing.filter(x=>x.confirmed&&status(x)==="taking"&&x.id!==confirmed.id),historicalMedications:safetyHistory(existing,confirmed.id),conditions});
+      const raw=await adapter({candidate:{...confirmed,archived:false,treatmentStatus:status(confirmed)==="pending-clarification"?"proposed":status(confirmed)},medications:existing.filter(x=>x.confirmed&&status(x)==="taking"&&x.id!==confirmed.id),historicalMedications:safetyHistory(existing,confirmed.id),conditions});
       if(!raw||!["findings","insufficient","no-match","unavailable"].includes(raw.status)||!Array.isArray(raw.findings))return unavailable();
       if(raw.status!=="findings")return raw.findings.length?unavailable():{status:raw.status==="no-match"&&safetyHistory(existing,confirmed.id).length?"insufficient":raw.status,findings:[],historicalContext:safetyHistory(existing,confirmed.id)};
       if(!raw.findings.length||raw.findings.some(f=>!["interaction","contraindication","precaution","insufficient"].includes(f.type)||!clean(f.id)||!clean(f.combination)||!clean(f.explanation)||!clean(f.question)||(f.type!=="insufficient"&&(!clean(f.reference?.title)||!/^https:\/\//.test(f.reference?.url||"")))))return unavailable();

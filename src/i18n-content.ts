@@ -212,8 +212,68 @@ Gestionar existencias|Manage medication supply|Gérer le stock de médicaments
 Revisa la cantidad y la unidad.|Check the quantity and unit.|Vérifiez la quantité et l’unité.
 Mi farmacia preferida|My preferred pharmacy|Ma pharmacie préférée
 Sin registrar|Not recorded|Non renseigné
-Contraindicación detectada|Contraindication detected|Contre-indication détectée
-Cerrar alerta|Close alert|Fermer l’alerte
-Cerrar este aviso no elimina la alerta.|Closing this notice does not remove the alert.|Fermer cet avis ne supprime pas l’alerte.
-Alertas de seguridad|Safety alerts|Alertes de sécurité
+Cambiar|Change|Modifier
+Horario|Opening hours|Horaires
+Puede generar comisión|May generate a commission|Commission possible
+Información comercial|Commercial information|Informations commerciales
+Próximas reposiciones|Upcoming refills|Renouvellements à venir
+Reposición estimada|Estimated refill|Renouvellement estimé
+Estimación ficticia|Fictional estimate|Estimation fictive
+Existencias registradas respecto al tamaño del empaque|Recorded stock relative to package size|Stock enregistré par rapport à la taille de la boîte
+Existencias totales|Total stock|Stock total
+Confirma el horario de tratamiento antes de consultar disponibilidad.|Confirm the treatment schedule before checking availability.|Confirmez le schéma de traitement avant de consulter les disponibilités.
+La revisión de seguridad está incompleta. Aclara los datos con tu profesional de salud.|The safety review is incomplete. Clarify the information with your healthcare professional.|La vérification de sécurité est incomplète. Clarifiez les informations avec votre professionnel de santé.
+Hay alertas de seguridad por revisar. Consulta a tu médico o farmacéutico antes de explorar una reposición.|There are safety alerts to review. Discuss them with your doctor or pharmacist before exploring a refill.|Des alertes de sécurité sont à examiner. Parlez-en à votre médecin ou pharmacien avant d'envisager un renouvellement.
+El medicamento ya no está confirmado como tratamiento actual.|The medication is no longer confirmed as current treatment.|Le médicament n'est plus confirmé comme traitement en cours.
+Revisar medicamentos|Review medications|Examiner les médicaments
+Revisa tus medicamentos|Review your medications|Examinez vos médicaments
+Ver mis medicamentos|View my medications|Voir mes médicaments
+La concentración no equivale a la dosis indicada.|Strength is not the prescribed dose.|Le dosage du produit ne correspond pas à la dose prescrite.
+La ausencia de alertas no confirma que un medicamento sea seguro.|The absence of alerts does not confirm that a medication is safe.|L'absence d'alerte ne confirme pas qu'un médicament est sûr.
+Recordatorio de agenda|Calendar reminder|Rappel dans l'agenda
+Otros servicios|Other services|Autres services
+Explora servicios que tú elijas.|Explore services of your own choosing.|Explorez les services de votre choix.
+Estudios y precios|Tests and prices|Analyses et tarifs
+Consultas y especialidades|Consultations and specialties|Consultations et spécialités
+Explorar|Explore|Explorer
+Datos de contacto (no se comparten en esta demo)|Contact details (not shared in this demo)|Coordonnées (non partagées dans cette démo)
+Datos de cita (no se comparten en esta demo)|Appointment details (not shared in this demo)|Données de rendez-vous (non partagées dans cette démo)
+Comunicaciones de marketing (sin envío en demo)|Marketing communications (not sent in demo)|Communications marketing (aucun envoi dans la démo)
+Mi Salud no recibe comisión en este ejemplo. No es un proveedor real.|Mi Salud receives no commission in this example. This is not a real provider.|Mi Salud ne perçoit aucune commission dans cet exemple. Ce prestataire est fictif.
+Disponibilidad de ejemplo: martes|Example availability: Tuesday|Disponibilité fictive : mardi
+Disponibilidad de ejemplo: jueves|Example availability: Thursday|Disponibilité fictive : jeudi
+Disponibilidad de ejemplo: miércoles|Example availability: Wednesday|Disponibilité fictive : mercredi
+Disponibilidad de ejemplo: viernes|Example availability: Friday|Disponibilité fictive : vendredi
+Disponibilidad simulada; sujeta a existencia real, receta y validación farmacéutica. Existencia de ejemplo: disponible.|Simulated availability; subject to actual stock, prescription and pharmacist verification. Example stock: available.|Disponibilité simulée ; sous réserve du stock réel, de l'ordonnance et de la validation du pharmacien. Exemple de stock : disponible.
+Solicitud simulada recibida; no hay cita reservada ni obligación de compra.|Simulated request received; no appointment booked and no obligation to purchase.|Demande simulée reçue ; aucun rendez-vous réservé ni obligation d'achat.
+No se pudo completar|Could not complete|Impossible de terminer
+Intenta de nuevo.|Try again.|Réessayez.
+Solicitud no encontrada.|Request not found.|Demande introuvable.
+Solicitud pendiente de aclaración clínica|Request pending clinical clarification|Demande en attente de clarification clinique
+Solo perfil ficticio.|Fictional profile only.|Profil fictif uniquement.
+Integraciones desactivadas.|Integrations disabled.|Intégrations désactivées.
+Proveedor no encontrado.|Provider not found.|Prestataire introuvable.
+Servicio de inventario no conectado.|Inventory service not connected.|Service de stock non connecté.
+Registra tus existencias en Mis citas cuando esté conectado.|Record your supply in My appointments when connected.|Enregistrez votre stock dans Mes rendez-vous lorsque le service sera connecté.
+Confirma el principio activo y la concentración.|Confirm the active ingredient and strength.|Confirmez le principe actif et le dosage.
+Servicio no encontrado.|Service not found.|Service introuvable.
+Selecciona tu farmacia y medicamento.|Select your pharmacy and medication.|Sélectionnez votre pharmacie et votre médicament.
+Estado no válido.|Invalid status.|Statut non valide.
+Confirma todos los permisos de esta solicitud.|Confirm every permission for this request.|Confirmez toutes les autorisations de cette demande.
+Consentimiento requerido.|Consent required.|Consentement requis.
+La farmacia preferida cambió.|Your preferred pharmacy has changed.|Votre pharmacie préférée a changé.
+Importe o tasa inválida.|Invalid amount or rate.|Montant ou taux non valide.
+Transacción duplicada o solicitud no elegible.|Duplicate transaction or ineligible request.|Transaction en double ou demande non éligible.
+No hay transacción.|No transaction.|Aucune transaction.
+Supuestos incompatibles.|Incompatible assumptions.|Hypothèses incompatibles.
+No hay existencias confirmadas.|No confirmed stock.|Aucun stock confirmé.
+La fecha del inventario es posterior a la consulta.|The inventory date is later than this enquiry.|La date du stock est postérieure à cette demande.
+El consumo es variable, falta confirmación o las unidades no coinciden.|Consumption varies, confirmation is missing or units do not match.|La consommation varie, la confirmation manque ou les unités diffèrent.
+Falta un consumo válido.|A valid consumption rate is missing.|Un rythme de consommation valide manque.
+Estimación a partir de existencias registradas y consumo previsto; no confirma las tomas reales.|Estimate based on recorded stock and expected consumption; actual doses taken are not confirmed.|Estimation basée sur le stock enregistré et la consommation prévue ; ne confirme pas les prises réelles.
+Medicamento no confirmado.|Medication not confirmed.|Médicament non confirmé.
+Existencias inválidas.|Invalid stock quantity.|Quantité de stock non valide.
+Las unidades no coinciden.|Units do not match.|Les unités ne correspondent pas.
+Registra el inventario en Mis citas.|Record your supply in My appointments.|Enregistrez votre stock dans Mes rendez-vous.
+Fecha y zona horaria requeridas.|Date and time zone required.|Date et fuseau horaire requis.
 `.trim();
