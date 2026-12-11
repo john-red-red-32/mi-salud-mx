@@ -1,3 +1,4 @@
+import {observations} from '../diary.js';
 import type {Store,Medication,LabMeasurement} from '../../contracts.js';
 import {confirmedLabs} from '../records/service.js';
 import {status,statusLabel,repeats} from '../records/lab-experience.js';
@@ -33,17 +34,18 @@ export function buildConsultation(data:Store,clock:()=>number=()=>performance.no
  const latest=[...grouped.values()].map(rows=>rows.sort((x,y)=>x.measuredAt.localeCompare(y.measuredAt)).at(-1)!);
  const abnormal=latest.filter(x=>['low','high'].includes(status(x)));
  const hb=grouped.get('Hemoglobina|g/dL')||[];
+ const diary=observations(data,{to:date(DEMO_NOW),limit:10});
  const medLine=(m:Medication)=>{const sc=medicationSchedule(data,m.id);return m.name+' · '+m.ingredients.map(i=>i.name+' '+i.strength+' '+i.unit).join(', ')+' · '+(sc?'Horario confirmado: '+sc.times.join(', '):m.schedule||'Dosis y frecuencia no registradas')+' ['+m.id+']';};
  const heading=(id:string,title:string,lines:string[])=>sections.push({id,title,lines:lines.length?lines:[missing]});
  heading('appointment','Próxima consulta',a?[a.title+' · '+a.startsAt+' · '+(a.location||'Lugar pendiente')+' ['+a.id+']']:['No hay una cita futura registrada.']);
  heading('labs','Resultados recientes',latest.map(fmt));
- heading('observations','Observaciones para tu consulta',[...abnormal.map(x=>x.analyte+': '+statusLabel(status(x))+' según la referencia del informe.'),...(hb.length>1?['Hemoglobina: '+hb[0].value+' → '+hb.at(-1)!.value+' g/dL ('+hb.map(x=>date(x.measuredAt)).join(', ')+'). El cambio no establece un diagnóstico.']:[])]);
+ heading('observations','Observaciones para tu consulta',[...diary.map(x=>'Nota de la paciente · '+x.date+': '+x.comment+' ['+x.id+']'),...abnormal.map(x=>x.analyte+': '+statusLabel(status(x))+' según la referencia del informe.'),...(hb.length>1?['Hemoglobina: '+hb[0].value+' → '+hb.at(-1)!.value+' g/dL ('+hb.map(x=>date(x.measuredAt)).join(', ')+'). El cambio no establece un diagnóstico.']:[])]);
  heading('medications','Medicamentos confirmados',meds.map(medLine));
  heading('wearable','Actividad y sueño',wear?[...wear.observations.filter(x=>!x.startsWith('Hemoglobina:')&&!x.startsWith('Cambio registrado:')),...wear.missing.filter(x=>!x.includes('hemoglobina')),'Samsung Health · datos simulados',...wear.limitations]:[]);
  const findings=clinical?.findings.filter(x=>x.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate'].includes(x.type))||[];
  heading('safety','Revisión de seguridad',[...(findings.length?findings.flatMap(f=>[f.combination+' · '+f.explanation,f.reference!.title+' · '+f.reference!.url,f.limitations]):[clinical?.message||'El servicio de seguridad no está disponible. No se realizó una revisión clínica.']),...(clinical?.findings.filter(f=>!f.reference).map(f=>f.explanation)||[]),...(clinical?[clinical.limitation]:[])]);
  heading('followup','Seguimiento registrado',next.map(x=>x.analyte+' · '+x.due+' · '+x.reason+' ['+(x.sourceDocumentId||x.id)+']'));
- heading('questions','Preguntas para consulta',[...(hb.length>1?['¿Qué importancia podría tener el cambio en mis niveles de hemoglobina?']:[]),...(wear?.questions.filter(q=>!q.includes('hemoglobina'))||[]),...(meds.length?['¿Hay información sobre mis medicamentos que deberíamos revisar durante esta consulta?']:[])]);
+ heading('questions','Preguntas para consulta',[...(diary.some(x=>x.topic==='fatigue')?['¿Cómo podemos revisar el cansancio que anoté en mi diario junto con mis análisis, sin asumir una causa?']:[]),...(hb.length>1?['¿Qué importancia podría tener el cambio en mis niveles de hemoglobina?']:[]),...(wear?.questions.filter(q=>!q.includes('hemoglobina'))||[]),...(meds.length?['¿Hay información sobre mis medicamentos que deberíamos revisar durante esta consulta?']:[])]);
  heading('limits','Alcance',['Resumen de información registrada; no establece un diagnóstico ni indica cambios de tratamiento.','Datos ficticios. Revisa el documento con tu profesional de salud. La concentración no equivale a una dosis indicada.']);
  const failed=trace.some(t=>t.status==='error');const has=!!a||lab.length>0||meds.length>0||!!wear?.wearables.records.length;
  return finish(failed?'error':has?'success':'empty',a?.id);
