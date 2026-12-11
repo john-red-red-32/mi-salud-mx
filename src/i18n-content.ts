@@ -292,12 +292,17 @@ La revisión es limitada y no confirma que un medicamento sea seguro.|This revie
 Revisa tu medicamento|Review your medication|Vérifiez votre médicament
 Cámara del teléfono|Phone camera|Appareil photo du téléphone
 Añadir otra foto del empaque|Add another package photo|Ajouter une photo de la boîte
-Añadir receta médica|Add prescription|Ajouter une ordonnance
-Añadir instructivo|Add leaflet|Ajouter une notice
+Añadir receta médica (opcional)|Add prescription (optional)|Ajouter une ordonnance (facultatif)
+Añadir instructivo (opcional)|Add leaflet (optional)|Ajouter une notice (facultatif)
 Revisar fotografías y texto reconocido|Review photos and recognized text|Vérifier les photos et le texte reconnu
 Encontramos esta información en tus fotografías. Confirma que sea correcta antes de continuar.|We found this information in your photos. Confirm it before continuing.|Nous avons trouvé ces informations dans vos photos. Confirmez-les avant de continuer.
 Usa solo envases reales y recetas ficticias sin datos personales. Las fotos se procesan en este dispositivo.|Use real packages and fictional prescriptions without personal data. Photos are processed on this device.|Utilisez des emballages réels et des ordonnances fictives sans données personnelles. Les photos sont traitées sur cet appareil.
 Confirmo las indicaciones de mi receta. No son indicaciones del fabricante.|I confirm my prescription instructions, not manufacturer instructions.|Je confirme les instructions de mon ordonnance, pas celles du fabricant.
 Lote|Batch|Lot
 Duración indicada|Recorded duration|Durée indiquée
+Toma una foto clara donde se lean el nombre, la concentración y la cantidad del envase.|Take a clear photo showing the name, strength and pack size.|Prenez une photo nette montrant le nom, le dosage et la quantité du conditionnement.
+Una foto del medicamento es suficiente. Los documentos adicionales son opcionales.|A photo of the medication is enough. Additional documents are optional.|Une photo du médicament suffit. Les documents supplémentaires sont facultatifs.
+Capletas|Caplets|Comprimés oblongs
+Dosis, horarios y duración del tratamiento.|Dose, schedule and treatment duration.|Dose, horaires et durée du traitement.
+Información incluida con tu medicamento.|Information supplied with your medication.|Informations fournies avec votre médicament.
 `.trim();

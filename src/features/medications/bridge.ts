@@ -29,7 +29,7 @@ export function applyScannerRecords(data:Store,records:ScannerRecord[]){
  data.medications=[...data.medications.filter(m=>m.patientId!==data.patient.id),...meds,...priorMedications.filter(m=>!meds.some(x=>x.id===m.id))];(data as Extended).scannerV1=structuredClone(records);
  for(const m of records){if(treatmentStatus(m)==='taking'||oldStatus.get(m.id)===treatmentStatus(m))continue;for(const e of agenda.events){if(e.targetId===m.id&&(e.kind==='medication'||e.kind==='refill')&&['pending','read'].includes(e.status))e.status='cancelled';}}
  persistAgenda(data,agenda);
- for(const m of records){if(treatmentStatus(m)!=='taking'||m.remaining===''||m.remaining===previous.find(x=>x.id===m.id)?.remaining)continue;const unit=m.form.toLowerCase().includes('tableta')?'tabletas':m.form.toLowerCase().includes('cápsula')?'cápsulas':undefined;const quantity=Number(m.remaining.replace(',','.'));if(unit&&Number.isFinite(quantity)&&quantity>=0){try{updateInventory(data,m.id,quantity,unit,DEMO_NOW,'correction');}catch{/* agenda remains authoritative if units differ */}}}
+ for(const m of records){if(treatmentStatus(m)!=='taking'||m.remaining===''||m.remaining===previous.find(x=>x.id===m.id)?.remaining)continue;const unit=/tableta|capleta/.test(m.form.toLowerCase())?'tabletas':m.form.toLowerCase().includes('cápsula')?'cápsulas':undefined;const quantity=Number(m.remaining.replace(',','.'));if(unit&&Number.isFinite(quantity)&&quantity>=0){try{updateInventory(data,m.id,quantity,unit,DEMO_NOW,'correction');}catch{/* agenda remains authoritative if units differ */}}}
 }
 export function medicationRefill(data:Store,id:string){return refill(data,id,DEMO_NOW);}
 export const view:FeatureView=ctx=>{

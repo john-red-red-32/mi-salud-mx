@@ -17,14 +17,14 @@ export function extractMedication(pages){
  if(!ingredients.length){for(const l of ls){const m=l.match(/(?:principio activo|sustancia activa|active ingredient)\s*[:\-]\s*([\p{L}][\p{L}\s\-]{2,45}?)\s+(\d+(?:[.,]\d+)?)\s*(mg|g|µg)\b/iu);if(m)ingredients.push({name:m[1].trim(),strength:m[2],unit:m[3]});}}
  if(!ingredients.length)uncertainty.push('No se identificó el principio activo con suficiente claridad. Captúralo manualmente.');
  const one=(items,key)=>{const vals=uniq(items);if(vals.length>1)uncertainty.push(key+': hay valores distintos; confirma el correcto.');return vals.length===1?vals[0]:''};
- const forms=uniq(ls.flatMap(l=>[/\b(?:tabletas?|tablets?|comprimidos?)\b/i.test(l)?'Tabletas':'',/\b(?:c[aá]psulas?|capsules?)\b/i.test(l)?'Cápsulas':'',/\b(?:suspensi[oó]n|suspension)\b/i.test(l)?'Suspensión':'',/\b(?:soluci[oó]n|solution)\b/i.test(l)?'Solución':'']));
+ const forms=uniq(ls.flatMap(l=>[/\b(?:tabletas?|tablets?|comprimidos?)\b/i.test(l)?'Tabletas':'',/\b(?:caplets?|capletas?)\b/i.test(l)?'Capletas':'',/\b(?:c[aá]psulas?|capsules?)\b/i.test(l)?'Cápsulas':'',/\b(?:suspensi[oó]n|suspension)\b/i.test(l)?'Suspensión':'',/\b(?:soluci[oó]n|solution)\b/i.test(l)?'Solución':'']));
  const rx=pages.filter(p=>p.kind==='prescription'&&p.confidence>=45).flatMap(p=>lines(p.text));
  const directions=rx.filter(l=>/\b(?:cada|tomar|dosis|durante|v[ií]a|oral|aplicar|veces al d[ií]a|si es necesario|alimentos|take|daily)\b/i.test(l));
  const dose=one(directions.flatMap(l=>[l.match(/\b(?:tomar|dosis\s*:?)\s+(\d+(?:[.,]\d+)?\s+(?:tabletas?|c[aá]psulas?|mL|mg))\b/i)?.[1]]),'Dosis');
  const frequency=one(directions.flatMap(l=>[l.match(/\b(?:cada\s+\d+\s+horas?|\d+\s+veces al d[ií]a|una vez al d[ií]a)\b/i)?.[0]]),'Frecuencia');
  const duration=one(directions.flatMap(l=>[l.match(/\bdurante\s+\d+\s+(?:d[ií]as?|semanas?|meses?)\b/i)?.[0]]),'Duración');
  const route=one(ls.flatMap(l=>[l.match(/\b(?:v[ií]a|route)\s*[:\-]?\s*(oral|intramuscular|intravenosa|t[oó]pica|subcut[aá]nea|inhalatoria)\b/i)?.[1]]),'Vía');
- const quantity=one(ls.flatMap(l=>[l.match(/\b(\d+)\s+(?:tabletas?|tablets?|c[aá]psulas?|capsules?)\b/i)?.[1]]),'Cantidad del envase');
+ const quantity=one(ls.flatMap(l=>Array.from(l.matchAll(/\b(\d{1,4})\s*(?:tabletas?|tablets?|comprimidos?|caplets?|capletas?|c[aá]psulas?|capsules?)\b/gi),m=>String(Number(m[1])))),'Cantidad del envase');
  const brand=one(ls.flatMap(l=>[l.match(/^(?:marca|nombre comercial|brand)\s*:\s*(.{2,60})$/i)?.[1],l.match(/\b(Panadol|Tempra|Advil|Motrin|Tylenol|Glucophage|Augmentin)\b/i)?.[1]]),'Marca');
  const manufacturer=one(ls.flatMap(l=>[l.match(/^(?:fabricado por|fabricante|manufactured by|laboratorio)\s*[:\-]?\s*(.{2,80})$/i)?.[1]]),'Fabricante');
  const expiry=one(ls.flatMap(l=>{const m=l.match(/(?:cad(?:ucidad)?|exp(?:iry)?)\.?\s*[:\-]?\s*(0[1-9]|1[0-2])[\/\-](20\d{2})/i);return m?[m[2]+'-'+m[1]]:[];}),'Caducidad');
@@ -38,6 +38,18 @@ function library(){if(globalThis.Tesseract)return Promise.resolve(globalThis.Tes
 async function scaled(file){const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();const ratio=Math.min(2.4,2400/Math.max(image.naturalWidth,image.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(image.naturalWidth*ratio);cv.height=Math.round(image.naturalHeight*ratio);cv.getContext('2d').drawImage(image,0,0,cv.width,cv.height);return cv;}finally{URL.revokeObjectURL(url)}}
 // Independent contrast passes recover text on dark and coloured labels. Never infer a strength from a brand.
 function highContrast(src,mode){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const ctx=c.getContext('2d');ctx.drawImage(src,0,0);const im=ctx.getImageData(0,0,c.width,c.height),a=im.data;for(let j=0;j<a.length;j+=4){const r=a[j],g=a[j+1],b=a[j+2];let v=mode==='white'?255-Math.min(r,g,b):mode==='yellow'?255-Math.min(r,g):.299*r+.587*g+.114*b;v=Math.max(0,Math.min(255,(v-110)*2.4+128));a[j]=a[j+1]=a[j+2]=v;}ctx.putImageData(im,0,0);return c;}
+function tiltedLabel(src,degrees,channel,crop=false){
+ const a=degrees*Math.PI/180,c=document.createElement('canvas'),cs=Math.cos(a),sn=Math.sin(a);
+ c.width=Math.ceil(Math.abs(src.width*cs)+Math.abs(src.height*sn));c.height=Math.ceil(Math.abs(src.width*sn)+Math.abs(src.height*cs));
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.translate(c.width/2,c.height/2);ctx.rotate(a);ctx.drawImage(src,-src.width/2,-src.height/2);
+ const out=document.createElement('canvas'),x=crop?Math.round(c.width*.16):0,y=crop?Math.round(c.height*.23):0;
+ out.width=crop?Math.round(c.width*.70):c.width;out.height=crop?Math.round(c.height*.54):c.height;
+ const oc=out.getContext('2d');oc.drawImage(c,x,y,out.width,out.height,0,0,out.width,out.height);
+ const im=oc.getImageData(0,0,out.width,out.height),d=im.data;let min=255,max=0;
+ for(let i=0;i<d.length;i+=4){const v=channel==='blue'?d[i+2]:255-d[i];d[i]=d[i+1]=d[i+2]=v;min=Math.min(min,v);max=Math.max(max,v);}
+ if(max>min)for(let i=0;i<d.length;i+=4){const v=Math.round((d[i]-min)*255/(max-min));d[i]=d[i+1]=d[i+2]=v;}
+ oc.putImageData(im,0,0);c.width=0;c.height=0;return out;
+}
 function score(s){const hits=names.filter(([,p])=>p.test(s)).length;return hits*5+Math.min(3,strengths(s).length)*4;}
 async function readImage(worker,canvas,kind,signal){
  const passes=[];
@@ -45,6 +57,13 @@ async function readImage(worker,canvas,kind,signal){
  await pass(canvas,11);if(kind==='package'){
   await pass(canvas,6);
   for(const mode of ['white','yellow','gray']){const converted=highContrast(canvas,mode);try{await pass(converted,11)}finally{converted.width=0;converted.height=0}}
+  const initial=extractMedication(passes.filter(p=>p.confidence>=45).map(p=>({kind:'package',text:p.text,confidence:p.confidence})));
+  if(!initial.quantity||!initial.ingredients.length||initial.ingredients.some(i=>!i.strength)){
+   // Angled packaging: recover sloping, low-contrast print without guessing the label.
+   for(const [angle,channel,crop,psm] of [[22,'blue',true,6],[20,'red',false,11],[-22,'blue',true,6],[-20,'red',false,11]]){
+    const converted=tiltedLabel(canvas,angle,channel,crop);try{await pass(converted,psm)}finally{converted.width=0;converted.height=0;}
+   }
+  }
  }else if(!passes.length||passes[0].confidence<65)await pass(canvas,6);
  const usable=passes.filter(p=>p.confidence>=45);const sorted=(usable.length?usable:passes).sort((a,b)=>b.score-a.score||b.confidence-a.confidence);
  // Preserve readable observations from independent passes, excluding low-confidence output from candidate extraction.
@@ -61,6 +80,11 @@ export async function recognizePhotos({file,images,signal,onProgress}){
  // independently recur in two passes, with the ingredient linked on the same/adjacent line.
  for(const ingredient of extracted.ingredients){const votes=new Map();for(const page of pages.filter(p=>p.kind==='package'))for(const pass of page.passes||[]){const candidate=extractMedication([{kind:'package',text:pass.text,confidence:pass.confidence}]).ingredients.find(i=>i.name===ingredient.name);if(candidate?.strength&&candidate.unit){const key=candidate.strength+'|'+candidate.unit;votes.set(key,(votes.get(key)||0)+1);}}
  const accepted=[...votes.entries()].filter(([,n])=>n>=2);if(votes.size===1&&accepted.length===1){[ingredient.strength,ingredient.unit]=accepted[0][0].split('|');}else{ingredient.strength='';ingredient.unit='';extracted.uncertainty.push('Concentración de '+ingredient.name+': no se confirmó la lectura en las fotografías.');}}
+ // Capitalise only the human-facing OCR suggestion after canonical matching/voting.
+ const capitalise=s=>s?s[0].toLocaleUpperCase('es-MX')+s.slice(1):s;
+ for(const ingredient of extracted.ingredients)ingredient.name=capitalise(ingredient.name);
+ extracted.generic=extracted.ingredients.map(i=>i.name).join(' + ');
+ if(extracted.brand===extracted.brand.toLowerCase())extracted.brand=capitalise(extracted.brand);
  return extracted;
  }finally{signal?.removeEventListener('abort',abort);if(worker)await worker.terminate().catch(()=>{});}
 }
