@@ -58,6 +58,8 @@ export function respond(input:string,entry:Entry,services:Services,pending:Pendi
  if(/hemoglobina|laboratorio|analisis/.test(s))return retrieve('getLaboratoryTrend',entry.kind==='lab'||entry.kind==='trend'?entry.id:undefined);
  if(/dorm|sueno|ronquid/.test(s))return retrieve('getWearableSummary',entry.kind==='wearable'?entry.id:undefined);
  if(/cita|consulta.*cuando/.test(s))return retrieve('getUpcomingAppointments',entry.kind==='appointment'?entry.id:undefined);
+ if(/cuando (?:termine|finalice|deje) (?:este|el|mi) tratamiento|cuando termine de tomar|cuando termine el medicamento/.test(s)){const named=s.match(/(?:cuando termine de tomar|cuando termine el tratamiento de) (.+)$/);return retrieve('getMedicationDetails','history:end:'+(entry.kind==='medication'&&entry.id?entry.id:named?.[1]||''));}
+ if(/(?:medicamentos?|medicinas?|tratamientos?) (?:tomaba|tomaba antes|anteriores|pasados)|historial de medicamentos|que tomaba antes|medicamentos que (?:tomaba|tome)/.test(s))return retrieve('getMedicationDetails','history');
  if(/terminarse|reponer|reorden|comprar/.test(s))return retrieve('getRefillEstimate');
  if(/medicamento|medicina|warfarina/.test(s))return entry.kind==='medication'?retrieve('getMedicationDetails',entry.id):retrieve('getCurrentMedications');
  if(/documento|expediente/.test(s))return retrieve('getMedicalRecords',entry.kind==='document'?entry.id:undefined);
