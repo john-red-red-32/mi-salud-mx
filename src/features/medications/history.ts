@@ -1,7 +1,7 @@
 import type {Store} from '../../contracts.js';
 import type {ScannerRecord,TreatmentStatus} from '../../../features/medication-scanner/ui.mjs';
 import type {Result} from '../voice/engine.js';
-const labels:Record<TreatmentStatus,string>={taking:'Actualmente lo tomo',completed:'Tratamiento finalizado',stopped:'He dejado de tomarlo',paused:'Temporalmente suspendido',unknown:'Estado sin confirmar'};
+const labels:Record<TreatmentStatus,string>={'pending-clarification':'Pendiente de revisión',taking:'Actualmente lo tomo',completed:'Tratamiento finalizado',stopped:'He dejado de tomarlo',paused:'Temporalmente suspendido',unknown:'Estado sin confirmar'};
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function readTreatmentHistory(data:Store,id?:string):Result{
  if(!data.patient.fictional||data.patient.id!=='mariana-demo')return {status:'unavailable',text:'No pude consultar esa información por ahora.'};

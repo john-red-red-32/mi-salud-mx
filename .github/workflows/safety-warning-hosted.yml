@@ -1,0 +1,33 @@
+name: Safety warning hosted verification
+on:
+  push:
+    branches: [integration/deskathon-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for exact deployed commit and run real hosted checks
+        env:
+          DESKATHON_URL: https://integration-deskathon-demo.mi-salud-mx.pages.dev/
+        run: |
+          for i in {1..30}; do
+            if curl -fsS "${DESKATHON_URL}build-info.json?sha=$GITHUB_SHA" | grep -F "$GITHUB_SHA"; then node tests/safety-warning-browser.mjs; exit $?; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safety-warning-hosted-screenshots
+          path: safety-warning-screenshots/

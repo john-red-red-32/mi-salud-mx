@@ -25,9 +25,9 @@ try{
  const detail=page.getByRole('dialog',{name:'Ver tratamiento'});await detail.getByText('Gestionar existencias',{exact:true}).click();await detail.getByLabel('Cantidad registrada').fill('8');await detail.getByRole('button',{name:'Corregir existencias'}).click();await page.getByText('Reposición estimada en 8 días',{exact:true}).waitFor();
  await scan.click();await page.getByRole('button',{name:'Usar muestra de demostración'}).click();await page.getByRole('button',{name:'Analizar medicamento'}).click();
  assert.equal(await page.getByRole('button',{name:'Revisar seguridad'}).isDisabled(),true);
- await page.locator('#ms-confirm').check();await page.getByRole('button',{name:'Revisar seguridad'}).click();await page.getByText(/riesgo de sangrado/i).first().waitFor();
+ await page.locator('#ms-confirm').check();await page.getByRole('button',{name:'Revisar seguridad'}).click();await page.getByRole('alertdialog',{name:'Alerta de seguridad'}).getByText(/riesgo de sangrado/i).first().waitFor();await page.getByRole('button',{name:'Cerrar alerta'}).click();
  await page.getByRole('button',{name:'Cancelar',exact:true}).click();
- await manual.click();await page.getByLabel('Nombre comercial').fill('Medicamento ficticio');await page.getByLabel('Nombre',{exact:true}).fill('Sustancia ficticia');await page.getByLabel('Concentración',{exact:true}).fill('10');
+ await manual.click();await page.getByLabel('Nombre comercial').fill('Medicamento ficticio');await page.getByLabel('Nombre',{exact:true}).fill('Sustancia ficticia');await page.getByLabel('Concentración',{exact:true}).fill('10');await page.getByLabel('Estado del tratamiento').selectOption('taking');
  await page.locator('#ms-confirm').check();await page.getByRole('button',{name:'Revisar seguridad'}).click();await page.getByRole('button',{name:'Guardar medicamento'}).click();await page.getByText('Medicamento ficticio',{exact:true}).waitFor();
  const edit=page.getByRole('button',{name:'Editar medicamento',exact:true});await page.locator('.ms-treatment').filter({hasText:'Warfarina'}).getByRole('button',{name:'Editar medicamento',exact:true}).click();
  const sheet=page.getByRole('dialog',{name:'Editar medicamento'});await sheet.waitFor();
