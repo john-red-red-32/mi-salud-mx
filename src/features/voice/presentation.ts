@@ -1,3 +1,4 @@
+import type {Summary} from './execution.js';
 import type {Store} from '../../contracts.js';
 import {respond,type Card,type Entry,type Pending,type Services,type Tool,type Result} from './engine.js';
 export type Language='es-MX'|'en'|'fr';
@@ -12,7 +13,7 @@ const obj=(x:unknown):Obj=>x&&typeof x==='object'&&!Array.isArray(x)?x as Obj:{}
 const num=(x:unknown):number|null=>typeof x==='number'&&Number.isFinite(x)?x:null;
 export type Lab={date:string;value:number;unit:string;range:{low:number;high:number}|null};
 export type Sleep={average:number|null;known:number;positive:number|null;simulated:boolean;from:string;to:string};
-export type MedicalCard={kind:'lab';rows:Lab[]}|{kind:'sleep';value:Sleep}|{kind:'medications';id?:string}|{kind:'summary';labs:Lab[];sleep:Sleep|null;concern:string}|{kind:'safety'|'question'|'other';card:Card};
+export type MedicalCard={kind:'lab';rows:Lab[]}|{kind:'sleep';value:Sleep}|{kind:'medications';id?:string}|{kind:'summary';labs:Lab[];sleep:Sleep|null;concern:string;snapshot?:Summary;saved?:boolean}|{kind:'safety'|'question'|'other';card:Card};
 export function labsFrom(raw:unknown):Lab[]{const o=obj(raw),t=obj(o.trend);const list=Array.isArray(raw)?raw:Array.isArray(o.measurements)?o.measurements:Array.isArray(o.trend)?o.trend:Array.isArray(t.records)?t.records:[];return list.flatMap(x=>{const a=obj(x),v=num(a.value),r=obj(a.referenceInterval),low=num(r.low),high=num(r.high);return v!==null&&a.unit==='g/dL'&&typeof a.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&Number.isFinite(Date.parse(a.date))?[{date:a.date,value:v,unit:a.unit,range:low!==null&&high!==null&&low<=high&&r.unit===a.unit?{low,high}:null}]:[];}).sort((a,b)=>a.date.localeCompare(b.date));}
 export function sleepFrom(raw:unknown):Sleep|null{const o=obj(raw),w=obj(o.wearables||o.wearable||raw),average=num(w.averageSleepMinutes),known=num(w.snoringKnown),positive=num(w.snoringPositive);if(average===null&&(known===null||known===0))return null;return {average:average!==null&&average>=0&&average<=1440?average:null,known:known!==null&&known>=0?known:0,positive:positive!==null&&known!==null&&positive>=0&&positive<=known?positive:null,simulated:w.simulated===true,from:typeof w.from==='string'?w.from:'',to:typeof w.to==='string'?w.to:''};}
 export const rangeStatus=(row:Lab)=>!row.range?'unknown':row.value<row.range.low?'low':row.value>row.range.high?'high':'within';
