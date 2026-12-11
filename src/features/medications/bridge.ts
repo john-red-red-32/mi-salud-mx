@@ -10,7 +10,7 @@ import {integratedVoiceServices} from '../voice/runtime.js';
 import {updateInventory,DEMO_NOW,state as agendaState,persist as persistAgenda,refill,type Unit} from '../appointments/service.js';
 type Extended=Store & {scannerV1?:ScannerRecord[]};
 export const treatmentStatus=(m:ScannerRecord):TreatmentStatus=>m.treatmentStatus||(m.archived?'unknown':'taking');
-export function historicalSafetyContext(records:ScannerRecord[]):TreatmentHistory[]{return records.filter(m=>m.confirmed&&treatmentStatus(m)!=='taking'&&treatmentStatus(m)!=='pending-clarification').map(m=>({id:m.id,brand:m.brand,generic:m.generic,ingredients:m.ingredients,form:m.form,treatmentStatus:treatmentStatus(m),startDate:m.startDate||null,changeDate:m.changeDate||null,changeSource:m.changeSource||'unknown',confirmedAt:m.confirmedAt||null}));}
+export function historicalSafetyContext(records:ScannerRecord[]):TreatmentHistory[]{return records.filter(m=>m.confirmed&&treatmentStatus(m)!=='taking'&&treatmentStatus(m)!=='pending-clarification').map(m=>({id:m.id,brand:m.brand,generic:m.generic,ingredients:m.ingredients,form:m.form,treatmentStatus:treatmentStatus(m) as TreatmentHistory['treatmentStatus'],startDate:m.startDate||null,changeDate:m.changeDate||null,changeSource:m.changeSource||'unknown',confirmedAt:m.confirmedAt||null}));}
 
 let startScanner=false;let startSafetyReview=false;
 export function requestSafetyReview(){startSafetyReview=true;}

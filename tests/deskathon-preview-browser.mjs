@@ -22,10 +22,10 @@ try {
   await btn('Analizar medicamento').click();await page.locator('#ms-confirm').waitFor();
   assert(await btn('Revisar seguridad').isDisabled());
   await page.locator('#ms-confirm').check();await btn('Revisar seguridad').click();
-  await btn('Explícame esta alerta').first().waitFor();
+  await page.getByRole('alertdialog',{name:'Alerta de seguridad'}).waitFor();
   await has(/warfarina/);await has(/ibuprofeno/);
   assert(await page.locator('.ms-alert a[href^="https://"]').count()>0,'clinical reference absent');
-  await btn('Explícame esta alerta').first().click();await btn('Iniciar conversación').click();
+  await page.getByRole('alertdialog').getByRole('button',{name:'Hablar con Mi Salud'}).click();await btn('Iniciar conversación').click();
   await btn('¿Por qué me salió esta alerta?').click();await has(/sangrado|hemorragia/);
   await btn('Sí, por favor').click();await has(/Pregunta para tu farmacéutico/);
   await route('wearable');const activate=btn('Activar historial ficticio confirmado');if(await activate.isVisible())await activate.click();
