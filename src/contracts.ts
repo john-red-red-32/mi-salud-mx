@@ -1,7 +1,20 @@
+export type ProfileLocale='es-MX'|'en-GB'|'fr-FR';
+export type ContactChannel='app'|'email'|'phone'|'whatsapp'|'sms';
+export interface PostalAddress {recipient:string;street:string;exterior:string;interior:string;colony:string;postalCode:string;municipality:string;city:string;region:string;country:string;directions:string;confirmedAt?:ISODate}
+export interface FiscalDetails {legalName:string;rfc:string;postalCode:string;regime:string;cfdiUse:string}
+export interface EmergencyContact {id:ID;name:string;relationship:string;mobile:string;alternative:string;email:string;primary:boolean}
+export interface HealthcareContact {id:ID;kind:'primary'|'specialist'|'lab'|'insurance';name:string;clinic:string;phone:string;membership:string}
+export interface PersonalProfile {
+ version:1; firstNames:string;surnames:string;preferredName:string;birthDate:string;photo?:string;genderIdentity:string;pronouns:string;
+ mobile:string;landline:string;email:string;contactMethod:ContactChannel;whatsapp:boolean;
+ delivery?:PostalAddress;billing:{useDelivery:boolean;address?:PostalAddress;fiscal?:FiscalDetails};
+ emergency:EmergencyContact[];healthcare:HealthcareContact[];communicationChannel:ContactChannel;repeatReminders:boolean;
+}
 export type ID = string;
 export type ISODate = string;
 export type Specialty = 'general'|'hematologia'|'gastroenterologia'|'endocrinologia'|'cardiologia'|'otra';
-export interface Patient {id:ID; name:string; locale:'es-MX'; fictional:true; researchInterestIds:ID[]}
+export interface CareContact {name:string;phone?:string;clinic?:string;fictional:true;source:'demo-fixture'|'patient-record'}
+export interface Patient {id:ID; name:string; locale:ProfileLocale; fictional:true; researchInterestIds:ID[]; profile?:PersonalProfile;careTeam?:{doctor?:CareContact}}
 export interface Ingredient {name:string; strength:number; unit:string; confirmedAt:ISODate}
 export interface Medication {id:ID; patientId:ID; name:string; ingredients:Ingredient[]; status:'active'|'inactive'; schedule?:string}
 export interface MedicationScan {id:ID; candidates:{name:string; strength?:number; unit?:string}[]; status:'needs-confirmation'|'confirmed'}
