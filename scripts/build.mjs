@@ -1,9 +1,13 @@
-import {copyFile, mkdir, cp, readFile, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, cp, readFile, writeFile,readdir} from 'node:fs/promises';
 await mkdir('dist',{recursive:true});
 for(const file of ['index.html','styles.css','mariana.svg','health.css','design-system.css','profile.css']) await copyFile(file,`dist/${file}`);
 
 for(const name of ['medication-scanner','medication-safety','wearable-insights'])await cp('features/'+name,'dist/features/'+name,{recursive:true,filter:p=>!p.endsWith('.test.mjs')&&!p.endsWith('/test.mjs')&&!p.endsWith('.md')&&!p.endsWith('.d.mts')&&!p.endsWith('.html')&&!p.endsWith('.html')});
 
+await mkdir('dist/ocr',{recursive:true});
+for(const f of ['tesseract.min.js','worker.min.js'])await copyFile('node_modules/tesseract.js/dist/'+f,'dist/ocr/'+f);
+for(const f of await readdir('node_modules/tesseract.js-core'))if(/\.wasm(?:\.js)?$/.test(f))await copyFile('node_modules/tesseract.js-core/'+f,'dist/ocr/'+f);
+for(const lang of ['spa','eng'])await copyFile('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz','dist/ocr/'+lang+'.traineddata.gz');
 await copyFile('_headers','dist/_headers');
 await cp('assets/voice','dist/assets/voice',{recursive:true});
 await cp('assets/fonts','dist/assets/fonts',{recursive:true});
@@ -13,7 +17,7 @@ import {voiceHeaders} from './voice-headers.mjs';
  // Deskathon preview privacy: no real uploads, no outbound data transfer.
  const html=await readFile('dist/index.html','utf8');
  await writeFile('dist/index.html',html.replace('</head>','<script defer src="./preview-privacy.js"></script></head>'));
- await writeFile('dist/preview-privacy.js',`(()=>{if(!location.hostname.endsWith('.pages.dev'))return;const lock=()=>document.querySelectorAll('input[type=file]').forEach(x=>{x.disabled=true;x.title='Usa las muestras ficticias de esta demostración.';});new MutationObserver(lock).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type']});document.addEventListener('DOMContentLoaded',lock);})();`);
+ await writeFile('dist/preview-privacy.js',`(()=>{if(!location.hostname.endsWith('.pages.dev'))return;const lock=()=>document.querySelectorAll('input[type=file]:not([data-medication-photo])').forEach(x=>{x.disabled=true;x.title='Usa las muestras ficticias de esta demostración.';});new MutationObserver(lock).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type']});document.addEventListener('DOMContentLoaded',lock);})();`);
  await writeFile('dist/_headers',voiceHeaders(process.env.CF_PAGES_BRANCH==='integration/deskathon-demo'));
 
 await writeFile('dist/build-info.json',JSON.stringify({commit:process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||'local'}));

@@ -53,7 +53,7 @@ export const view:FeatureView=ctx=>{
   if(active.length)evaluate(active[0],'current');for(const m of pending)evaluate(m,'pending');
   return {status:findings.length?'findings':reports.some(r=>r.status==='unavailable')?'unavailable':!reports.length||reports.some(r=>r.status==='insufficient')?'insufficient':'no-match',findings};
  }
- const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,embedded:true,refillFor:id=>medicationRefill(ctx.data,id),inventoryFor:id=>agendaState(ctx.data).inventory.find(i=>i.medicationId===id),onInventory:(id,quantity,unit,reason)=>ctx.update(d=>updateInventory(d,id,quantity,unit as Unit,DEMO_NOW,reason)),onPharmacy:()=>ctx.go('commercial'),previewOnly:location.hostname.endsWith('.workers.dev')||location.hostname.endsWith('.pages.dev'),
+ const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,embedded:true,refillFor:id=>medicationRefill(ctx.data,id),inventoryFor:id=>agendaState(ctx.data).inventory.find(i=>i.medicationId===id),onInventory:(id,quantity,unit,reason)=>ctx.update(d=>updateInventory(d,id,quantity,unit as Unit,DEMO_NOW,reason)),onPharmacy:()=>ctx.go('commercial'),previewOnly:false,
  safetyAdapter:request=>handoff.scannerAdapter({candidate:request.candidate,medications:request.medications,historicalMedications:request.historicalMedications}),
  reviewSaved,
  onExplain:(raw,saved,all)=>{
