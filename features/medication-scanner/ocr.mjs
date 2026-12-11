@@ -58,9 +58,10 @@ async function readImage(worker,canvas,kind,signal){
   await pass(canvas,6);
   for(const mode of ['white','yellow','gray']){const converted=highContrast(canvas,mode);try{await pass(converted,11)}finally{converted.width=0;converted.height=0}}
   const initial=extractMedication(passes.filter(p=>p.confidence>=45).map(p=>({kind:'package',text:p.text,confidence:p.confidence})));
-  if(!initial.quantity||!initial.ingredients.length||initial.ingredients.some(i=>!i.strength)){
+  const corroborated=initial.ingredients.length&&initial.ingredients.every(i=>i.strength&&passes.filter(p=>p.confidence>=45&&extractMedication([{kind,text:p.text,confidence:p.confidence}]).ingredients.some(j=>j.name===i.name&&j.strength===i.strength&&j.unit===i.unit)).length>=2);
+  if(!initial.quantity||!corroborated){
    // Angled packaging: recover sloping, low-contrast print without guessing the label.
-   for(const [angle,channel,crop,psm] of [[22,'blue',true,6],[20,'red',false,11],[-22,'blue',true,6],[-20,'red',false,11]]){
+   for(const [angle,channel,crop,psm] of [[20,'blue',true,6],[16,'blue',true,6],[20,'red',false,11],[-20,'blue',true,6],[-16,'blue',true,6],[-20,'red',false,11]]){
     const converted=tiltedLabel(canvas,angle,channel,crop);try{await pass(converted,psm)}finally{converted.width=0;converted.height=0;}
    }
   }
