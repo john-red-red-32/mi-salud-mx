@@ -1,4 +1,7 @@
 import type {Store, Medication} from '../../contracts.js';
+import {confirmedDelivery} from '../profile/model.js';
+// Explicit local delivery access; never augment existing availability requests.
+export function confirmedPharmacyDelivery(data:Store,explicitConsent:boolean){return explicitConsent===true?confirmedDelivery(data):undefined;}
 export type Kind='pharmacy'|'lab'|'clinic';
 export type Scope='preference'|'availability'|'medication'|'lab'|'clinic'|'contact'|'appointment'|'marketing'|'refillMessages';
 export type Status='created'|'confirmed'|'submitted'|'accepted'|'completed'|'cancelled'|'expired';
