@@ -157,4 +157,9 @@ Información registrada por la paciente · Datos ficticios|Patient-recorded info
 ¿Qué medicamentos estoy tomando actualmente?|What medications am I currently taking?|Quels médicaments est-ce que je prends actuellement ?
 ¿Qué medicamentos tomaba antes?|What medications did I take before?|Quels médicaments prenais-je auparavant ?
 ¿Cuándo terminé este tratamiento?|When did I finish this treatment?|Quand ai-je terminé ce traitement ?
+Quién indicó el cambio|Who instructed the change|Qui a demandé le changement
+La paciente (por decisión propia)|Patient's own decision|Décision de la patiente
+Profesional de salud (según la paciente)|Healthcare professional (as reported by the patient)|Professionnel de santé (selon la patiente)
+No se encontró el tratamiento anterior.|Previous treatment not found.|Traitement précédent introuvable.
+El nuevo tratamiento no puede comenzar antes del cambio anterior.|The new treatment cannot begin before the previous change.|Le nouveau traitement ne peut pas commencer avant le changement précédent.
 `.trim();
