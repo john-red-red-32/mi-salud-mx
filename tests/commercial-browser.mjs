@@ -19,6 +19,26 @@ try{
   assert.ok(await page.locator('.pharmacy-preferred').evaluate(n=>getComputedStyle(n).borderTopWidth==='0px'));
   assert.ok(await page.locator('.pharmacy-refill h3').evaluate(n=>!getComputedStyle(n).fontFamily.startsWith('Georgia')));
   assert.ok(await page.locator('.pharmacy-service').first().evaluate(n=>Math.abs(n.getBoundingClientRect().top-n.nextElementSibling.getBoundingClientRect().top)<2));
+  await page.evaluate(()=>document.fonts.ready);
+  const geometry=await page.evaluate(()=>{
+   const rect=n=>n.getBoundingClientRect(),css=n=>getComputedStyle(n),errors=[];
+   const fail=(condition,message)=>{if(!condition)errors.push(message);};
+   for(const row of document.querySelectorAll('.pharmacy-identity,.pharmacy-med-header,.pharmacy-service')){
+    const chip=row.querySelector(':scope > .mi-icon-chip'),copy=row.querySelector(':scope > .pharmacy-identity-copy,:scope > .pharmacy-med-name,:scope > .pharmacy-service-title');
+    if(!chip||!copy)continue;const i=rect(chip),t=rect(copy),s=rect(chip.querySelector('svg'));
+    fail(i.right+5<=t.left,'icon overlaps title: '+row.className);
+    fail(i.width<=36&&i.height<=36&&s.width<=20&&s.height<=20,'oversized icon: '+row.className);
+    fail(s.left>=i.left&&s.right<=i.right&&s.top>=i.top&&s.bottom<=i.bottom,'svg outside chip: '+row.className);
+   }
+   for(const card of document.querySelectorAll('.pharmacy-preferred,.pharmacy-refill,.pharmacy-service')){
+    const a=rect(card);fail(parseFloat(css(card).paddingLeft)>=10,'card padding too small');
+    for(const child of card.children){const b=rect(child);fail(b.left>=a.left-1&&b.right<=a.right+1,'card content overflow '+child.className);}
+   }
+   const buttons=[...document.querySelectorAll('.pharmacy-actions>.button,.pharmacy-change')];
+   for(const b of buttons){const s=css(b);fail(parseFloat(s.paddingLeft)>=14&&parseFloat(s.paddingRight)>=14,'tight button padding');fail(rect(b).height>=44,'short button');}
+   for(const row of document.querySelectorAll('.pharmacy-actions')){const bs=[...row.children];for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=rect(bs[i]),b=rect(bs[j]);fail(a.right+9<=b.left||b.right+9<=a.left||a.bottom+9<=b.top||b.bottom+9<=a.top,'buttons crowded or overlapping');}}
+   return errors;
+  });assert.deepEqual(geometry,[]);
   await shot('es-default');
   await page.getByRole('button',{name:'Cambiar',exact:true}).click();
   await page.getByRole('dialog').getByRole('heading',{name:'Farmacia Nube Demo'}).waitFor();
