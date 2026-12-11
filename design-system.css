@@ -234,3 +234,6 @@ body{font-family:var(--mi-font-ui);font-size:var(--mi-copy-size);line-height:var
  .ms-shell .ms-alert{padding:13px}
 }
 @media(max-width:360px){.dash-welcome h1{font-size:29px}.dash-welcome .dash-kicker{font-size:9px}.dash-actions .button{font-size:11px}}
+
+/* Canonical tagline, directly beneath the personalised greeting. */
+.dash-welcome .dash-tagline{font-family:var(--mi-font-ui);font-size:14px;font-weight:400;line-height:1.5;color:var(--mi-muted);margin:5px 0 0}
