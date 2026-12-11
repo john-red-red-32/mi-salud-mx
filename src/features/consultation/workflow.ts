@@ -3,9 +3,7 @@ import {confirmedLabs} from '../records/service.js';
 import {status,statusLabel,repeats} from '../records/lab-experience.js';
 import {confirmed,medicationSchedule,state,DEMO_NOW} from '../appointments/service.js';
 import {wearableContext} from '../wearable/service.js';
-import {scannerRecords} from '../medications/index.js';
-import {toSafetyInput} from '../safety/adapter.js';
-import {safetyEngine} from '../../../features/medication-safety/core.mjs';
+import {medicationSafety} from '../safety/persistent.js';
 
 export type Step={tool:string;label:string;status:'ok'|'empty'|'error';count:number;ms:number;ids:string[]};
 export type SummarySection={id:string;title:string;lines:string[]};
@@ -27,7 +25,7 @@ export function buildConsultation(data:Store,clock:()=>number=()=>performance.no
  const lab=run('getConfirmedLaboratoryResults','Recuperar análisis confirmados',{read:()=>confirmedLabs(data).filter(x=>x.patientId===pid&&Number.isFinite(x.value)&&date(x.measuredAt)<=date(DEMO_NOW)),ids:x=>x.map(v=>v.id)})||[];
  const meds=run('getConfirmedMedications','Consultar medicamentos activos',{read:()=>data.medications.filter(x=>x.patientId===pid&&confirmed(x)),ids:x=>x.map(v=>v.id)})||[];
  const wear=run('getWearableObservations','Consultar actividad y sueño',{read:()=>wearableContext(data),ids:x=>x.wearables.records.map(v=>v.id)});
- const clinical=run('evaluateMedicationSafety','Revisar referencias de seguridad',{read:()=>{const routes=Object.fromEntries(scannerRecords(data).map(m=>[m.id,{form:m.form}]));return safetyEngine.evaluate(toSafetyInput({medications:meds,medicationContext:routes}));},ids:x=>x.findings.map(v=>v.id)});
+ const clinical=run('evaluateMedicationSafety','Revisar referencias de seguridad',{read:()=>medicationSafety(data),ids:x=>x.findings.map(v=>v.id)});
  const next=run('getRecordedFollowUps','Consultar seguimientos registrados',{read:()=>repeats(data),ids:x=>x.map(v=>v.id)})||[];
  const grouped=new Map<string,LabMeasurement[]>();for(const l of lab){const key=l.analyte+'|'+l.unit;grouped.set(key,[...(grouped.get(key)||[]),l]);}
  const latest=[...grouped.values()].map(rows=>rows.sort((x,y)=>x.measuredAt.localeCompare(y.measuredAt)).at(-1)!);
