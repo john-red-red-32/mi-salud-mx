@@ -7,5 +7,7 @@ type Request=Parameters<typeof safetyEngine.scannerAdapter>[0];
 export declare function createSafetyHandoff(engine:typeof safetyEngine,options:{patientId:string;fictional:boolean;history?:History|(()=>History|undefined);baseServices?:VoiceServices}):{
   scannerAdapter:(request:Request)=>ScannerResult|SafetyResult;
   open:(finding:Finding & {clinicalType?:string})=>{entry:{kind:"safety";id:string};services:VoiceServices}|null;
+  openReview:()=>{entry:{kind:"safety";id:string};services:VoiceServices}|null;
+  accept:(result:SafetyResult)=>void;
   clear:()=>void;
 };
