@@ -1,7 +1,7 @@
 name: Private voice deployed verification
 on:
   push:
-    branches: [feat/voice-final-activation]
+    branches: [feat/voice-judges-live]
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,4 +15,11 @@ jobs:
       - run: npm run check
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: node tests/voice-private-deployed.mjs
+      - run: node tests/voice-debug-deployed.mjs
+        env:
+          JUDGES_HOST: https://mi-salud-mx.pages.dev
+          LIVE_VOICE_TEST: ${{ contains(github.event.head_commit.message, '[live-voice-once]') && '1' || contains(github.event.head_commit.message, '[live-stt-once]') && 'stt' || contains(github.event.head_commit.message, '[live-tts-once]') && 'tts' || '' }}
+      - name: Verify repaired capture interactions on canonical hosted build (stub provider)
+        run: node tests/desktop-voice-regression.mjs
+        env:
+          VOICE_TEST_URL: https://mi-salud-mx.pages.dev

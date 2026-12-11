@@ -1,7 +1,20 @@
+export type ProfileLocale='es-MX'|'en-GB'|'fr-FR';
+export type ContactChannel='app'|'email'|'phone'|'whatsapp'|'sms';
+export interface PostalAddress {recipient:string;street:string;exterior:string;interior:string;colony:string;postalCode:string;municipality:string;city:string;region:string;country:string;directions:string;confirmedAt?:ISODate}
+export interface FiscalDetails {legalName:string;rfc:string;postalCode:string;regime:string;cfdiUse:string}
+export interface EmergencyContact {id:ID;name:string;relationship:string;mobile:string;alternative:string;email:string;primary:boolean}
+export interface HealthcareContact {id:ID;kind:'primary'|'specialist'|'lab'|'insurance';name:string;clinic:string;phone:string;membership:string}
+export interface PersonalProfile {
+ version:1; firstNames:string;surnames:string;preferredName:string;birthDate:string;photo?:string;genderIdentity:string;pronouns:string;
+ mobile:string;landline:string;email:string;contactMethod:ContactChannel;whatsapp:boolean;
+ delivery?:PostalAddress;billing:{useDelivery:boolean;address?:PostalAddress;fiscal?:FiscalDetails};
+ emergency:EmergencyContact[];healthcare:HealthcareContact[];communicationChannel:ContactChannel;repeatReminders:boolean;
+}
 export type ID = string;
 export type ISODate = string;
 export type Specialty = 'general'|'hematologia'|'gastroenterologia'|'endocrinologia'|'cardiologia'|'otra';
-export interface Patient {id:ID; name:string; locale:'es-MX'; fictional:true; researchInterestIds:ID[]}
+export interface CareContact {name:string;phone?:string;clinic?:string;fictional:true;source:'demo-fixture'|'patient-record'}
+export interface Patient {id:ID; name:string; locale:ProfileLocale; fictional:true; researchInterestIds:ID[];profile?:PersonalProfile;careTeam?:{doctor?:CareContact}}
 export interface Ingredient {name:string; strength:number; unit:string; confirmedAt:ISODate}
 export interface Medication {id:ID; patientId:ID; name:string; ingredients:Ingredient[]; status:'active'|'inactive'; schedule?:string}
 export interface MedicationScan {id:ID; candidates:{name:string; strength?:number; unit?:string}[]; status:'needs-confirmation'|'confirmed'}
@@ -17,7 +30,8 @@ export interface VoiceConversation {id:ID; patientId:ID; status:'idle'|'connecti
 export interface ResearchInterest {id:ID; patientId:ID; topic:string}
 export interface Publication {id:ID; interestId:ID; title:string; url:string; publishedAt:ISODate; source:string; summary?:string}
 export interface Referral {id:ID; label:string; partner:string; commercialDisclosure:string; optional:true; url?:string}
-export interface Store {patient:Patient; medications:Medication[]; labs:LabMeasurement[]; documents:MedicalDocument[]; appointments:Appointment[]; reminders:Reminder[]; wearable:WearableObservation[]; interests:ResearchInterest[]}
+export interface HealthObservation {id:ID;patientId:ID;date:ISODate;comment:string;topic?:string;severity?:number;medicationId?:ID;appointmentId?:ID;source:'patient-reported';fictional:true}
+export interface Store {patient:Patient; medications:Medication[]; labs:LabMeasurement[]; documents:MedicalDocument[]; appointments:Appointment[]; reminders:Reminder[]; wearable:WearableObservation[]; interests:ResearchInterest[];healthObservations?:HealthObservation[]}
 export interface Repository {mode:'mock'|'live'; read():Promise<Store>; save(data:Store):Promise<void>; reset():Promise<Store>}
 export interface MedicationService {scan(file:Blob):Promise<MedicationScan>; confirm(scan:MedicationScan, ingredients:Ingredient[]):Promise<Medication>}
 export interface SafetyService {evaluate(medications:readonly Medication[]):Promise<SafetyFinding[]>}

@@ -1,0 +1,38 @@
+name: Desktop voice regression
+on:
+  push:
+    branches: [fix/desktop-voice-regression]
+  pull_request:
+    branches: [feat/voice-judges-live]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Browser regression (synthetic input, mocked provider)
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/desktop-voice-regression.mjs
+      - name: Read-only hosted configuration evidence
+        run: |
+          for host in https://mi-salud-mx.pages.dev https://integration-deskathon-demo.mi-salud-mx.pages.dev; do
+            curl -fsSI "$host/" | grep -iE 'permissions-policy|content-security-policy|HTTP/'
+            curl -fsS "$host/build-info.json"
+            curl -fsS "$host/api/voice/capabilities"
+            echo
+          done
+      - name: Reproduce baseline lock on immutable hosted build
+        run: node tests/voice-hosted-baseline.mjs

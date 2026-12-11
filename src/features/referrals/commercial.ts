@@ -1,12 +1,15 @@
 import type {Store, Medication} from '../../contracts.js';
+import {confirmedDelivery} from '../profile/model.js';
+// Explicit local delivery access; never augment existing availability requests.
+export function confirmedPharmacyDelivery(data:Store,explicitConsent:boolean){return explicitConsent===true?confirmedDelivery(data):undefined;}
 export type Kind='pharmacy'|'lab'|'clinic';
 export type Scope='preference'|'availability'|'medication'|'lab'|'clinic'|'contact'|'appointment'|'marketing'|'refillMessages';
 export type Status='created'|'confirmed'|'submitted'|'accepted'|'completed'|'cancelled'|'expired';
-export type Partner={id:string;name:string;kind:Kind;area:string;hours:string;access:string;services:{id:string;label:string;price:number;bookingUrl?:string;paymentUrl?:string}[];options:string[];commercial:boolean};
+export type Partner={id:string;name:string;kind:Kind;area:string;hours:string;demoPhone?:string;access:string;services:{id:string;label:string;price:number;bookingUrl?:string;paymentUrl?:string}[];options:string[];commercial:boolean};
 export const disclosure='Mi Salud puede recibir una comisión si contratas este servicio a través de nuestra plataforma. Esta relación comercial no influye en tus alertas de medicamentos ni en la interpretación de tu información médica. Puedes elegir otro proveedor o continuar utilizando Mi Salud sin contratar este servicio.';
 export const partners:Partner[]=[
-{id:'p1',name:'Farmacia Brisa Demo',kind:'pharmacy',area:'Chapalita',hours:'08:00–20:00',access:'Entrada sin escalones (ficticia)',services:[{id:'availability',label:'Consulta de disponibilidad',price:0}],options:['Recoger en sucursal','Entrega sujeta a validación'],commercial:true},
-{id:'p2',name:'Farmacia Nube Demo',kind:'pharmacy',area:'Centro',hours:'09:00–19:00',access:'Acceso a nivel de calle (ficticio)',services:[{id:'availability',label:'Consulta de disponibilidad',price:0}],options:['Recoger en sucursal'],commercial:false},
+{id:'p1',name:'Farmacia Brisa Demo',demoPhone:'33 0000 0001',kind:'pharmacy',area:'Chapalita',hours:'08:00–20:00',access:'Entrada sin escalones (ficticia)',services:[{id:'availability',label:'Consulta de disponibilidad',price:0}],options:['Recoger en sucursal','Entrega sujeta a validación'],commercial:true},
+{id:'p2',name:'Farmacia Nube Demo',demoPhone:'33 0000 0002',kind:'pharmacy',area:'Centro',hours:'09:00–19:00',access:'Acceso a nivel de calle (ficticio)',services:[{id:'availability',label:'Consulta de disponibilidad',price:0}],options:['Recoger en sucursal'],commercial:false},
 {id:'l1',name:'Laboratorio Lucero Demo',kind:'lab',area:'Americana',hours:'07:00–14:00',access:'Acceso sin escalones (ficticio)',services:[{id:'bh',label:'Biometría hemática',price:240},{id:'ferritin',label:'Ferritina',price:280},{id:'qs',label:'Química sanguínea',price:390},{id:'pt',label:'Perfil tiroideo',price:690},{id:'pl',label:'Perfil de lípidos',price:320}],options:['Toma en sucursal','Resultados digitales','Disponibilidad de ejemplo: martes'],commercial:true},
 {id:'l2',name:'Laboratorio Horizonte Demo',kind:'lab',area:'Centro',hours:'08:00–15:00',access:'Acceso a nivel de calle (ficticio)',services:[{id:'bh',label:'Biometría hemática',price:210},{id:'ferritin',label:'Ferritina',price:260},{id:'eg',label:'Estudios generales',price:350}],options:['Toma en sucursal','Resultados digitales','Disponibilidad de ejemplo: jueves'],commercial:false},
 {id:'c1',name:'Clínica Jacaranda Demo',kind:'clinic',area:'Zapopan',hours:'09:00–18:00',access:'Elevador (ficticio)',services:['Medicina general','Medicina interna','Cardiología','Endocrinología'].map((label,i)=>({id:'c'+i,label,price:500+i*100})),options:['Presencial','Virtual','Disponibilidad de ejemplo: miércoles'],commercial:true},
