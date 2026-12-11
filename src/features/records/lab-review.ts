@@ -47,7 +47,11 @@ export type LabReview={name:string;items:ReviewItem[];priorities:ReviewItem[];pa
 export function buildLabReview(data:Store,l:Locale='es-MX',asOf=today):LabReview{
  const t=(es:string,en:string,fr:string)=>local(l,es,en,fr),name=displayName(data.patient);
  const items=data.patient.fictional?groups(data).map(reviewItem):[];
- const priorities=items.filter(i=>i.score>0).sort((a,b)=>b.score-a.score||a.group.name.localeCompare(b.group.name,'es-MX')).slice(0,4);
+ const priorities=items.filter(i=>i.score>0).sort((a,b)=>{
+ const ab=Number(outside(b.group.status))-Number(outside(a.group.status));if(ab)return ab;
+ const ad=a.group.repeat?.requestedBy==='clinician'?a.group.repeat.due:'9999-12-31',bd=b.group.repeat?.requestedBy==='clinician'?b.group.repeat.due:'9999-12-31';
+ return ad.localeCompare(bd)||b.score-a.score||a.group.name.localeCompare(b.group.name,'es-MX');
+ }).slice(0,4);
  const focus=[...new Set((priorities.length?priorities:items.slice(0,4)).map(i=>i.group.name))];
  const since=new Date(Date.parse(asOf+'T12:00:00Z')-90*86400000).toISOString().slice(0,10);
  const fatigueIds=[...observations(data,{topic:'fatigue',from:since,to:asOf}).filter(x=>x.topic==='fatigue').map(x=>x.id),...diary(data).filter(x=>x.note==='tired'&&x.date>=since&&x.date<=asOf).map(x=>x.id)];
@@ -67,7 +71,7 @@ export function buildLabReview(data:Store,l:Locale='es-MX',asOf=today):LabReview
  const unknown=items.filter(i=>i.group.status==='unknown').length;
  if(unknown)parts.push(t('Hay resultados sin intervalo registrado; no puedo clasificarlos.','Some results have no recorded reference interval; I cannot classify them.','Certains résultats n’ont pas d’intervalle enregistré ; je ne peux pas les classer.'));
  if(items.every(i=>i.history.length<2))parts.push(t('Aún no hay mediciones previas comparables.','There are no comparable earlier measurements yet.','Il n’y a pas encore de mesures antérieures comparables.'));
- if(fatigueIds.length&&concerns.some(i=>i.group.name==='Hemoglobina'))parts.push(t('También anotaste cansancio en tu diario; puedes comentar ambas observaciones con tu médico, sin asumir una causa.','You also recorded fatigue in your diary; you can discuss both observations with your doctor without assuming a cause.','Vous avez aussi noté de la fatigue dans votre journal ; vous pouvez en parler avec votre médecin sans supposer de cause.'));
+ if(fatigueIds.length&&items.some(i=>i.group.name==='Hemoglobina'&&outside(i.group.status)))parts.push(t('También anotaste cansancio en tu diario; puedes comentar ambas observaciones con tu médico, sin asumir una causa.','You also recorded fatigue in your diary; you can discuss both observations with your doctor without assuming a cause.','Vous avez aussi noté de la fatigue dans votre journal ; vous pouvez en parler avec votre médecin sans supposer de cause.'));
  if(followups.length){const r=followups[0];parts.push(t('Tienes un seguimiento registrado de '+localizedLab(r.analyte,l)+' para el '+day(r.due,l)+'.','A follow-up for '+localizedLab(r.analyte,l)+' is recorded for '+day(r.due,l)+'.','Un suivi de '+localizedLab(r.analyte,l)+' est enregistré pour le '+day(r.due,l)+'.'));}
  if(!concerns.length&&!returned.length&&!within.length&&!unknown)parts.push(t('Podemos revisar lo que tienes registrado.','We can review what is recorded.','Nous pouvons examiner les données enregistrées.'));
  parts.push(t('Los análisis no definen por sí solos tu salud.','Blood tests alone do not define your health.','Les analyses ne définissent pas à elles seules votre santé.'));
