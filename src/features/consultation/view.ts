@@ -14,5 +14,5 @@ export function openConsultation(ctx:FeatureContext,auto=false){const body=el('d
  stage.append(controls,feedback,timeline,paper);
  }
  function execute(){run.disabled=true;stage.dataset.state='loading';stage.replaceChildren(el('div','consult-loading',el('span','consult-spinner'),el('p','','Consultando tus registros…')));window.setTimeout(()=>{if(!body.isConnected)return;try{show(buildConsultation(ctx.data));}catch{stage.dataset.state='error';stage.replaceChildren(alert('No pudimos preparar el resumen. Intenta de nuevo.','warning'));}finally{run.disabled=false;run.textContent='Volver a preparar';}},0);}
- body.append(prompt,run,prior?button('Ver último resumen guardado',()=>show(prior),'button secondary'):null,stage);modal('Preparar mi consulta',body,'appointments');if(auto)execute();
+ body.append(prompt,run);if(prior)body.append(button('Ver último resumen guardado',()=>show(prior),'button secondary'));body.append(stage);modal('Preparar mi consulta',body,'appointments');if(auto)execute();
 }
