@@ -18,10 +18,10 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
   const wrap=el('label',undefined,'ms-field');wrap.append(el('span',label));
   const input=el(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.value=draft[k]??'';
   if(['quantity','remaining','dailyUse'].includes(k))input.inputMode='decimal';
-  input.addEventListener('input',()=>{draft[k]=input.value;invalidate(['brand','generic','form'].includes(k))});wrap.append(input);parent.append(wrap);return input;
+  input.addEventListener('input',()=>{draft[k]=input.value;if(['dose','frequency','duration','prescribedInstructions','schedule','prescriber'].includes(k)){draft.instructionsConfirmed=false;const box=shell.querySelector('#ms-instructions-confirm');if(box)box.checked=false;}invalidate(['brand','generic','form','route'].includes(k))});wrap.append(input);parent.append(wrap);return input;
  }
  function reviewRequired(){return ['taking','pending-clarification'].includes(C.status(draft))&&(!original||!C.sameIdentity(original,draft)||C.status(original)!==C.status(draft))}
- function canSave(){return checked&&!busy&&(!reviewRequired()||!!result)}
+ function canSave(){return checked&&!busy&&(!reviewRequired()||!!result)&&(draft.source!=='extracted'||draft.instructionsConfirmed||!(draft.dose||draft.frequency||draft.prescribedInstructions||draft.duration||draft.schedule))}
  function syncButtons(){const sb=shell.querySelector('#ms-save');if(sb)sb.disabled=!canSave();const check=shell.querySelector('#ms-check');if(check){check.disabled=!checked||busy;check.textContent='Revisar seguridad'}}
  function invalidate(ingredient=true){warningPopup=false;result=null;epoch++;busy=false;const panel=shell.querySelector('.ms-result');if(panel)panel.replaceChildren();if(ingredient){checked=false;const cb=shell.querySelector('#ms-confirm');if(cb)cb.checked=false;}syncButtons()}
  function openRecord(d,mode){reset();original=JSON.parse(JSON.stringify(d));draft=JSON.parse(JSON.stringify(d));checked=d.confirmed===true;historyCorrection=mode==='correction';view=mode==='history'||mode==='detail'?'history':'edit';render()}

@@ -25,7 +25,7 @@ export function extractMedication(pages){
  const duration=one(directions.flatMap(l=>[l.match(/\bdurante\s+\d+\s+(?:d[ií]as?|semanas?|meses?)\b/i)?.[0]]),'Duración');
  const route=one(ls.flatMap(l=>[l.match(/\b(?:v[ií]a|route)\s*[:\-]?\s*(oral|intramuscular|intravenosa|t[oó]pica|subcut[aá]nea|inhalatoria)\b/i)?.[1]]),'Vía');
  const quantity=one(ls.flatMap(l=>[l.match(/\b(\d+)\s+(?:tabletas?|tablets?|c[aá]psulas?|capsules?)\b/i)?.[1]]),'Cantidad del envase');
- const brand=one(ls.flatMap(l=>[l.match(/^(?:marca|nombre comercial|brand)\s*:\s*(.{2,60})$/i)?.[1]]),'Marca');
+ const brand=one(ls.flatMap(l=>[l.match(/^(?:marca|nombre comercial|brand)\s*:\s*(.{2,60})$/i)?.[1],l.match(/\b(Panadol|Tempra|Advil|Motrin|Tylenol|Glucophage|Augmentin)\b/i)?.[1]]),'Marca');
  const manufacturer=one(ls.flatMap(l=>[l.match(/^(?:fabricado por|fabricante|manufactured by|laboratorio)\s*[:\-]?\s*(.{2,80})$/i)?.[1]]),'Fabricante');
  const expiry=one(ls.flatMap(l=>{const m=l.match(/(?:cad(?:ucidad)?|exp(?:iry)?)\.?\s*[:\-]?\s*(0[1-9]|1[0-2])[\/\-](20\d{2})/i);return m?[m[2]+'-'+m[1]]:[];}),'Caducidad');
  const batch=one(ls.flatMap(l=>[l.match(/\b(?:lote|batch|lot)\s*[:\-]\s*([A-Z0-9-]{3,30})/i)?.[1]]),'Lote');
