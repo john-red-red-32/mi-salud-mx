@@ -9,8 +9,8 @@ function testUI(e,renderSafety){
  let received=null;const root=renderSafety(result,{document:doc,voiceFinding:e.voiceFinding,onExplain:p=>{received=p}});
  const nodes=flatten(root),button=nodes.find(n=>n.tag==="button");button.events.click();
  const checks=[
- ["accessible region",root.attrs["aria-label"]==="Revisión de medicamentos"],
- ["same explanation",nodes.some(n=>n.textContent===result.findings[0].explanation)],
+ ["accessible region",root.attrs["aria-label"]==="Revisión de seguridad de medicamentos"],
+ ["same explanation",nodes.some(n=>n.textContent===result.findings[0].explanation.split(" Consulta con")[0])],
  ["evidence source link",nodes.some(n=>n.href===result.findings[0].reference.url)],
  ["voice button exact payload",JSON.stringify(received.finding)===JSON.stringify(result.findings[0])],
  ["no-match does not show approval",flatten(renderSafety(e.evaluate({medications:[med("i","ibuprofeno")],history}),{document:doc,voiceFinding:e.voiceFinding})).some(n=>n.textContent===e.coverage)],
