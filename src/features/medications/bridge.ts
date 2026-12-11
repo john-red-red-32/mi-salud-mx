@@ -1,7 +1,7 @@
 import type {Store,Medication} from '../../contracts.js';
 import type {FeatureView} from '../shared.js';
 import {el,button,alert} from '../../ui.js';
-import {mountMedicationScanner,type ScannerRecord,type TreatmentStatus,type TreatmentHistory} from '../../../features/medication-scanner/ui.mjs';
+import {mountMedicationScanner,type ScannerRecord,type TreatmentHistory} from '../../../features/medication-scanner/ui.mjs';
 import {safetyHistory} from '../safety/history.js';
 import {safetyEngine,type Finding} from '../../../features/medication-safety/core.mjs';
 import {createSafetyHandoff} from '../../../features/medication-safety/handoff.mjs';
