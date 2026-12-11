@@ -4,12 +4,14 @@ import {wearableContext,consultationText,voiceAnswer} from '../wearable/service.
 import {confirmedLabs} from '../records/service.js';
 import {researchRead} from '../research/integration.js';
 import {refill,DEMO_NOW} from '../appointments/service.js';
+import {readTreatmentHistory} from '../medications/history.js';
 // The integrated view reads the shared Store and real feature services. No fallback to a cached clinical finding.
 export function integratedVoiceServices(data:Store):Services{
  const base=makeDemoServices(data);
  const source='Expediente confirmado y Samsung Health simulado · datos ficticios';
  return {read(tool:Tool,id?:string):Result{
   if(!data.patient.fictional||data.patient.id!=='mariana-demo')return noData('unavailable');
+  if(tool==='getMedicationDetails'&&id?.startsWith('history'))return readTreatmentHistory(data,id);
   if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion')return noData();
   if(tool==='getResearchInterests')return researchRead(data,id?'getResearchPublication':tool,id);
   if(tool==='getRefillEstimate'){
