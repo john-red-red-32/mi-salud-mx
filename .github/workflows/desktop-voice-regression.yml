@@ -34,3 +34,5 @@ jobs:
             curl -fsS "$host/api/voice/capabilities"
             echo
           done
+      - name: Reproduce baseline lock on immutable hosted build
+        run: node tests/voice-hosted-baseline.mjs
