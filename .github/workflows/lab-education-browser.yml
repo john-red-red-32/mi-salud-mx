@@ -1,7 +1,7 @@
 name: Educational lab detail verification
 on:
   push:
-    branches: [feat/lab-education, integration/deskathon-demo]
+    branches: [feat/lab-education, fix/lab-education-hosted-check, integration/deskathon-demo]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node tests/lab-education-browser.mjs
       - name: Hosted production browser verification
-        if: github.ref == 'refs/heads/integration/deskathon-demo'
+        if: github.ref == 'refs/heads/integration/deskathon-demo' || github.ref == 'refs/heads/fix/lab-education-hosted-check'
         env:
           DESKATHON_URL: https://mi-salud-mx.pages.dev/
         run: |
