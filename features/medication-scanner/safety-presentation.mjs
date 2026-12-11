@@ -16,7 +16,7 @@ export function openSafetyWarning(root,findings,{onTalk,onClose,medication='',on
  const previous=document.activeElement;let overlay=null,closed=false;const dismiss=()=>{if(closed)return;closed=true;try{if(d.open&&typeof d.close==='function')d.close()}catch{}d.removeAttribute('open');d.remove();overlay?.remove();onClose?.();if(previous?.isConnected)previous.focus?.({preventScroll:true})};
  const x=button('×',dismiss,'ms-warning-close');x.setAttribute('aria-label','Cerrar alerta');
  const emblem=el('div','⚠','ms-warning-emblem');emblem.setAttribute('aria-hidden','true');
- d.append(x,emblem,el('h2','Alerta de seguridad','ms-warning-title'),el('p','Encontramos información importante sobre este medicamento.','ms-warning-intro'));
+ const header=el('div',undefined,'mi-popup-header ms-popup-header');header.append(x);d.append(header,emblem,el('h2','Alerta de seguridad','ms-warning-title'),el('p','Encontramos información importante sobre este medicamento.','ms-warning-intro'));
  if(medication)d.append(el('p',medication,'ms-warning-medication'));
  const refs=el('details',undefined,'ms-warning-references');refs.append(el('summary','Consultar referencias clínicas'));
  const questions=el('div',undefined,'ms-warning-questions');questions.hidden=true;questions.append(el('h3','Pregunta para tu médico o farmacéutico'));
