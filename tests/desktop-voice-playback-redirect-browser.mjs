@@ -58,6 +58,11 @@ try{
   await page.getByRole('button',{name:'Enviar',exact:true}).click();
   await page.locator('.msv-replay').first().waitFor();
   await page.locator('.msv-replay').first().click();
+  // The microphone-free text entry deliberately does not grant external audio consent.
+  // Explicitly accept the application's actual TTS privacy prompt before attempting speech.
+  const consent=page.getByRole('dialog');
+  await consent.getByRole('button',{name:'Aceptar',exact:true}).waitFor({timeout:8000});
+  await consent.getByRole('button',{name:'Aceptar',exact:true}).click();
   await page.getByText('Reproduciendo con la voz del dispositivo · no ElevenLabs').waitFor({timeout:10000});
   const fallback=page.getByRole('button',{name:'Escuchar con la voz del dispositivo'});
   assert.ok(await fallback.isVisible(),'device speech recovery button must be visible');
