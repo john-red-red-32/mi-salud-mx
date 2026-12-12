@@ -44,7 +44,7 @@ export function combinedRequest(input:string,focus?:ConversationFocus):'fatigue'
  return null;
 }
 function resultStatus(g:LabGroup,l:Language){const t=translator(l);return g.status==='low'?t('bajo','low','bas'):g.status==='high'?t('alto','high','élevé'):g.status==='within'?t('en rango','within range','dans la norme'):t('sin intervalo confirmado','without confirmed range','sans intervalle confirmé');}
-function fatigueReply(input:string,svc:Services,data:Store,l:Language):ClinicalReply{
+function fatigueReply(svc:Services,data:Store,l:Language):ClinicalReply{
  const t=translator(l);
  svc.read('getContextualInsight');
  const all=groups(data);
@@ -107,7 +107,7 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
   if(contextual?.contextEvidence){
    const e=contextual.contextEvidence;
    const r=e.hematocrit;
-   if(r&&e.percentBelow!==null)cards.push({kind:'other',card:{title:t('Datos observados de sueño y sangre','Observed sleep and blood data','Données observées : sommeil et sang'),body:t('Tiempo registrado de SpO₂ bajo 90%: ','Recorded time with SpO₂ below 90%: ','Temps enregistré avec SpO₂ sous 90 % : ')+numberLabel(Math.round(e.percentBelow*10)/10,l)+'%; '+t('ronquidos: ','snoring: ','ronflements : ')+e.snoringNights+'/'+e.snoringObservedNights+'; '+t('hematocrito: ','haematocrit: ','hématocrite : ')+numberLabel(r.value,l)+r.unit+'. '+t('Los registros no confirman apnea del sueño.','These records do not establish sleep apnoea.','Ces données ne confirment pas une apnée du sommeil.'),localized:true,route:'wearable'}});
+   if(r&&e.percentBelow!==null)cards.push({kind:'other',card:{title:t('Datos observados de sueño y sangre','Observed sleep and blood data','Données observées : sommeil et sang'),body:t('Tiempo registrado de SpO₂ bajo 90%: ','Recorded time with SpO₂ below 90%: ','Temps enregistré avec SpO₂ sous 90 % : ')+numberLabel(Math.round(e.percentBelow*10)/10,l)+'%; '+t('ronquidos: ','snoring: ','ronflements : ')+e.snoringNights+'/'+e.snoringObservedNights+'; '+t('hematocrito: ','haematocrit: ','hématocrite : ')+numberLabel(r.value,l)+'%.'+' '+t('Los registros no confirman apnea del sueño.','These records do not establish sleep apnoea.','Ces données ne confirment pas une apnée du sommeil.'),localized:true,route:'wearable'}});
   }
  }
  const risk=findings.some(x=>x.finding.type==='interaction'||x.finding.type==='contraindication'||x.finding.type==='contextual');
@@ -119,6 +119,6 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
 export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus):ClinicalReply|null{
  const kind=combinedRequest(input,focus);
  if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l,focus):null;}
- if(kind==='fatigue')return fatigueReply(input,svc,data,l);
+ if(kind==='fatigue')return fatigueReply(svc,data,l);
  return null;
 }
