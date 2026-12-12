@@ -63,11 +63,13 @@ try{
   const consent=page.getByRole('dialog');
   await consent.getByRole('button',{name:'Aceptar',exact:true}).waitFor({timeout:8000});
   await consent.getByRole('button',{name:'Aceptar',exact:true}).click();
-  await page.getByText('Reproduciendo con la voz del dispositivo · no ElevenLabs').waitFor({timeout:10000});
+  await page.getByText('ElevenLabs no pudo generar más audio por ahora. Si quieres, puedes usar la voz del dispositivo.').waitFor({timeout:10000});
   const fallback=page.getByRole('button',{name:'Escuchar con la voz del dispositivo'});
-  assert.ok(await fallback.isVisible(),'device speech recovery button must be visible');
-  assert.equal(speaks,1,'the first provider request detects the capped demo');
-  assert.ok((await page.evaluate(()=>window.__deviceSays)).length>0,'browser speech synthesizer called automatically');
+  assert.ok(await fallback.isVisible(),'device voice must remain an explicit recovery choice');
+  assert.equal(speaks,1,'the capped provider is attempted once');
+  assert.equal((await page.evaluate(()=>window.__deviceSays)).length,0,'never surprise the user with a Microsoft system voice');
+  await fallback.click();
+  await page.getByText('Reproduciendo con la voz del dispositivo · no ElevenLabs').waitFor({timeout:10000});
   const firstVoice=await page.evaluate(()=>window.__deviceSays[0]);
   assert.equal(firstVoice.lang,'es-MX');
   assert.ok(firstVoice.text.length>0);
@@ -76,8 +78,11 @@ try{
   await page.getByRole('button',{name:'Enviar',exact:true}).click();
   await page.locator('.msv-replay').nth(1).waitFor();
   await page.locator('.msv-replay').nth(1).click();
+  await page.getByText('ElevenLabs alcanzó el límite temporal. Puedes escuchar con la voz del dispositivo si tú lo eliges.').waitFor({timeout:10000});
+  assert.equal(speaks,1,'remember provider limit for this tab without repeatedly charging');
+  assert.equal((await page.evaluate(()=>window.__deviceSays)).length,1,'no automatic system narration on subsequent messages');
+  await fallback.click();
   await page.waitForFunction(()=>window.__deviceSays.length>1);
-  assert.equal(speaks,1,'cached quota status: further replies use native voice without provider calls');
   assert.ok((await page.evaluate(()=>window.__deviceSays)).length>=2);
   assert.ok(await page.evaluate(()=>document.scrollingElement.scrollHeight>innerHeight),'conversation remains naturally scrollable');
 
