@@ -50,7 +50,14 @@ export function answerLabs(q:Query,data:Store,svc:Services,l:Language){const t=t
  const when=dateLabel(last.measuredAt,l);
  let part=t(label+': el '+when+', '+value(last)+', '+classification+'.',label+': on '+when+', '+value(last)+', '+classification+'.',label+' : le '+when+', '+value(last)+', '+classification+'.');
  if(q.previous){part=prior?t(label+': antes, el '+dateLabel(prior.measuredAt,l)+', tenías '+value(prior)+'. El último resultado fue '+value(last)+' ('+when+').',label+': the previous result on '+dateLabel(prior.measuredAt,l)+' was '+value(prior)+'. Latest: '+value(last)+' ('+when+').',label+' : le résultat précédent du '+dateLabel(prior.measuredAt,l)+' était de '+value(prior)+'. Dernier : '+value(last)+' ('+when+').'):t(label+': solo encuentro un resultado, del '+when+'.',label+': I found only one result, on '+when+'.',label+' : je ne trouve qu’un résultat, du '+when+'.');}
- else if(q.trend&&rows.length>1)part+=t(' Cambió de '+value(first)+' a '+value(last)+'.',' It changed from '+value(first)+' to '+value(last)+'.',' La valeur est passée de '+value(first)+' à '+value(last)+'.');
+ else if(q.trend&&rows.length>1){
+  const difference=last.value-first.value,delta=numberLabel(Math.abs(difference),l)+' '+last.unit;
+  const motion=difference>0?t('subió','increased','a augmenté'):difference<0?t('bajó','decreased','a diminué'):t('se mantuvo igual','stayed unchanged','est restée stable');
+  part+=t(' Del primero al último resultado, ',' From the first to the latest result, ',' Du premier au dernier résultat, ')+label+' '+motion+(difference?' '+delta:'')+' ('+value(first)+' → '+value(last)+').';
+ }
+ else if(q.trend)part+=' '+t('Solo hay una medición confirmada para esta comparación.','Only one confirmed measurement is available for comparison.','Une seule mesure confirmée est disponible pour cette comparaison.');
+ if(q.trend&&name==='Hemoglobina')part+=' '+t('La hemoglobina transporta oxígeno en los glóbulos rojos.','Haemoglobin carries oxygen in red blood cells.','L’hémoglobine transporte l’oxygène dans les globules rouges.');
+ if(q.trend&&name==='Ferritina')part+=' '+t('La ferritina ayuda a estimar las reservas de hierro.','Ferritin helps assess stored iron.','La ferritine permet d’évaluer les réserves en fer.');
  if(edu){const e=edu;part+=' '+e.definition+' '+e.meaning;cards.push({kind:'other',card:{title:e.heading,body:e.meaning,source:e.source?'MedlinePlus · '+e.checkedAt:undefined,url:e.source}});}
  if(nameLimit<=4)parts.push(part);cards.push(groupCards(g,data,q.from));found.push(name);}
  }

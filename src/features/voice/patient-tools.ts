@@ -23,6 +23,20 @@ export function adverseInfo(d:Store,topic:string){const rows=medRecords(d).filte
 function filterDiary(id?:string):DiaryFilter{if(!id)return {};try{const x=JSON.parse(id) as DiaryFilter;const date=(v:unknown)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;return {topic:typeof x.topic==='string'?x.topic.slice(0,80):undefined,from:date(x.from),to:date(x.to),limit:Math.min(20,Math.max(1,Number(x.limit)||8))};}catch{return {topic:'__invalid__'};}}
 export function patientRead(d:Store,tool:Tool,id?:string):Result|undefined{if(!own(d))return noData('unavailable');
  if(tool==='getCurrentMedications'||tool==='getMedicationDetails'&&!id?.startsWith('history')){let rows=medRecords(d);if(tool==='getCurrentMedications')rows=rows.filter(m=>m.status==='taking');else if(id&&id!=='all')rows=rows.filter(m=>m.id===id);if(!rows.length)return noData();return {status:'ok',text:rows.map(m=>m.name+' · '+m.ingredients.map(i=>i.name+' '+i.strength+' '+i.unit).join(', ')).join('\n'),data:rows};}
+ // Ephemeral safety review for a proposed medicine. It is never written to Store.
+ if(tool==='getMedicationSafetyFinding'&&id?.startsWith('proposed:')){
+  const parts=id.split(':');if(parts.length!==4)return noData('unsupported');
+  const [,ingredient,rawStrength,form]=parts;
+  const strength=Number(rawStrength);
+  if(!['ibuprofen','diazepam'].includes(ingredient)||!Number.isFinite(strength)||strength<=0||strength>1000||form!=='tablet')return noData('unsupported');
+  const active=medRecords(d).filter(m=>m.status==='taking');
+  const current=active.map(m=>({id:m.id,brand:m.name,form:m.form,confirmed:!!m.confirmedAt,ingredients:m.ingredients}));
+  const proposed={id:'voice-proposed-'+ingredient,brand:ingredient,route:'oral',form:'tableta',treatmentStatus:'proposed',confirmed:true,ingredients:[{name:ingredient,strength:String(strength),unit:'mg',confirmed:true}]};
+  const evaluated=safetyEngine.evaluate({medications:[...current,proposed],history:safetyHistory(d)});
+  if(evaluated.status==='unavailable')return noData('unavailable');
+  const findings=evaluated.findings.filter(x=>x.reference&&x.medications.some(m=>m.id===proposed.id)).map(finding=>({finding,scope:'proposed' as const}));
+  return {status:'ok',text:evaluated.message,data:{findings,active,pending:[],proposed:{ingredient,strength,form:'tablet'},status:evaluated.status,limitation:evaluated.limitation}};
+ }
  if(tool==='getMedicationSafetyFinding'||tool==='preparePharmacistQuestion'){const review=patientSafety(d);if(review.current.status==='unavailable')return noData('unavailable');if(id&&id!=='all'){const selected=review.findings.filter(x=>x.finding.id===id);if(!selected.length)return noData();return {status:'ok',text:selected.map(x=>x.finding.explanation).join(' '),data:{...review,findings:selected}};}return {status:'ok',text:review.current.message,data:review};}
  if(tool==='getMedicationInformation'){const info=adverseInfo(d,id||'fatigue');return {status:'ok',text:'Información de fichas verificadas; cobertura limitada.',data:info};}
  if(tool==='getHealthObservations'){const rows=observations(d,filterDiary(id));return rows.length?{status:'ok',text:rows.map(x=>x.date+' · '+x.comment).join('\n'),data:rows}:noData();}
