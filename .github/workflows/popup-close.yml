@@ -1,0 +1,27 @@
+name: Sticky popup close browser verification
+on:
+  push:
+    branches: [fix/popup-close-final, integration/deskathon-demo]
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts && npm run check
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - run: |
+          node scripts/serve.mjs &
+          sleep 3
+          node tests/popup-close-browser.mjs
+      - if: github.ref_name == 'integration/deskathon-demo'
+        env:
+          DESKATHON_URL: https://mi-salud-mx.pages.dev/
+        run: |
+          for i in {1..40}; do
+            if curl -fsS "${DESKATHON_URL}build-info.json" | grep -F "$GITHUB_SHA"; then node tests/popup-close-browser.mjs; exit $?; fi
+            sleep 5
+          done
+          exit 1
