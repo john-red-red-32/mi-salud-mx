@@ -86,9 +86,11 @@ function fatigueReply(input:string,svc:Services,data:Store,l:Language):ClinicalR
  const doctor=contactCard(svc,'doctor');if(doctor&&cards.length<4)cards.push(doctor);
  return {text:t('Revisé tus resultados y tus registros de sueño. ','I reviewed your blood tests and sleep records. ','J’ai consulté vos analyses et vos données de sommeil. ')+parts.join(' '),after:t('Son datos de seguimiento, no un diagnóstico ni una explicación definitiva del cansancio. ¿Quieres que prepare un resumen para tu próxima consulta?','These are observations, not a diagnosis or a proven cause of tiredness. Shall I prepare a consultation summary?','Ces observations ne sont ni un diagnostic ni une cause prouvée de fatigue. Voulez-vous un résumé pour votre consultation ?'),cards:cards.slice(0,4),pending:'summary',urgent:false,context:{domain:'fatigue',language:l,...(latest?{observationDate:latest.date}:{})}};
 }
-function proposalReply(m:ProposedMedication,svc:Services,l:Language):ClinicalReply{
+function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:ConversationFocus):ClinicalReply{
+ const tracked=[...(focus?.proposedMedications||[]),m].filter((v,i,arr)=>arr.findLastIndex(x=>x.ingredient===v.ingredient)===i).slice(-5);
+ const state:ConversationFocus={domain:'safety',language:l,proposedMedication:m,proposedMedications:tracked};
  const t=translator(l),named=m.ingredient==='ibuprofen'?t('ibuprofeno','ibuprofen','ibuprofène'):t('diazepam','diazepam','diazépam');
- if(!m.strength)return {text:t('Para revisar esta nueva receta, confirma el principio activo y la concentración en mg de la caja. Todavía no la agregué a tus tratamientos.','Please confirm the active ingredient and strength in mg on the package before I review this proposed medicine. It has not been added to your current treatments.','Confirmez le principe actif et le dosage en mg sur la boîte avant l’évaluation. Aucun traitement n’a été ajouté.'),after:'',cards:[],pending:null,urgent:false,context:{domain:'safety',language:l,proposedMedication:m}};
+ if(!m.strength)return {text:t('Para revisar esta nueva receta, confirma el principio activo y la concentración en mg de la caja. Todavía no la agregué a tus tratamientos.','Please confirm the active ingredient and strength in mg on the package before I review this proposed medicine. It has not been added to your current treatments.','Confirmez le principe actif et le dosage en mg sur la boîte avant l’évaluation. Aucun traitement n’a été ajouté.'),after:'',cards:[],pending:null,urgent:false,context:state};
  const result=svc.read('getMedicationSafetyFinding','proposed:'+m.ingredient+':'+m.strength+':tablet');
  type Review={findings:{finding:Finding;scope:'proposed'}[];status:string;limitation:string};
  const review=result.status==='ok'?result.data as Review|undefined:undefined;
@@ -116,7 +118,7 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language):ClinicalRep
 }
 export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus):ClinicalReply|null{
  const kind=combinedRequest(input,focus);
- if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l):null;}
+ if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l,focus):null;}
  if(kind==='fatigue')return fatigueReply(input,svc,data,l);
  return null;
 }
