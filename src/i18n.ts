@@ -31,6 +31,7 @@ export function translate(source:string,l:Locale=locale):string{
  const raw=source.trim(),pad=source.slice(0,source.indexOf(raw)),tail=source.slice(source.indexOf(raw)+raw.length);
  const direct=lookup(raw,l);if(direct!==undefined)return pad+direct+tail;
  const fr=l==='fr-FR';let m:RegExpMatchArray|null;
+ if((m=raw.match(/^(Foto adicional|Quitar foto) (\d+)$/)))return (m[1]==='Foto adicional'?(fr?'Photo supplémentaire ':'Additional photo '):(fr?'Retirer la photo ':'Remove photo '))+m[2];
  if((m=raw.match(/^Hola, (.+)\.$/)))return (fr?'Bonjour ':'Hello, ')+m[1]+'.';
  if((m=raw.match(/^(.*) (baja|bajo|bajos|alta|alto|altos)$/))&&pairs.has(m[1])){const label=lookup(m[1],l);return fr?(m[2].startsWith('b')?'Taux bas : ':'Taux élevé : ')+label:(m[2].startsWith('b')?'Low ':'High ')+label?.toLowerCase();}
  if((m=raw.match(/^¿Qué mide (.+)\?$/)))return fr?'Que mesure '+translate(m[1],l)+' ?':'What does '+translate(m[1],l).toLowerCase()+' measure?';
