@@ -1,0 +1,123 @@
+import type {Store,HealthObservation} from '../../contracts.js';
+import {groups,type LabGroup} from '../records/lab-experience.js';
+import {normalizeLab,localizedLab} from '../records/lab-names.js';
+import {contextFromStore} from '../safety/sleep-scenario.js';
+import {localizedFinding} from '../../../features/medication-safety/localization.mjs';
+import type {Finding} from '../../../features/medication-safety/core.mjs';
+import {groupCards} from './lab-query.js';
+import {contactCard} from './contextual-care.js';
+import type {Services,Pending,Entry} from './engine.js';
+import {translator,numberLabel,dateLabel,sleepFrom,type Language,type MedicalCard} from './presentation.js';
+import type {ConversationFocus} from './conversation.js';
+
+export type ProposedMedication={ingredient:'ibuprofen'|'diazepam';strength:number;form:'tablet';routeConfirmed:boolean};
+export type ClinicalReply={text:string;after:string;cards:MedicalCard[];pending:Pending;urgent:boolean;context?:ConversationFocus};
+const norm=normalizeLab;
+const fatigue=/cansad|cansancio|fatig|agotad|sin energia|tired|exhaust|epuise|lassitude/;
+const labs=/analisis|sangre|laborator|hemoglob|ferritin|blood|analys|bilan/;
+const sleep=/sueno|dorm|descanso|ronquid|oxigen|sleep|snor|sommeil|oxygen|ronfl/;
+const prospective=/recetar|recetaron|receta nueva|recomendaron|recomendado|prescrib|nuevo medicamento|nuevo tratamiento|antes de tomar|antes de empezar|voy a tomar|puedo tomar|riesgo|contraindic|interacci|combinar|prescribed|proposed|considering|started taking|take it|nouveau medicament|prescrit|recommande/;
+const confirmRoute=/tabletas? (?:orales?)?|comprimidos? (?:orales?)?|oral tablets?|oral comprim|por via oral|via oral|by mouth|comprim[eé]s? par voie orale/;
+const proposedNames:{pattern:RegExp;ingredient:ProposedMedication['ingredient']}[]=[
+ {pattern:/\b(?:ibuprofeno|ibuprofen|ibuprofene)\b/,ingredient:'ibuprofen'},
+ {pattern:/\b(?:diazepam|diazepan)\b/,ingredient:'diazepam'}
+];
+function requestedMedication(input:string,focus?:ConversationFocus):ProposedMedication|null{
+ const s=norm(input);
+ const found=proposedNames.find(x=>x.pattern.test(s));
+ const follow=focus?.proposedMedication&&/^(?:si|s[ií]|yes|oui|correcto|exacto|son|es|se trata|confirmo|it is|they are|ce sont)/.test(s)&&/oral|tableta|comprim|tablet|capsul/.test(s);
+ if(!found&&!follow)return null;
+ if(!follow&&!prospective.test(s))return null;
+ const name=found?.ingredient||focus!.proposedMedication!.ingredient;
+ const match=s.match(/\b(\d+(?:[.,]\d+)?)\s*(mg|miligramos?|milligrams?)\b/);
+ const strength=match?Number(match[1].replace(',','.')):follow?focus!.proposedMedication!.strength:NaN;
+ if(!Number.isFinite(strength)||strength<=0||strength>1000)return {ingredient:name,strength:0,form:'tablet',routeConfirmed:false};
+ const routeConfirmed=!!(follow||confirmRoute.test(s));
+ return {ingredient:name,strength,form:'tablet',routeConfirmed};
+}
+export function combinedRequest(input:string,focus?:ConversationFocus):'fatigue'|'proposed'|null{
+ const s=norm(input);
+ if(requestedMedication(input,focus))return 'proposed';
+ const hasSymptom=fatigue.test(s),hasLabs=labs.test(s),hasSleep=sleep.test(s);
+ if(hasSymptom&&(hasLabs||hasSleep))return 'fatigue';
+ if(hasLabs&&hasSleep&&/revis|review|consulta|check|ver si|analyse/.test(s))return 'fatigue';
+ return null;
+}
+function resultStatus(g:LabGroup,l:Language){const t=translator(l);return g.status==='low'?t('bajo','low','bas'):g.status==='high'?t('alto','high','élevé'):g.status==='within'?t('en rango','within range','dans la norme'):t('sin intervalo confirmado','without confirmed range','sans intervalle confirmé');}
+function fatigueReply(input:string,svc:Services,data:Store,l:Language):ClinicalReply{
+ const t=translator(l);
+ const context=svc.read('getContextualInsight');
+ const all=groups(data);
+ const preferred=['Hemoglobina','Ferritina','25-OH vitamina D','Vitamina B12','Hematocrito'];
+ const candidates=all.filter(g=>preferred.includes(g.name)).sort((a,b)=>{
+  const score=(g:LabGroup)=>(g.status==='low'||g.status==='high'?100:0)+(preferred.length-preferred.indexOf(g.name));
+  return score(b)-score(a);
+ }).slice(0,3);
+ const cards:MedicalCard[]=[],labParts:string[]=[];
+ svc.read('getLaboratoryTrend');
+ for(const g of candidates){
+  const r=svc.read('getLaboratoryResults','lab:'+g.name);
+  if(r.status!=='ok'||!Array.isArray(r.data))continue;
+  const confirmed=(r.data as LabGroup[]).find(x=>x.key===g.key)||g;
+  if(!confirmed.rows.length)continue;
+  const last=confirmed.rows.at(-1)!;
+  const label=localizedLab(confirmed.name,l);
+  const part=label+' '+numberLabel(last.value,l)+' '+last.unit+' ('+resultStatus(confirmed,l)+')';
+  labParts.push(part);cards.push(groupCards(confirmed,data));
+ }
+ const wearable=svc.read('getWearableSummary');
+ const w=wearable.status==='ok'?sleepFrom(wearable.data):null;
+ if(w)cards.push({kind:'sleep',value:w});
+ const nights=contextFromStore(data).nights;
+ const valid=nights.filter(n=>n.oxygen?.threshold===90&&Number.isFinite(n.oxygen.recordedMinutes)&&n.oxygen.recordedMinutes>0&&Number.isFinite(n.oxygen.belowMinutes)&&n.oxygen.belowMinutes>=0&&n.oxygen.belowMinutes<=n.oxygen.recordedMinutes);
+ const total=valid.reduce((sum,n)=>sum+n.oxygen!.recordedMinutes,0);
+ const low=valid.reduce((sum,n)=>sum+n.oxygen!.belowMinutes,0);
+ const ox=total>0&&valid.length>=3?Math.round(low*100/total):null;
+ const diary=svc.read('getHealthObservations',JSON.stringify({topic:'fatigue',limit:5}));
+ const observations=diary.status==='ok'&&Array.isArray(diary.data)?diary.data as HealthObservation[]:[];
+ const latest=observations.sort((a,b)=>b.date.localeCompare(a.date))[0];
+ const parts=[
+  labParts.length?t('En tus análisis destacan ','Your blood results include ','Vos analyses montrent ')+labParts.join('; ')+'.':t('No encontré análisis confirmados suficientes para este tema.','I could not retrieve enough confirmed blood tests.','Je n’ai pas trouvé assez d’analyses confirmées.'),
+  w?.average!==null&&w?.average!==undefined?t('El sueño promedio registrado fue de ','Average recorded sleep was ','La durée moyenne de sommeil enregistrée était de ')+Math.floor(w.average/60)+' h '+String(Math.round(w.average%60)).padStart(2,'0')+' min.':'',
+  w&&w.positive!==null?t('Hubo ronquidos en ','Snoring was recorded on ','Des ronflements ont été enregistrés pendant ')+w.positive+' '+t('de','of','sur')+' '+w.known+' '+t('noches observadas.','observed nights.','nuits observées.'):'',
+  ox!==null?t('Durante el ','Across ','Pendant ')+ox+'% '+t('del tiempo con medición válida de oxígeno nocturno, el registro estuvo por debajo de 90% de SpO₂.','of valid nocturnal oxygen recording time, SpO₂ was below 90%.','du temps d’enregistrement nocturne valide, la SpO₂ était sous 90 %.'):'',
+  latest?t('También anotaste cansancio el ','You also noted fatigue on ','Vous avez noté de la fatigue le ')+dateLabel(latest.date,l)+'.':''
+ ].filter(Boolean);
+ const doctor=contactCard(svc,'doctor');if(doctor&&cards.length<4)cards.push(doctor);
+ return {text:t('Revisé tus resultados y tus registros de sueño. ','I reviewed your blood tests and sleep records. ','J’ai consulté vos analyses et vos données de sommeil. ')+parts.join(' '),after:t('Son datos de seguimiento, no un diagnóstico ni una explicación definitiva del cansancio. ¿Quieres que prepare un resumen para tu próxima consulta?','These are observations, not a diagnosis or a proven cause of tiredness. Shall I prepare a consultation summary?','Ces observations ne sont ni un diagnostic ni une cause prouvée de fatigue. Voulez-vous un résumé pour votre consultation ?'),cards:cards.slice(0,4),pending:'summary',urgent:false,context:{domain:'fatigue',language:l,...(latest?{observationDate:latest.date}:{})}};
+}
+function proposalReply(m:ProposedMedication,svc:Services,l:Language):ClinicalReply{
+ const t=translator(l),named=m.ingredient==='ibuprofen'?t('ibuprofeno','ibuprofen','ibuprofène'):t('diazepam','diazepam','diazépam');
+ if(!m.strength)return {text:t('Para revisar esta nueva receta, confirma el principio activo y la concentración en mg de la caja. Todavía no la agregué a tus tratamientos.','Please confirm the active ingredient and strength in mg on the package before I review this proposed medicine. It has not been added to your current treatments.','Confirmez le principe actif et le dosage en mg sur la boîte avant l’évaluation. Aucun traitement n’a été ajouté.'),after:'',cards:[],pending:null,urgent:false,context:{domain:'safety',language:l,proposedMedication:m}};
+ const result=svc.read('getMedicationSafetyFinding','proposed:'+m.ingredient+':'+m.strength+':tablet');
+ type Review={findings:{finding:Finding;scope:'proposed'}[];status:string;limitation:string};
+ const review=result.status==='ok'?result.data as Review|undefined:undefined;
+ const findings=review?.findings.filter(x=>x.finding.reference)||[];
+ const cards:MedicalCard[]=[];
+ for(const {finding} of findings.slice(0,3)){
+  const info=localizedFinding(finding,l);
+  const type=finding.type==='contraindication'?t('Contraindicación','Contraindication','Contre-indication'):finding.type==='interaction'?t('Interacción','Interaction','Interaction'):finding.type==='contextual'?t('Precaución contextual, no diagnóstico','Contextual concern, not a diagnosis','Précaution contextuelle, pas un diagnostic'):t('Precaución','Precaution','Précaution');
+  const prefix=m.routeConfirmed?'':t('Aplicabilidad condicionada a confirmar tabletas orales. ','Applies only if oral tablets are confirmed. ','Applicable seulement après confirmation des comprimés oraux. ');
+  cards.push({kind:'safety',card:{title:type+' · '+info.title,body:prefix+info.body+' '+finding.limitations,localized:true,route:'medications',references:info.references}});
+ }
+ if(m.ingredient==='diazepam'){
+  const contextual=findings.find(x=>x.finding.id==='MS-CTX-001')?.finding;
+  if(contextual?.contextEvidence){
+   const e=contextual.contextEvidence;
+   const r=e.hematocrit;
+   if(r&&e.percentBelow!==null)cards.push({kind:'other',card:{title:t('Datos observados de sueño y sangre','Observed sleep and blood data','Données observées : sommeil et sang'),body:t('Tiempo registrado de SpO₂ bajo 90%: ','Recorded time with SpO₂ below 90%: ','Temps enregistré avec SpO₂ sous 90 % : ')+numberLabel(Math.round(e.percentBelow*10)/10,l)+'%; '+t('ronquidos: ','snoring: ','ronflements : ')+e.snoringNights+'/'+e.snoringObservedNights+'; '+t('hematocrito: ','haematocrit: ','hématocrite : ')+numberLabel(r.value,l)+r.unit+'. '+t('Los registros no confirman apnea del sueño.','These records do not establish sleep apnoea.','Ces données ne confirment pas une apnée du sommeil.'),localized:true,route:'wearable'}});
+  }
+ }
+ }
+ const risk=findings.some(x=>x.finding.type==='interaction'||x.finding.type==='contraindication'||x.finding.type==='contextual');
+ const opening=t('Revisé de forma prospectiva ','I ran a prospective review of ','J’ai effectué une évaluation prospective du ')+named+' '+numberLabel(m.strength,l)+' mg'+(m.routeConfirmed?'':t(' suponiendo únicamente para la comparación que son tabletas orales',' assuming oral tablets solely for comparison',' en supposant des comprimés oraux uniquement pour la comparaison'))+'. ';
+ const explanation=risk?t('Encontré '+findings.length+' alerta(s) documentada(s) aplicable(s) a ese supuesto. Las interacciones, contraindicaciones y preocupaciones contextuales son distintas: revisa sus referencias.','I found '+findings.length+' documented finding(s) for that formulation. Interactions, contraindications and contextual concerns are distinct; see the sources.','J’ai trouvé '+findings.length+' alerte(s) documentée(s) pour cette forme. Interactions, contre-indications et préoccupations contextuelles sont distinctes.'):t('No hay una alerta específica confirmada con los datos y referencias de esta demostración. Eso no demuestra seguridad.','No specific alert was confirmed by the available demo references. This does not prove safety.','Aucune alerte spécifique n’est confirmée dans les sources disponibles. Cela ne prouve pas l’innocuité.');
+ const after=m.routeConfirmed?t('No agregué este medicamento a tus tratamientos. ¿Quieres que prepare una pregunta para tu médico o farmacéutico?','I did not add this medicine to your treatments. Shall I prepare a question for your clinician or pharmacist?','Ce médicament n’a pas été ajouté à vos traitements. Voulez-vous une question pour votre médecin ou pharmacien ?'):t('Antes de considerar estos hallazgos aplicables, ¿confirmas que la caja dice tabletas para tomar por vía oral? No agregué este medicamento a tus tratamientos.','Before treating these findings as applicable, can you confirm the package says oral tablets? I did not add this medicine to your treatments.','Avant de considérer ces résultats comme applicables, confirmez-vous qu’il s’agit de comprimés oraux ? Aucun traitement n’a été ajouté.');
+ return {text:opening+explanation,after,cards:cards.slice(0,4),pending:'question',urgent:false,context:{domain:'safety',language:l,proposedMedication:m}};
+}
+export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus):ClinicalReply|null{
+ const kind=combinedRequest(input,focus);
+ if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l):null;}
+ if(kind==='fatigue')return fatigueReply(input,svc,data,l);
+ return null;
+}
