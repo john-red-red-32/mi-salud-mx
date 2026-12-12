@@ -35,9 +35,10 @@ function requestedMedication(input:string,focus?:ConversationFocus):ProposedMedi
  const routeConfirmed=!!(follow||confirmRoute.test(s));
  return {ingredient:name,strength,form:'tablet',routeConfirmed};
 }
-export function combinedRequest(input:string,focus?:ConversationFocus):'fatigue'|'proposed'|null{
+export function combinedRequest(input:string,focus?:ConversationFocus):'fatigue'|'proposed'|'clarify-proposed'|null{
  const s=norm(input);
  if(requestedMedication(input,focus))return 'proposed';
+ if(/me recetaron|me recomendaron|me prescribieron|was prescribed|been prescribed|on m.a prescrit|nouveau medicament/.test(s))return 'clarify-proposed';
  const hasSymptom=fatigue.test(s),hasLabs=labs.test(s),hasSleep=sleep.test(s);
  if(hasSymptom&&(hasLabs||hasSleep))return 'fatigue';
  if(hasLabs&&hasSleep&&/revis|review|consulta|check|ver si|analyse/.test(s))return 'fatigue';
@@ -124,5 +125,6 @@ export function answerCombined(input:string,svc:Services,data:Store,l:Language,f
  const kind=combinedRequest(input,focus);
  if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l,focus):null;}
  if(kind==='fatigue')return fatigueReply(svc,data,l);
+ if(kind==='clarify-proposed')return {text:translator(l)('Para revisar la nueva receta necesito el nombre del principio activo, la concentración y la presentación o vía de administración. No la agregué a tu lista actual.','To review the proposed prescription, please confirm its active ingredient, strength and formulation or route. I have not added it to your current medicines.','Pour évaluer cette ordonnance, confirmez le principe actif, le dosage et la forme ou voie d’administration. Elle n’a pas été ajoutée aux traitements actuels.'),after:'',cards:[],pending:null,urgent:false,context:{domain:'safety',language:l}};
  return null;
 }
