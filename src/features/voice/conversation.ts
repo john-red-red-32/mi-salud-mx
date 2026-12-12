@@ -7,7 +7,7 @@ import {contactCard,contactReply} from './contextual-care.js';
 import type {Pending,Services,Entry} from './engine.js';
 import type {MedRow,SafetyReview,Effect} from './patient-tools.js';
 import type {ProposedMedication} from './clinical-requests.js';
-export type ConversationFocus={domain?:string;medicationIds?:string[];observationDate?:string;language?:Language;proposedMedication?:ProposedMedication};
+export type ConversationFocus={domain?:string;medicationIds?:string[];observationDate?:string;language?:Language;proposedMedication?:ProposedMedication;proposedMedications?:ProposedMedication[]};
 export type Intent='greeting'|'thanks'|'medications'|'history'|'safety'|'side-effects'|'diary'|'past-labs'|'medical-history'|'doctor'|'pharmacy'|'appointments'|'sleep'|'research'|'refill'|'labs'|'summary'|'clarify';
 export type ConversationPlan={intent:Intent;language:Language;medicationIds?:string[];measurements?:string[];topic?:string;from?:string;to?:string;ack?:'warm'|'concern'|'direct'};
 export type ConversationReply={text:string;after:string;cards:MedicalCard[];pending:Pending;urgent:boolean;context?:ConversationFocus;focus?:LabFocus};
