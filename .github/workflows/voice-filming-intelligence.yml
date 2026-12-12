@@ -1,7 +1,7 @@
 name: Voice filming intelligence browser
 on:
   push:
-    branches: [fix/voice-intelligence-filming]
+    branches: [fix/voice-intelligence-filming, integration/deskathon-demo]
   pull_request:
     branches: [integration/deskathon-demo]
 permissions:
