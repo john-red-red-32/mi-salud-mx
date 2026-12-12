@@ -19,7 +19,7 @@ export function localSpeech(text:string,locale:Language,done:()=>void,failed:()=
  const token=++epoch,target=lang(locale);
  // Chromium on desktop can drop long single utterances without an error.
  // Keep each local chunk short and speak them sequentially.
- const tokens=text.trim().match(/\\S+\\s*/g)||[];
+ const tokens=text.trim().match(/\S+\s*/g)||[];
  const chunks:string[]=[];let part='';
  for(const word of tokens){
   if(part.length+word.length>180&&part){chunks.push(part.trim());part='';}
