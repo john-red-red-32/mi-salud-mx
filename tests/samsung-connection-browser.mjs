@@ -19,8 +19,14 @@ try{
   assert.equal(metrics.length,5);
   const status=await page.locator('.wd-status').textContent();
   const originalUrl=page.url();
-  for(const [locale,label,disclosure] of locales){
+  const selectLocale=async locale=>{
+   if(width<760&&!(await page.locator('.sidebar').evaluate(n=>n.classList.contains('open'))))await page.locator('.menu').click();
    await page.locator('.mi-language select').selectOption(locale);
+   await page.waitForFunction(l=>document.documentElement.lang===l,locale);
+   if(width<760&&await page.locator('.sidebar').evaluate(n=>n.classList.contains('open')))await page.locator('.menu').click();
+  };
+  for(const [locale,label,disclosure] of locales){
+   await selectLocale(locale);
    const card=page.locator('.wd-samsung-preview'),link=card.locator('a');
    await card.getByText(disclosure,{exact:false}).waitFor();
    assert.ok((await link.innerText()).includes(label));
@@ -40,7 +46,7 @@ try{
    assert.equal(await page.locator('.wd-metric').count(),5);
    await card.screenshot({path:'samsung-preview-screenshots/'+width+'-'+locale+'.png'});
   }
-  await page.locator('.mi-language select').selectOption('es-MX');
+  await selectLocale('es-MX');
   assert.deepEqual(await page.locator('.wd-metric .wd-value').allTextContents(),metrics);
   assert.equal(await page.locator('.wd-status').textContent(),status);
   assert.deepEqual(errors,[]);await context.close();
