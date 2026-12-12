@@ -20,7 +20,7 @@ try{
   for(let i=0;i<prompts.length;i++){
    await input.fill(prompts[i]);await page.getByRole('button',{name:'Enviar',exact:true}).click();
    await page.waitForFunction(n=>document.querySelectorAll('.msv-chat-log .msv-message.user').length===n+1&&document.querySelectorAll('.msv-chat-log .msv-message.agent').length>=n+2&&document.querySelector('.msv-chat-status')?.textContent==='Listo',i,{timeout:30000});
-   const agents=page.locator('.msv-chat-log .msv-message.agent');const reply=await agents.last().innerText();
+   const reply=await page.locator('.msv-chat-log .msv-message.user').nth(i).evaluate(n=>n.nextElementSibling?.innerText||'');assert.ok(reply.length>20,'main answer must be rendered');
    const cards=await page.locator('.msv-chat-log .msv-medical').count();
    console.log('BROWSER_REPLY '+JSON.stringify({width,prompt:i+1,text:reply.slice(0,490),totalCards:cards}));
   }
