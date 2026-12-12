@@ -10,7 +10,7 @@ const browser=await chromium.launch({headless:true});
 const widths=[1280,1440,390];
 const labs=['Hemoglobina','Neutrófilos','Ferritina'];
 function contrast(one,two){
- const parse=s=>{const values=s.match(/[\\d.]+/g)?.map(Number)||[];assert(values.length>=3,'invalid CSS colour '+s);
+ const parse=s=>{const values=s.match(/[0-9.]+/g)?.map(Number)||[];assert(values.length>=3,'invalid CSS colour '+s);
   const rgb=values.slice(0,3).map(n=>{const c=n/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
  const a=parse(one),b=parse(two);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
 }
