@@ -6,7 +6,7 @@ import {localizedFinding} from '../../../features/medication-safety/localization
 import type {Finding} from '../../../features/medication-safety/core.mjs';
 import {groupCards} from './lab-query.js';
 import {contactCard} from './contextual-care.js';
-import type {Services,Pending,Entry} from './engine.js';
+import type {Services,Pending} from './engine.js';
 import {translator,numberLabel,dateLabel,sleepFrom,type Language,type MedicalCard} from './presentation.js';
 import type {ConversationFocus} from './conversation.js';
 
@@ -46,7 +46,7 @@ export function combinedRequest(input:string,focus?:ConversationFocus):'fatigue'
 function resultStatus(g:LabGroup,l:Language){const t=translator(l);return g.status==='low'?t('bajo','low','bas'):g.status==='high'?t('alto','high','élevé'):g.status==='within'?t('en rango','within range','dans la norme'):t('sin intervalo confirmado','without confirmed range','sans intervalle confirmé');}
 function fatigueReply(input:string,svc:Services,data:Store,l:Language):ClinicalReply{
  const t=translator(l);
- const context=svc.read('getContextualInsight');
+ svc.read('getContextualInsight');
  const all=groups(data);
  const preferred=['Hemoglobina','Ferritina','25-OH vitamina D','Vitamina B12','Hematocrito'];
  const candidates=all.filter(g=>preferred.includes(g.name)).sort((a,b)=>{
