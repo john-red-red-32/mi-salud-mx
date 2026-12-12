@@ -45,6 +45,7 @@ test('alternate phrasing, model-selected diary intent cannot override proposed s
  const result=s.ask('Me prescribieron ibuprofeno 400 mg, ¿es seguro con mi warfarina?',{intent:'diary',language:'es-MX'});
  assert.ok(result.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding'));assert.ok(result.cards.some(x=>x.kind==='safety'));assert.equal(JSON.stringify(d.medications),before);
  const confirm=s.ask('Sí, son tabletas orales');assert.match(confirm.after,/No agregué/);assert.ok(confirm.context.proposedMedication.routeConfirmed);
+ const question=s.ask('Sí, por favor');assert.ok(question.cards.some(x=>x.kind==='question'));assert.match(question.cards.find(x=>x.kind==='question').card.body,/warfarina|sangrado|ulcera|úlcera/i);assert.ok(question.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding'));
  const missing=s.ask('Me recetaron diazepam. ¿Qué riesgos tiene?');assert.match(missing.text,/concentración/);assert.equal(missing.cards.length,0);
 });
 test('lack of reliable records never fabricates contextual oxygen or a confirmed contraindication',()=>{
