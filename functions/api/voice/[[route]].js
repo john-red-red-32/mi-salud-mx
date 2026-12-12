@@ -27,11 +27,14 @@ async function judgeQuota(request,env,route,body,input){
  // Shared IP limit intentionally permits multiple judges on the same Wi-Fi. Hash is ephemeral by minute, no raw IP stored.
  const ip=request.headers.get('CF-Connecting-IP')||'unknown';const minute=String(Math.floor(Date.now()/60000));
  const digest=await crypto.subtle.digest('SHA-256',enc.encode(minute+'|'+ip));const key=b64url(digest).slice(0,24);
- if(!await reserve(env,minute,'judge-rate:'+key,1,6))return false;
- const budget='deskathon-judge-v1';
- if(route==='transcribe'){if(body.byteLength>1024*1024)return false;if(!await reserve(env,budget,'stt-bytes',body.byteLength,24*1024*1024))return false;return reserve(env,budget,'stt-requests',1,24);}
- if(route==='semantic')return env.VOICE_MODEL_ENABLED==='true'&&await reserve(env,budget,'semantic-calls',1,20);
- if(route==='speak'){if(!await reserve(env,budget,'tts-characters',Array.from(input.text).length,9000))return false;return reserve(env,budget,'tts-requests',1,300);}
+ if(!await reserve(env,minute,'judge-rate:'+key,1,12))return false;
+ // The initial 9,000-character lifetime cap ran out during the founder's first
+ // filming rehearsal. Give each UTC filming day a bounded, renewable allowance.
+ // Keep per-minute and per-request controls; never claim provider credits exist.
+ const budget='deskathon-judge-v2-'+new Date().toISOString().slice(0,10);
+ if(route==='transcribe'){if(body.byteLength>1024*1024)return false;if(!await reserve(env,budget,'stt-bytes',body.byteLength,96*1024*1024))return false;return reserve(env,budget,'stt-requests',1,120);}
+ if(route==='semantic')return env.VOICE_MODEL_ENABLED==='true'&&await reserve(env,budget,'semantic-calls',1,50);
+ if(route==='speak'){if(!await reserve(env,budget,'tts-characters',Array.from(input.text).length,60000))return false;return reserve(env,budget,'tts-requests',1,120);}
  return false;
 }
 
