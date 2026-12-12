@@ -79,11 +79,13 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
   return ok;
  }
  let failedTurn:Turn|undefined,providerLimited=false;
+ const limitedKey='mi-salud-device-speech-fallback-v1';
+ try{providerLimited=session?.getItem(limitedKey)==='1';}catch{/* private browser */}
  const player=playback({...client,async speak(text,loc,signal){const start=performance.now();try{const result=await client.speak(text,loc,signal);metric('provider.speak',start,true);return result;}catch(e){if(!signal.aborted)metric('provider.speak',start,false);throw e;}}},code=>{
   diagEvent('main_playback_error',code||'unknown');localFallback.hidden=false;
   if(code==='provider_429'){
-   providerLimited=true;diagEvent('device_speech_fallback','elevenlabs_quota_or_rate_limit');
-   if(failedTurn&&!thread.muted&&!disposed){playLocal(failedTurn);return;}
+   providerLimited=true;try{session?.setItem(limitedKey,'1');}catch{/* storage unavailable */}diagEvent('device_speech_fallback','elevenlabs_quota_or_rate_limit');
+   if(failedTurn&&!disposed){playLocal(failedTurn);return;}
   }
   status.textContent=code==='provider_429'?t('ElevenLabs alcanzó el límite de esta demostración. Puedes usar la voz del dispositivo.','ElevenLabs reached this demo’s speech limit. You can use device voice.','ElevenLabs a atteint la limite de cette démo. Vous pouvez utiliser la voix de l’appareil.'):code==='playback_blocked'?t('Audio listo. Toca ▶ para escucharlo.','Audio ready. Tap ▶ to listen.','Audio prêt. Touchez ▶ pour écouter.'):t('Audio no disponible. Tu respuesta escrita sigue aquí.','Audio unavailable. Your written answer is still here.','Audio indisponible. Votre réponse écrite reste accessible.');
  },id=>{for(const x of Array.from(transcript.querySelectorAll<HTMLButtonElement>('[data-play]')))x.textContent=x.dataset.play===id?'■':'▶';},phase=>{if(phase==='playing'||phase==='generating')localFallback.hidden=true;status.textContent=phase==='generating'?t('Generando audio…','Generating audio…','Génération audio…'):phase==='playing'?t('Reproduciendo respuesta…','Playing response…','Lecture de la réponse…'):t('Listo','Ready','Prêt');});
