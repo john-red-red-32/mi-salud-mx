@@ -98,9 +98,8 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
  const cards:MedicalCard[]=[];
  for(const {finding} of findings.slice(0,3)){
   const info=localizedFinding(finding,l);
-  const type=finding.type==='contraindication'?t('Contraindicación','Contraindication','Contre-indication'):finding.type==='interaction'?t('Interacción','Interaction','Interaction'):finding.type==='contextual'?t('Precaución contextual, no diagnóstico','Contextual concern, not a diagnosis','Précaution contextuelle, pas un diagnostic'):t('Precaución','Precaution','Précaution');
   const prefix=m.routeConfirmed?'':t('Aplicabilidad condicionada a confirmar tabletas orales. ','Applies only if oral tablets are confirmed. ','Applicable seulement après confirmation des comprimés oraux. ');
-  cards.push({kind:'safety',card:{title:type+' · '+info.title,body:prefix+info.body,localized:true,route:'medications',references:info.references}});
+  cards.push({kind:'safety',card:{title:info.title,body:prefix+info.body,localized:true,route:'medications',references:info.references}});
  }
  if(m.ingredient==='diazepam'){
   const contextual=findings.find(x=>x.finding.id==='MS-CTX-001')?.finding;
@@ -114,7 +113,7 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
  const opening=t('Revisé de forma prospectiva ','I ran a prospective review of ','J’ai effectué une évaluation prospective du ')+named+' '+numberLabel(m.strength,l)+' mg'+(m.routeConfirmed?'':t(' suponiendo únicamente para la comparación que son tabletas orales',' assuming oral tablets solely for comparison',' en supposant des comprimés oraux uniquement pour la comparaison'))+'. ';
  const explanation=risk?t('Encontré '+findings.length+' alerta(s) documentada(s) aplicable(s) a ese supuesto. Las interacciones, contraindicaciones y preocupaciones contextuales son distintas: revisa sus referencias.','I found '+findings.length+' documented finding(s) for that formulation. Interactions, contraindications and contextual concerns are distinct; see the sources.','J’ai trouvé '+findings.length+' alerte(s) documentée(s) pour cette forme. Interactions, contre-indications et préoccupations contextuelles sont distinctes.'):t('No hay una alerta específica confirmada con los datos y referencias de esta demostración. Eso no demuestra seguridad.','No specific alert was confirmed by the available demo references. This does not prove safety.','Aucune alerte spécifique n’est confirmée dans les sources disponibles. Cela ne prouve pas l’innocuité.');
  const after=m.routeConfirmed?t('No agregué este medicamento a tus tratamientos. ¿Quieres que prepare una pregunta para tu médico o farmacéutico?','I did not add this medicine to your treatments. Shall I prepare a question for your clinician or pharmacist?','Ce médicament n’a pas été ajouté à vos traitements. Voulez-vous une question pour votre médecin ou pharmacien ?'):t('Antes de considerar estos hallazgos aplicables, ¿confirmas que la caja dice tabletas para tomar por vía oral? No agregué este medicamento a tus tratamientos.','Before treating these findings as applicable, can you confirm the package says oral tablets? I did not add this medicine to your treatments.','Avant de considérer ces résultats comme applicables, confirmez-vous qu’il s’agit de comprimés oraux ? Aucun traitement n’a été ajouté.');
- return {text:opening+explanation,after,cards:cards.slice(0,4),pending:'question',urgent:false,context:{domain:'safety',language:l,proposedMedication:m}};
+ return {text:opening+explanation,after,cards:cards.slice(0,4),pending:'question',urgent:false,context:state};
 }
 export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus):ClinicalReply|null{
  const kind=combinedRequest(input,focus);
