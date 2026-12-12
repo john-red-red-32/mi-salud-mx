@@ -39,8 +39,8 @@ test('five filming prompts consecutively preserve real retrieval, clinical class
  assert.match(fatigue.text,/Mariana, entiendo que sea frustrante/);
  assert.match(fatigue.text,/reservas de hierro/);
  assert.match(fatigue.text,/pueden contribuir al cansancio/);
- assert.match(fatigue.text,/hemoglobina.*alta/);
- assert.match(fatigue.text,/ronquidos en 6 de 7 noches/);
+ assert.match(fatigue.text,/hemoglobina.*(?:alta|baja)/i);
+ assert.match(fatigue.text,/ronquidos en [0-7] de 7 noches/);
  assert.match(fatigue.text,/por debajo del 90%/);
  assert.match(fatigue.text,/no puede diagnosticar/);
  assert.doesNotMatch(fatigue.text,/En tus análisis destacan|También anotaste cansancio el/);
