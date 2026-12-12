@@ -384,4 +384,15 @@ Abstract — Results|Abstract — Results|Résumé — Résultats
 Receta pendiente de aclaración; no se puede solicitar una reposición.|Prescription pending clarification; a refill cannot be requested.|Prescription en attente de clarification ; aucun renouvellement ne peut être demandé.
 Revisar medicamentos|Review medications|Vérifier les médicaments
 Tratamiento registrado como actual|Treatment recorded as current|Traitement enregistré comme actuel
+Elegir de la galería|Choose from gallery|Choisir dans la galerie
+¿Tienes el medicamento a la mano?|Have your medication to hand?|Vous avez votre médicament à portée de main ?
+Abre Mi Salud en tu celular para tomar una foto del empaque, o sube una fotografía desde este dispositivo.|Open Mi Salud on your phone to photograph the packaging, or upload a photo from this device.|Ouvrez Mi Salud sur votre téléphone pour photographier l’emballage, ou importez une photo depuis cet appareil.
+Subir fotografía|Upload photograph|Importer une photographie
+Medicamentos ficticios para probar las alertas de seguridad.|Fictional medicines to try the safety alerts.|Médicaments fictifs pour tester les alertes de sécurité.
+No pudimos abrir la cámara. Revisa el permiso o sube una foto.|We couldn't open the camera. Check the permission or upload a photo.|Impossible d’ouvrir l’appareil photo. Vérifiez l’autorisation ou importez une photo.
+Tomar foto con el teléfono|Take photo with phone|Prendre une photo avec le téléphone
+Frente, reverso o concentración.|Front, back or strength.|Face avant, dos ou dosage.
+Máximo seis fotografías.|Maximum six photographs.|Six photographies au maximum.
+Ibuprofeno — 400 mg|Ibuprofen — 400 mg|Ibuprofène — 400 mg
+Diazepam — 5 mg|Diazepam — 5 mg|Diazépam — 5 mg
 `.trim();

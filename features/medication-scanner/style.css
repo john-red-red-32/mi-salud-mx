@@ -44,3 +44,30 @@
 .ms-shell .ms-warning-fallback{position:fixed;inset:0;z-index:2147483646;background:#2c242458;display:grid;place-items:center;padding:14px;overflow:auto;overscroll-behavior:contain}.ms-shell .ms-warning-fallback>dialog.ms-warning-popup[open]{position:relative;inset:auto;margin:auto;display:block;visibility:visible;opacity:1;animation:none;transform:none;width:min(520px,100%);max-width:100%;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;pointer-events:auto}
 
 .ms-context-evidence{display:grid;gap:8px;margin:12px 0}.ms-context-metric{border:0;border-radius:12px;padding:10px;background:#fffefa;color:#60481e}.ms-context-metric h4{margin:0 0 4px;font-size:14px}.ms-context-metric p{margin:3px 0!important}.ms-context-metric a{margin:4px 0!important}.ms-context-evidence>p{font-size:13px!important}
+
+/* Photography only: use the shared Activity and Sleep colour family. */
+.ms-shell .ms-photo-mobile{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.ms-shell .ms-photo-desktop{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 14px;align-items:center;padding:16px;border-radius:var(--mi-radius,18px);background:var(--mi-wearable,#E2EEEE);color:var(--mi-wearable-ink,#365F62);margin:10px 0}
+.ms-shell .ms-photo-phone{display:grid;place-items:center;border-radius:14px;background:var(--mi-surface,#FFFEFA);width:44px;height:44px;color:var(--mi-wearable-ink,#365F62)}
+.ms-shell .ms-photo-phone .ms-icon{width:27px;height:27px}
+.ms-shell .ms-photo-desktop h2{font:650 16px/1.3 var(--mi-font-ui,Inter,system-ui,sans-serif);color:inherit;margin:0 0 5px}
+.ms-shell .ms-photo-desktop p{font-size:14px;line-height:1.45;color:inherit;margin:0}
+.ms-shell .ms-photo-desktop>button{grid-column:2;justify-self:start}
+.ms-shell .ms-photo-mobile>button,.ms-shell .ms-photo-desktop>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;min-width:0;min-height:48px;padding:10px 12px;font-size:14px;line-height:1.35;white-space:normal}
+.ms-shell .ms-photo-mobile>button.primary,.ms-shell .ms-photo-desktop>button.primary{background:var(--mi-wearable-ink,#365F62);color:white;border-color:var(--mi-wearable-ink,#365F62)}
+.ms-shell .ms-photo-mobile>button.secondary{background:var(--mi-wearable,#E2EEEE);color:var(--mi-wearable-ink,#365F62);border-color:transparent}
+.ms-shell .ms-photo-mobile .ms-icon,.ms-shell .ms-photo-desktop>button .ms-icon{width:20px;height:20px;flex:none}
+.ms-shell .ms-empty-preview{display:none}
+.ms-shell .ms-photo-demos{margin:18px 0 14px;padding:14px 0 0;border-top:1px solid var(--mi-border,#DCE3D9)}
+.ms-shell .ms-photo-demos .ms-kicker{margin:0 0 5px}
+.ms-shell .ms-photo-demos .ms-muted{font-size:13px;margin:0 0 8px}
+.ms-shell .ms-photo-demo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ms-shell .ms-photo-demo-actions>button{margin:0;min-width:0;font-size:14px;white-space:normal}
+.ms-shell button.ms-photo-sample{border:0;background:transparent;box-shadow:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;margin:5px 0;min-height:44px}
+@media(max-width:767px),(hover:none) and (pointer:coarse){
+ .ms-shell .ms-photo-mobile{display:grid}.ms-shell .ms-photo-desktop{display:none}
+ .ms-shell .ms-empty-preview{display:grid;min-height:116px;padding:14px;background:var(--mi-wearable,#E2EEEE);border:1px dashed var(--mi-wearable-accent,#527F82);color:var(--mi-wearable-ink,#365F62)}
+ .ms-shell .ms-empty-preview>.ms-icon{width:34px;height:34px;margin:0 0 4px}.ms-shell .ms-empty-preview>p{margin:0;font-size:13px}
+ .ms-shell .ms-photo-mobile>button{width:100%}
+}
+@media(max-width:350px){.ms-shell .ms-photo-mobile>button{gap:5px;padding:9px 6px;font-size:13px}}

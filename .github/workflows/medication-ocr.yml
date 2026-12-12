@@ -1,7 +1,7 @@
 name: Genuine medication OCR browser verification
 on:
   push:
-    branches: [feat/medication-scanner, integration/deskathon-demo]
+    branches: [feat/medication-scanner, feat/medication-photo-ux, integration/deskathon-demo]
   workflow_dispatch:
 permissions:
   contents: read
