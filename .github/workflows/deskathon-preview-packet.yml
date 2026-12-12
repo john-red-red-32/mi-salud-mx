@@ -1,0 +1,19 @@
+name: Deskathon preview release packet
+on:
+  push:
+    branches: [integration/deskathon-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: node scripts/export-deskathon-preview.mjs

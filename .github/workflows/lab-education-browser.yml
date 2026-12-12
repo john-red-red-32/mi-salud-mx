@@ -1,0 +1,42 @@
+name: Educational lab detail verification
+on:
+  push:
+    branches: [feat/lab-education, fix/lab-education-hosted-check, fix/compact-lab-priorities, fix/final-lab-overview, integration/deskathon-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Local browser verification
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/lab-education-browser.mjs
+      - name: Hosted production browser verification
+        if: github.ref == 'refs/heads/integration/deskathon-demo' || github.ref == 'refs/heads/fix/lab-education-hosted-check'
+        env:
+          DESKATHON_URL: https://mi-salud-mx.pages.dev/
+        run: |
+          for i in {1..36}; do
+            if curl -fsS "${DESKATHON_URL}src/features/records/lab-overview-view.js" | grep -q 'lp-summary-actions'; then break; fi
+            sleep 5
+          done
+          node tests/lab-education-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-education-screenshots
+          path: lab-education-screenshots/

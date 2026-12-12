@@ -1,0 +1,53 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('research-previews',{recursive:true});
+const base=process.env.RESEARCH_URL||'http://127.0.0.1:4173/';
+const browser=await chromium.launch({headless:true});
+try{for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+ const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/research?*',r=>r.fulfill({status:503,contentType:'application/json',body:'{"error":"provider-unavailable"}'}));
+ await page.goto(base+'#/research');
+ const root=page.locator('[data-research-editorial]');
+ await root.getByText('Hipertensión arterial',{exact:true}).waitFor();
+ assert.equal(await root.getByText('Siguiendo',{exact:true}).count(),4);
+ assert.equal(await root.getByLabel('Buscar temas de salud').count(),0);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ await page.screenshot({path:'research-previews/'+viewport.width+'-es.png',fullPage:true});
+ await root.getByRole('button',{name:/Agregar tema/}).click();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByLabel('Anemia',{exact:true}).uncheck();
+ await dialog.getByLabel('Migraña',{exact:true}).check();
+ await dialog.getByRole('button',{name:'Guardar temas'}).click();
+ await root.getByText('Migraña',{exact:true}).waitFor();
+ await page.reload();
+ await root.getByText('Migraña',{exact:true}).waitFor();
+ assert.equal(await root.getByText('Anemia',{exact:true}).count(),0);
+ await root.getByRole('button',{name:'Actualizar publicaciones'}).click();
+ await root.getByText(/No se pudo actualizar todo/).waitFor();
+ const first=root.locator('article').first();
+ await first.getByRole('button',{name:'Guardar publicación',exact:true}).click();
+ await root.getByRole('button',{name:'Publicaciones guardadas'}).click();
+ await root.getByRole('heading',{name:'Guardadas',exact:true}).waitFor();
+ assert.equal(await root.locator('article').count(),1);
+ await root.getByRole('button',{name:'Leer publicación'}).click();
+ assert.match(await dialog.getByRole('link',{name:/Consultar estudio original/}).first().getAttribute('href'),/^https:\/\/(pubmed\.ncbi\.nlm\.nih\.gov|clinicaltrials\.gov)/);
+ assert.equal(await dialog.getByRole('link',{name:/Consultar estudio original/}).first().getAttribute('target'),'_blank');
+ await page.screenshot({path:'research-previews/'+viewport.width+'-detail.png',fullPage:true});
+ await dialog.getByRole('button',{name:'Comentar con mi médico'}).click();
+ await page.getByLabel('Mis preguntas').fill('¿Qué significa este estudio?');
+ await dialog.getByRole('button',{name:'Guardar para mi consulta'}).click();
+ await page.goto(base+'#/appointments');
+ await page.getByRole('button',{name:'Preparar mi consulta',exact:true}).first().click();
+ await page.getByRole('dialog').getByText('¿Qué significa este estudio?',{exact:false}).first().waitFor();
+ await page.getByRole('dialog').getByRole('button',{name:'Cerrar'}).click();
+ await page.goto(base+'#/research');
+ for(const [locale,headline] of [['en-GB','Science keeps moving forward.'],['fr-FR','La science continue d’avancer.'],['es-MX','La ciencia sigue avanzando.']]){
+  await page.evaluate(l=>{document.documentElement.lang=l;window.dispatchEvent(new CustomEvent('mi-salud-language',{detail:l}));},locale);
+  await root.getByRole('heading',{name:headline,exact:true}).waitFor();
+  await page.screenshot({path:'research-previews/'+viewport.width+'-'+locale+'.png',fullPage:true});
+ }
+ assert.deepEqual(errors,[]);
+ console.log('PASS research editorial, persistence, save, source, consultation, fallback and ES/EN/FR '+viewport.width);
+ await page.close();
+}}finally{await browser.close();}
