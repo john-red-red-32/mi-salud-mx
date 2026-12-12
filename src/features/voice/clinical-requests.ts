@@ -129,7 +129,20 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
  const after=m.routeConfirmed?t('No agregué este medicamento a tus tratamientos. ¿Quieres que prepare una pregunta para tu médico o farmacéutico?','I did not add this medicine to your treatments. Shall I prepare a question for your clinician or pharmacist?','Ce médicament n’a pas été ajouté à vos traitements. Voulez-vous une question pour votre médecin ou pharmacien ?'):t('Antes de considerar estos hallazgos aplicables, ¿confirmas que la caja dice tabletas para tomar por vía oral? No agregué este medicamento a tus tratamientos.','Before treating these findings as applicable, can you confirm the package says oral tablets? I did not add this medicine to your treatments.','Avant de considérer ces résultats comme applicables, confirmez-vous qu’il s’agit de comprimés oraux ? Aucun traitement n’a été ajouté.');
  return {text:opening+explanation+(verifiedReasons?' '+verifiedReasons:''),after,cards:cards.slice(0,4),pending:'question',urgent:false,context:state};
 }
-export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus):ClinicalReply|null{
+function proposedQuestion(m:ProposedMedication,svc:Services,l:Language,focus:ConversationFocus):ClinicalReply{
+ const t=translator(l);
+ const report=m.strength?svc.read('getMedicationSafetyFinding','proposed:'+m.ingredient+':'+m.strength+':tablet'):null;
+ type ProposedReview={findings:{finding:Finding}[]};
+ const found=report?.status==='ok'?(report.data as ProposedReview|undefined)?.findings||[]:[];
+ const findings=found.filter(x=>x.finding.reference).slice(0,3);
+ const questions=[...new Set(findings.map(({finding})=>localizedFinding(finding,l).question).filter(Boolean))];
+ const question=questions.length?questions.join('\n') :t('¿Podemos revisar esta receta nueva, mis medicamentos y mis antecedentes antes de comenzar?','Could we review this new prescription, my current medicines and history before starting?','Pouvons-nous examiner cette nouvelle ordonnance avec mes traitements et antécédents avant de commencer ?');
+ const references=[...new Map(findings.flatMap(x=>localizedFinding(x.finding,l).references).map(r=>[r.url,r])).values()];
+ return {text:t('Te preparé esta pregunta para tu consulta.','I prepared this question for your appointment.','Voici une question pour votre consultation.'),after:t('Esta revisión no confirma que sea seguro iniciar el medicamento.','This review does not establish that it is safe to start the medicine.','Cette vérification ne garantit pas qu’il soit sûr de commencer le médicament.'),cards:[{kind:'question',card:{title:t('Pregunta para tu médico o farmacéutico','Question for your doctor or pharmacist','Question pour votre médecin ou pharmacien'),body:question,localized:true,references}}],pending:null,urgent:false,context:{...focus,domain:'safety',language:l}};
+}
+export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus,pending?:Pending):ClinicalReply|null{
+ const s=norm(input).trim();
+ if(focus?.proposedMedication&&((pending==='question'&&/^(si|yes|oui|claro|por supuesto|adelante|sure)\b/.test(s))||/prepara.*pregunta|pregunta.*medico|pregunta.*farmaceutic|prepare.*question|question.*doctor|question.*pharmac/.test(s)))return proposedQuestion(focus.proposedMedication,svc,l,focus);
  const kind=combinedRequest(input,focus);
  if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l,focus):null;}
  if(kind==='fatigue')return fatigueReply(svc,data,l);
