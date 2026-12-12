@@ -32,13 +32,15 @@ export const view:FeatureView=ctx=>{
  if(!list.length)results.append(el('div','lab-empty',t('No hay resultados confirmados para este filtro.')));};
  for(const [k,v] of Object.entries(labels)){const b=button(t(v),()=>{selected=k as Filter;for(const n of Array.from(filters.querySelectorAll('button')))n.setAttribute('aria-pressed',String(n===b));draw();},'lab-filter');b.setAttribute('aria-pressed',String(k===selected));filters.append(b);}
  const style=el('style');style.textContent=`
+ .lab-screen .lab-metric-grid .lab-row{grid-template-columns:minmax(0,1fr);width:100%;min-width:0;overflow:hidden}
+ .lab-screen .lab-results{grid-template-columns:minmax(0,1fr)}
  .lab-screen .lab-metric-grid .lab-row-name{display:grid;grid-template-columns:18px minmax(0,1fr);justify-content:start;align-items:center;gap:6px;min-width:0}
  .lab-screen .lab-metric-grid .lab-row-name strong{font-size:13px;overflow-wrap:normal;word-break:normal;hyphens:none;min-width:0}
  .lab-screen .lab-metric-grid .lab-row-name .mi-icon-chip{width:18px;height:18px;min-width:18px;max-width:18px;min-height:18px;padding:0;box-sizing:border-box;flex:none}
  .lab-screen .lab-metric-grid .lab-row-name .mi-icon-chip svg{width:16px;height:16px;min-width:0;flex:none}
  .lab-screen .lab-row-value{min-width:0}.lab-screen .lab-row-value strong,.lab-screen .lab-unit{min-width:0;overflow-wrap:anywhere}
  .lab-screen .lab-row-trend{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:5px}.lab-screen .lab-row-trend .lab-direction{margin:0}.lab-screen .lab-status{white-space:normal;max-width:100%;overflow-wrap:anywhere}
- @media(max-width:350px){.lab-screen .lab-metric-grid{grid-template-columns:1fr}}
+ @media(min-width:1000px){.lab-screen .lab-metric-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}@media(max-width:350px){.lab-screen .lab-metric-grid{grid-template-columns:1fr}}
  @media(max-width:600px){.lab-screen .lab-metric-grid .lab-row-name strong{font-size:12px}}
  `;
  root.append(style,personalOverview(ctx,g=>labDetail(ctx,g),r=>repeatDetails(ctx,r)),filters,results,button(t('Ver historial por fechas'),()=>{root.replaceChildren(button(t('Volver a mis análisis'),()=>{root.replaceWith(view(ctx));},'text-button'),legacyView(ctx));},'button secondary'),button(t('Abrir mi expediente'),()=>ctx.go('records'),'text-button'),el('p','muted',pick(l,'Intervalos de los informes · fecha de referencia: ','Report reference ranges · reference date: ','Intervalles des comptes rendus · date de référence : ')+formatDay(today,l)+'.'));
