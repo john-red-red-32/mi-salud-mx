@@ -1,0 +1,39 @@
+name: Voice filming intelligence browser
+on:
+  push:
+    branches: [fix/voice-intelligence-filming]
+  pull_request:
+    branches: [integration/deskathon-demo]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Integrated browser responses without external provider charges
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/voice-filming-browser.mjs
+      - name: Verify exact hosted build and five responses
+        if: github.ref == 'refs/heads/integration/deskathon-demo'
+        env:
+          FILMING_URL: https://mi-salud-mx.pages.dev
+        run: |
+          for i in {1..20}; do
+            if curl -fsS "$FILMING_URL/build-info.json" | grep -q "$GITHUB_SHA"; then node tests/voice-filming-browser.mjs; exit $?; fi
+            sleep 10
+          done
+          echo "Expected integrated commit not at canonical host"
+          exit 1
