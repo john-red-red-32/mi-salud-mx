@@ -1,32 +1,57 @@
 # Mi Salud — Guadalajara Deskathon 2026
 
-**Mantén el control de tu salud.** Mexico-first personal health organiser. All patient records in this prototype are fictional.
+**Mantén el control de tu salud.** Organizador personal de salud diseñado para México. Prototipo con información de pacientes completamente ficticia; complementa, no sustituye, la atención médica.
 
-## Try the actual integrated application
+## Entrega / Submission
 
-- Canonical Deskathon application: https://mi-salud-mx.pages.dev/ (production branch: integration/deskathon-demo)
-- Runnable source: https://github.com/john-red-red-32/mi-salud-mx/tree/integration/deskathon-demo
-- Integration draft: https://github.com/john-red-red-32/mi-salud-mx/pull/10
+- **[Video final en español](https://youtu.be/CWhOidfuQ40)** — demostración y presentación del producto.
+- **[Probar Mi Salud](https://mi-salud-mx.pages.dev/)** — aplicación pública de demostración; no se requiere una cuenta para navegar por el prototipo.
+- **[Código de la competencia](https://github.com/john-red-red-32/mi-salud-mx/tree/integration/deskathon-demo)** — rama `integration/deskathon-demo` (no usar `main`, que se conserva sin integrar).
+- **[Documento de entrega, pruebas y límites](docs/DESKATHON_SUBMISSION.md)**
+- **[Panel de Deska: instalación y acciones](panels/mi-salud/README.md)**
 
-The integration branch is the competition version; main has not been merged. Start from the public URL, choose **Preparar mi consulta** on Inicio (or ask the same task in Habla con Mi Salud), and receive a structured, source-linked consultation summary. Expand **Actividad de las herramientas** to see measured real local calls. Save, copy, download TXT or print via the browser. Secondary demo: scan the fictional ibuprofen package, confirm active ingredient and strength, review the documented interaction with recorded warfarin, and open the original reference.
+## Qué hace / What it does
+
+Mi Salud reúne medicamentos, análisis con tendencias, expediente, citas, observaciones de actividad y sueño, investigación y contactos de atención. La asistente conecta información registrada para preparar una consulta real en el prototipo: un documento guardable y exportable con resultados, observaciones, medicamentos, preguntas y límites. Se muestran las llamadas a herramientas efectivamente ejecutadas.
+
+- **Medicamentos:** captura de cámara y carga de imágenes, OCR local con Tesseract, confirmación humana de principio activo y concentración, revisión de seguridad con referencias verificables. Ejemplos separados de ibuprofeno y diazepam.
+- **Seguridad contextual:** revisa interacciones y antecedentes documentados; el escenario de sueño combina observaciones simuladas de oxígeno y ronquidos con hematocrito elevado para distinguir una preocupación contextual de una contraindicación confirmada. No diagnostica apnea ni autoriza tratamientos.
+- **Análisis y expediente:** valores, intervalos de referencia registrados, explicaciones educativas, historial, gráficas y documentos vinculados.
+- **Asistente:** conversación escrita y por voz; orquestación de herramientas locales y ruta semántica opcional según disponibilidad del proveedor. La voz ElevenLabs tiene límites de uso; existe recuperación de reproducción. La lógica clínica no depende de texto libre generado por un modelo.
+- **Citas y servicios:** agenda, existencias y avisos locales, contactos ficticios, preparación de consulta, posibilidades de reposición y alianzas con farmacias y laboratorios.
+- **Deska:** paquete comunitario independiente con ocho acciones MCP para recuperar datos ficticios, revisar un ejemplo de seguridad y generar/guardar/leer un resumen. No sincroniza con la aplicación web.
+
+## Recorrido para el jurado
+
+1. Abrir la aplicación pública. En **Mi perfil**, restablecer la demostración si se desea comenzar de cero.
+2. En **Mis medicamentos**, escanear una foto real de un empaque sin datos personales o seleccionar una muestra ficticia. Confirmar la información antes de revisar. El ejemplo de ibuprofeno permite revisar la interacción con warfarina y los antecedentes de úlcera.
+3. Seleccionar el ejemplo de diazepam para activar el escenario alternativo de sueño. Revisar los datos y referencias; volver al escenario original antes de demostrar la evolución descendente de hemoglobina.
+4. Explorar **Mis análisis** y **Mi actividad y sueño**. En **Habla con Mi Salud**, preguntar por el cansancio y los registros de sueño, o pedir un resumen para la próxima consulta. Revisar las herramientas y abrir/exportar el resumen.
+5. Instalar el panel Deska por separado siguiendo las instrucciones de abajo.
+
+## Deska — instalar y probar
+
+Requiere Deska desktop 2.9.0+ (SDK 8). Descargar la rama de competencia, abrir Marketplace → Yours → My panels → Create a panel → Load a folder y elegir **solo `panels/mi-salud`**, no la raíz del repositorio. Permitir el MCP del panel y habilitar Agents use panel MCPs en Settings → Agents → Agent tools.
+
+En Try an action, probar `prepare_consultation_summary` con `{"appointment":"next"}` y después `read_consultation_summary` con `{}`. Un agente supervisado puede descubrir el panel mediante `panels_connected` y llamar `panel_action` con el identificador y los parámetros declarados. La guía incluye las ocho acciones y la evidencia disponible. Pruebas locales: 13 unitarias y las ocho acciones en un puente de navegador simulado; no equivalen a verificación nativa. No se afirma aprobación de Marketplace.
 
 ## Run locally
 
-Node 22; `git clone -b integration/deskathon-demo https://github.com/john-red-red-32/mi-salud-mx.git`, `cd mi-salud-mx`, `npm install`, `npm run dev`. Open http://127.0.0.1:4173. Restart after editing. `npm run check` runs lint, strict typecheck, production build and unit/integration tests. `npm run build` produces dist/. Browser suites require Playwright (see GitHub Actions). Reset fictional local records from Mi perfil.
+Node 22:
+```sh
+git clone -b integration/deskathon-demo https://github.com/john-red-red-32/mi-salud-mx.git
+cd mi-salud-mx
+npm install
+npm run dev
+```
+Open http://127.0.0.1:4173. `npm run check` runs lint, strict typecheck, build and unit/integration tests. `npm run build` produces `dist/`. Playwright suites run in GitHub Actions. Reset fictional browser-local records in Mi perfil.
 
-## Architecture and evidence
+## Evidence and boundaries
 
-- [Architecture and shared contracts](docs/ARCHITECTURE.md), [feature contracts](docs/FEATURE_CONTRACTS.md), [design system](docs/DESIGN_SYSTEM.md).
-- [Competition readiness, benchmark protocol, costs, and submission](docs/DESKATHON_SUBMISSION.md).
-- [Clinical engine](features/medication-safety/core.mjs): rules with original DailyMed/FDA links, verified date, applicability and limitations. The engine is deterministic and independent of commercial services. No alerts is not proof of safety; no diagnosis or prescribing.
-- [Consultation task](src/features/consultation/workflow.ts): six real local tool calls, scoped record retrieval, trace, explicit unavailable states and nine output sections. The task router is rule-based, not a live autonomous LLM. AI-assisted development is separate from application runtime execution.
-- [Actual CI evidence](https://github.com/john-red-red-32/mi-salud-mx/actions/workflows/deskathon-browser.yml); exact current release test links in the draft PR. Benchmark test writes raw timing JSON and downloadable sample summaries to workflow artifacts.
+Audited application release `bcbb033d9f5ac757edf9cb64cb5f15763bf4bed8`: 236/236 core tests passed. Hosted 390px/1280px medication safety and genuine photo OCR checks passed; rendering stability passed at 390/1280/1440px. Hosted ElevenLabs speech smoke returned HTTP 200 with audio bytes. The five-question assistant rehearsal passed locally at desktop/mobile, but a hosted reload-persistence assertion failed; several other broader UI suites also failed. See the [evidence register](docs/DESKATHON_SUBMISSION.md) for exact runs and limitations.
 
-## Real versus simulated
+Real functionality: browser-local record retrieval and persistence, OCR, clinical rules, calculations, tool traces, document generation, and bounded voice integration. Fictional/simulated: patient data, demonstration packages, Samsung Health ingestion, healthcare partner listings and transactions. Samsung account linking and data synchronisation are not implemented. No production clinical validation, real patient record service, payment processing, or guaranteed external API availability. No commercial influence on safety alerts. Absence of an alert does not prove safety.
 
-Real: browser-local records, confirmed lab grouping and status, medication confirmation, source-linked clinical rule evaluation, local task execution and document generation, local reminder logic, saved summary, language preference, research links to cached real references. Simulated: patient information, package recognition/OCR, Samsung Health ingestion, live ElevenLabs session (not configured in the public preview), pharmacy/lab/clinic availability, commercial transactions, research monitoring. No real patient data or credentials, no paid external requests. Deska community panel is bundled in this repository; native host testing remains outstanding. See submission document.
+[Architecture](docs/ARCHITECTURE.md) · [Shared contracts](docs/FEATURE_CONTRACTS.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Integration PR #10](https://github.com/john-red-red-32/mi-salud-mx/pull/10)
 
-Read AGENTS.md and docs before implementing. No direct merge to main.
-
-## Deska community panel
-Load [panels/mi-salud](panels/mi-salud/README.md) in Deska desktop 2.9.0+ to try the standalone fictional health panel and its eight MCP actions. See the panel README for installation, demonstration, and tests. Native runtime verification is required; no live sync or Marketplace approval is claimed.
+Read AGENTS.md before changing the application. Competition code remains in the integration branch; main is not merged.
