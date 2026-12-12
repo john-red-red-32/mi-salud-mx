@@ -1,56 +1,78 @@
-# Deskathon 2026 — release and submission packet
+# Mi Salud — entrega final Deskathon 2026
 
-Official source: https://deskathon.deska.dev/en-vivo — public GitHub/GitLab repo, video visible without an account and no longer than two minutes, description, optional preview, optional Deska package with installation instructions. Deadline Saturday 12 Dec 2026, 12:00 Guadalajara (UTC−6). The public official agenda does not enumerate four screen states; our interpretation is success/loading/empty/error. Thursday 18:00 working URL, Friday 13:00 states, Friday 18:00 feature freeze, Saturday 09:00 final media, 11:00 target submission are team milestones; public deadline is noon.
+## Enlaces para el jurado
 
-## Priority and evidence
+- Video final: https://youtu.be/CWhOidfuQ40
+- Aplicación: https://mi-salud-mx.pages.dev/
+- Repositorio público: https://github.com/john-red-red-32/mi-salud-mx
+- Rama de competencia (código ejecutable): https://github.com/john-red-red-32/mi-salud-mx/tree/integration/deskathon-demo
+- Integración: https://github.com/john-red-red-32/mi-salud-mx/pull/10
+- Panel Deska: [instalación y acciones](../panels/mi-salud/README.md)
 
-| Criterion | Evidence | Remaining work |
-| --- | --- | --- |
-| End-to-end result (30) | Dashboard and assistant request invoke the real local consultation workflow, nine sections, saved/exported document, six tool trace entries. Secondary scanner confirms ingredient/strength and evaluates verified rule. | Verify exact hosted release and film uninterrupted result. |
-| Agents do the work (25) | Runtime tool functions retrieve structured records and calculate observations; tool statuses, IDs and measured timings are logged. AI-assisted development uses coordinated feature branches. | Runtime is deterministic, not live autonomous AI; live agent model and external tool calls not proven. Do not claim full agent criterion. |
-| Consumer usability (20) | Shared pastel system, three languages, compact mobile, progressive disclosure; actual browser regressions. | Four-state audit across all essential routes still needed; native-language completeness and human usability review. |
-| Originality (15) | Integrated personal health records, medication evidence, wearable context and consultation output for Mexico. | Judges assess novelty; no self-awarded points. |
-| Video and description (10) | Spanish script and draft description below. | Film, edit, upload and verify anonymous video access. |
-| Deska panel (+7), actions (+3) | Dedicated feature branch feat/deska-integration; no independent package or host execution verified at time of this packet. | Integrate only after real manifest/package, install and agent-call verification; optional, do not block public preview. |
+**Entrega oficial:** https://deskathon.deska.dev/en-vivo → https://deskathon.deska.dev/mi-equipo. Cierre: sábado 12 de diciembre de 2026, 12:00 p.m., Guadalajara (UTC−6). Requisitos públicos verificados: repositorio público GitHub/GitLab, video de hasta 120 segundos visible sin cuenta, descripción del problema/uso/agentes; enlace de prueba opcional; panel opcional con explicación e instalación. Para los puntos Deska se muestra en el video y se explica en el README. No se requiere presentación en vivo. No se inspeccionó el formulario autenticado; confirmar sus campos y guardar antes del cierre. El video fue entregado por el fundador; su duración exacta y reproducción anónima no pudieron verificarse de forma independiente desde este entorno.
 
-## Demo flow
-1. Fresh browser or Mi perfil → Restablecer demostración. The shell shows fictional data.
-2. Inicio → Preparar mi consulta. A real task reads upcoming appointment, confirmed labs, active meds, wearable records, safety rule library, recorded follow-ups. Output includes latest results, trend, reference classifications, medication strength distinct from dose, simulated wearable data, limitations, recorded follow-ups and questions.
-3. Expand Actividad de las herramientas: show actual tool names, records, statuses and timings. Copy/download or save and reopen via Mi expediente. Print is browser-dependent.
-4. Secondary: Escanear medicamento → Usar muestra de demostración → Analizar medicamento → confirm active ingredient and strength → Revisar seguridad → original DailyMed evidence for ibuprofen/warfarin. The package recognition is simulated, safety evaluation is real local logic.
+## Descripción en español
 
-## Runtime and development are different
-Runtime local workflow is a bounded rule-based orchestrator; it performs real read-only calls to local record/clinical/wearable functions; it is not autonomous LLM reasoning, no network call and no tokens. Existing voice adapter uses deterministic intent routing and a local text demo; live ElevenLabs is not configured on the public preview. Tool errors are recorded as status and elapsed time with no raw error/patient secret displayed. Clinical data never comes from commercial referrals. User explicitly saves a summary; all other record retrieval is read-only.
-Development: core contracts and cloned Store snapshots connect nine feature workstreams (scanner, safety, records, wearable, voice, research, appointments, commercial and master integration); individual GitHub branches/draft PRs, tests and stable IDs. Separate Deska branch and feature chats remain intact; merge only after review. Master integration branch remains separate from main.
+Mi Salud es un organizador personal de salud diseñado para México. Reúne medicamentos, análisis, expediente, citas y observaciones de actividad y sueño, para transformar información dispersa en acciones útiles. Una persona puede fotografiar un empaque, confirmar su principio activo y concentración, consultar alertas con referencias clínicas verificables y preparar preguntas para su médico o farmacéutico.
 
-## Seven hidden costs
-| Cost | Current handling | Measurement/limitation |
-| --- | --- | --- |
-| Latency | Read local records once per task, no remote model round trip. | CI browser benchmark raw timings; per-tool performance.now trace. No production latency claim. |
-| API/tokens | Zero external requests in public workflow, CSP connect-src none. | No paid runtime API/token spend in tested path; hosting and human/development costs not measured. |
-| Reliability | Explicit loading, successful, empty and unavailable consultation states; no false clinical completion; deterministic fallback. | Unit tests and local/hosted browser suites, no SLA or clinical validation. |
-| Context | Patient ID, confirmed measurements, active confirmed medication, recent source records, next appointment. | Latest per analyte plus haemoglobin trend; source IDs preserved; no full unbounded LLM context. |
-| Debugging | Tool name, outcome, record count, IDs, elapsed time; CI artifacts. | Local-only trace, no production observability or secret logging. |
-| Security | Fictional patient guard, no real uploads/remote requests in hosted preview; no API credentials required. | No production auth, encryption, privacy compliance audit or clinical certification. |
-| Maintenance | Strict TS, shared contracts, tests, native browser UI, versioned local storage. | Language catalogue and clinical reference updates require review; no staffing estimate. |
+El asistente consulta registros y utiliza herramientas reales para relacionar resultados de laboratorio, tratamientos, antecedentes y observaciones del reloj. El resultado no es solamente una conversación: genera y guarda un resumen para la próxima consulta que se puede abrir y exportar. El flujo contextual distingue una interacción documentada, una contraindicación aplicable y una preocupación que requiere aclaración. Los datos del reloj no establecen un diagnóstico.
 
-## Benchmark
-Run `node tests/consultation-browser.mjs` with the local dev server and installed Playwright; optional DESKATHON_URL selects hosted preview. It records five Chromium wall-clock trials per path per viewport (390px, 1280px) and asserts shared core facts from the identical fictional patient: haemoglobin 13.2 and 11.2 g/dL, warfarin 5 mg strength, next consultation. One-click task also checks nine sections, six tools, 7h42 sleep and 5/7 snoring. Timing starts on loaded home; completion is visible document. Existing appointment preparation interface is a **scripted UI comparison**, not a human/manual study and differs in output scope; no claim of equivalent output or human time saving. Raw JSON and screenshots are in CI artifacts. Actual run 48679570782 (commit 8765f5e; https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679570782): local 390px one-click median 54.2 ms (52.8–73.3), existing preparation proxy 64.7 ms (46.6–110.2); local 1280px 52.7 ms (50.8–56.5) vs 61.9 ms (46.3–68.2). Hosted 390px one-click 53.5 ms (52.9–66.8) vs 64.6 ms (63.3–67.8); hosted 1280px 52.4 ms (51.2–63.0) vs 63.1 ms (46.7–65.8). Five trials per path/viewport/environment. These are loaded-page automated UI latency measurements, not human time savings. Primary numerical claim: 6 real local tools, 9 sections, and a 53.5 ms median in five automated mobile hosted runs.
+Desarrollamos el prototipo con agentes de IA especializados, ramas de GitHub, contratos compartidos y pruebas de integración. En ejecución, las herramientas y reglas clínicas son reales y trazables; el sistema combina orquestación determinista con una ruta semántica opcional y voz ElevenLabs sujeta a disponibilidad y límites. La interfaz está diseñada para el público mexicano, con español como idioma principal y opciones de inglés y francés.
 
-For the full human benchmark: same fresh fictional snapshot and device, randomise A/B order, ask the same person to gather appointment, latest labs/reference ranges and trend, medication strength/schedule, seven-night wearable summary, follow-ups, safety coverage and limitations, and produce all nine sections in a shareable document. Time from task instruction to complete output, score against exact source values and missing-data handling, repeat at least five paired trials, report median/range, sample size and failures. Do not substitute automated click times for human performance. This human benchmark has not been run.
+El modelo comercial contempla reposiciones recurrentes y fidelización de pacientes para farmacias, alianzas con laboratorios y clínicas, y servicios premium opcionales. Es una visión comercial, no ingresos ni convenios confirmados. Las relaciones comerciales nunca influyen en las alertas clínicas.
 
-## Four states
-Primary consultation: success with finished document, loading spinner during actual work, empty with no confirmed records, error with failed tools and no saving as complete. Tests exercise empty/error via controlled fictional inputs. Other essential screens have existing native loading/empty/error paths to varying degrees; a full per-route four-state verification is not yet complete.
+El panel comunitario de Deska incluye ocho acciones MCP para consultar registros ficticios, revisar un ejemplo de seguridad y preparar, guardar y recuperar un resumen. El paquete, instrucciones y pruebas están en el repositorio; la prueba nativa completa queda por documentar. Los datos de Mariana, la ingesta de Samsung Health y los servicios comerciales son simulados. El OCR, la lógica clínica, las herramientas y la generación de documentos funcionan. Mi Salud complementa, no sustituye, la atención médica.
 
-## Two-minute video (es-MX, 120 seconds maximum)
-**0:00–0:10** — Nuestra información de salud vive en recetas, estudios y aplicaciones que no se comunican. Mi Salud reúne todo en un solo lugar, para pacientes en México.
-**0:10–1:10** — Mariana tiene una próxima consulta. Le pide a Mi Salud que prepare su resumen. [Abrir URL, seleccionar Preparar mi consulta, mostrar el resultado sin cortes.] Aquí están sus análisis confirmados, los valores fuera del intervalo de su laboratorio, su medicamento y las observaciones de sueño. La concentración no es una dosis; los datos de actividad son simulados. También reúne las preguntas que puede llevar con su profesional. Mariana puede guardar, copiar o descargar el documento. No tiene que armarlo manualmente.
-**1:10–1:35** — [Expandir actividad real.] El flujo consulta seis herramientas locales y registra qué datos recuperó. Las reglas verificadas de seguridad conservan sus referencias originales. El flujo actual es por reglas, no un modelo autónomo en vivo. Desarrollamos el producto con agentes de IA coordinados por ramas y contratos compartidos. [Si se verifica Deska, sustituir una frase por la instalación y una acción real.]
-**1:35–1:50** — En cinco pruebas automatizadas con la vista móvil publicada, el resumen de nueve secciones estuvo listo en una mediana de 53.5 milisegundos, frente a 64.6 de la interfaz anterior. Es una medición técnica, no de ahorro de tiempo humano.
-**1:50–2:00** — Mi Salud. Mantén el control de tu salud. Prueba la aplicación en el enlace y consulta el código público. [Mostrar URL y rama; finalizar antes de dos minutos.]
+**Mi Salud. Mantén el control de tu salud.**
 
-## Descripción para entregar
-Mi Salud es un organizador personal de salud diseñado para México. Reúne medicamentos, análisis, expedientes, citas y datos de actividad para que una persona pueda entender su información y preparar una consulta. El flujo principal recupera registros estructurados, consulta reglas clínicas con referencias originales y genera un resumen descargable con observaciones y preguntas. El prototipo realiza estas tareas localmente mediante reglas; no presenta una IA autónoma en vivo. Se desarrolló con agentes de IA especializados, coordinados por ramas de GitHub, interfaces compartidas y pruebas de integración. Los registros, el reconocimiento de empaques, los datos de Samsung Health, la voz en vivo y las operaciones comerciales son ficticios o simulados; las referencias, la lógica, la recuperación y la generación del documento funcionan. A futuro, las integraciones voluntarias con farmacias y laboratorios y una membresía podrían financiar el servicio sin influir en las alertas clínicas. Mi Salud no sustituye la atención médica. La integración Deska se documentará solo si se verifica la instalación y ejecución de acciones.
+## Criterios y evidencia (no son puntos autoasignados)
 
-## Final submission checklist
-Public repo confirmed; direct integration branch link; preview link; actual CI links and benchmark artifact; film anonymous-access video; finalize description; optional verified panel installation; no secrets or real health information; no main merge; submit from Mi equipo by Saturday noon.
+| Criterio | Evidencia | Alcance |
+|---|---|---|
+| Resultado de punta a punta (30) | Preparación de consulta con recuperación, cálculo, documento y guardado/exportación; captura y OCR de fotografía con confirmación y revisión de seguridad. | Pruebas reales; registros ficticios. En el flujo conversacional alojado se observó una falla de persistencia tras recarga; el flujo local pasó. |
+| Agentes hacen el trabajo (25) | Llamadas instrumentadas a herramientas, registros, resultados y tiempos; revisión prospectiva y síntesis; desarrollo coordinado mediante agentes y ramas. | Orquestación determinista verificable, ruta semántica opcional; no afirmar autonomía total ni que todas las respuestas pasan por un LLM. |
+| Consumidor (20) | Interfaz adaptable, español de México, inglés y francés, tarjetas, gráficas, ventanas con cierre visible, lenguaje educativo. | Pruebas móviles/escritorio; no estudio humano formal ni auditoría exhaustiva de traducciones. |
+| Originalidad (15) | Seguridad contextual cruzando medicamentos, antecedentes, laboratorio y observaciones simuladas de sueño. Consulta preparada y ecosistema de atención local. | No diagnóstico ni decisiones de prescripción. |
+| Video y descripción (10) | Video final en español y descripción de este documento. | Verificar duración y acceso sin cuenta. |
+| Panel Deska (+7) | Paquete independiente SDK 8, instrucciones y pruebas del puente simulado. | Instalación nativa completa no verificada por HQ. |
+| Acciones Deska (+3) | Ocho acciones declaradas, incluyendo guardar/leer resumen; pruebas de las ocho acciones en navegador simulado. | No sustituye evidencia de ejecución supervisada nativa. |
+
+## Evidencia de la versión auditada
+
+Aplicación auditada: commit `bcbb033d9f5ac757edf9cb64cb5f15763bf4bed8`. Cloudflare Pages confirmó despliegue exitoso de esa versión en `https://919a03e8.mi-salud-mx.pages.dev` y dominio canónico. La documentación puede avanzar el SHA sin cambiar el código funcional. Los resultados abajo corresponden al commit auditado, no a un supuesto nuevo ensayo.
+
+| Prueba | Resultado comprobado |
+|---|---|
+| [Core checks](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992113) | 236 tests, 236 passed, 0 failed; lint/typecheck/build. |
+| [Safety hosted](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992134) | PASÓ en 390 y 1280 px en el dominio canónico: ibuprofeno, interacción/contraindicación, guardado pendiente, recarga, escenario alternativo, cambio de idioma y restauración. |
+| [OCR real](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992163) | PASÓ local y alojado, 390/1280 px, OCR de foto real, confirmación, fallback de captura; webcam de prueba simulada. No prueba de todos los teléfonos físicos. |
+| [Estabilidad visual](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992112) | PASÓ alojado 390/1280/1440 px, actualizaciones de actividad, conversación, estilos y recursos ralentizados; controles de cierre y scroll. |
+| [Educación de laboratorio](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992130) y [cierres](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992090) | Suites exitosas. |
+| [Asistente: cinco preguntas](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992169) | PASÓ local en 390/1440 px. En el dominio canónico respondió las cinco preguntas y abrió/exportó el resumen; FALLÓ comprobación del botón Ver resumen tras recargar (línea 33). No afirmar suite completamente verde. |
+| [Voz y presupuesto](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992103) | Pruebas de voz simulada en móvil/escritorio PASARON; prueba real del endpoint ElevenLabs alojado HTTP 200, 18,851 bytes audio/mpeg. No garantiza micrófono/voz en cada dispositivo ni créditos futuros. |
+| [Recuperación de audio](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992084) | PASÓ suite de recuperación de audio y enlaces de despliegue. |
+| [Perfil](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992184), [wearable](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992082), [integración](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992106), [preview](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48948992101) | Fallos de selectores de botones/ambigüedad; los chequeos locales principales de wearable pasaron. No se determinó si todos son pruebas desactualizadas o defectos reales. |
+| [Deska panel](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679301019) | 13/13 unitarias, ocho acciones y guardar/leer/borrar mediante puente simulado. El [validador antiguo](https://github.com/john-red-red-32/mi-salud-mx/actions/runs/48679477391) rechazó SDK 8 porque espera SDK 1. |
+
+## Recorrido reproducible
+
+1. Abrir Inicio → Preparar mi consulta para el flujo determinista de documento completo. Consultar actividad real de herramientas, abrir y exportar. No introducir datos personales.
+2. En Mis medicamentos, seleccionar muestra ficticia de ibuprofeno o cargar foto, confirmar principio activo/concentración, revisar seguridad. Revisar las fuentes originales y la diferencia entre interacción y contraindicación. Una receta pendiente no es tratamiento activo.
+3. Seleccionar diazepam para el escenario alternativo: hematocrito ficticio 55%, datos simulados de oxígeno (720 de 2400 minutos válidos por debajo de 90%), ronquidos registrados. La ficha de diazepam y la evidencia contextual justifican aclaración clínica, no diagnóstico de apnea. Restaurar escenario original antes de demostrar la historia descendente de hemoglobina.
+4. Mis análisis → consultar historia y explicaciones; Mi actividad y sueño → consultar observaciones simuladas. Habla con Mi Salud → pedir una revisión contextual o resumen. Mostrar herramientas y documento, no solo el chat. No asumir que el resumen conversacional persiste después de una recarga hasta corregir/verificar la prueba alojada.
+5. Panel Deska: descargar rama, cargar solo la carpeta `panels/mi-salud`, permitir MCP, ejecutar una lectura y la acción de guardar resumen, leerlo de nuevo. La [guía del panel](../panels/mi-salud/README.md) indica parámetros y diferencias entre carpeta cargada e instalación. La documentación oficial https://deska.dev/docs/panel-mcp confirma SDK 8, Deska 2.9.0 y permisos. No se afirma aprobación de Marketplace ni sincronización web-panel.
+
+## Arquitectura, costos y límites
+
+TypeScript/ES modules, Tesseract WASM local, Cloudflare Pages y servicios compartidos, almacenamiento local de demostración. Las reglas clínicas guardan referencias, aplicabilidad y límites, independientemente del flujo comercial. La asistente usa planificación local y puede usar planificación semántica opcional; la voz usa endpoints acotados de ElevenLabs. No se afirma costo cero global: proveedor, hosting y desarrollo tienen límites/costos potenciales. Las pruebas registran latencia y estado de herramientas; no hay SLA, estudio de ahorro de tiempo humano, certificación clínica, auditoría integral de privacidad, cuentas reales de pacientes ni sincronización Samsung. Las observaciones del reloj son simuladas. Las alianzas y transacciones comerciales son prospectivas. La ausencia de alertas no demuestra seguridad.
+
+Se conserva como referencia histórica la [medición del prototipo anterior](https://github.com/john-red-red-32/mi-salud-mx/blob/bcbb033d9f5ac757edf9cb64cb5f15763bf4bed8/docs/DESKATHON_SUBMISSION.md#benchmark): seis herramientas y nueve secciones; cinco pruebas de interfaz móvil alojada, mediana 53.5 ms. Esa medición no corresponde a un nuevo benchmark de esta versión ni mide ahorro de tiempo humano. Las pruebas completas de cuatro estados por cada ruta siguen sin auditarse.
+
+## Checklist final
+
+- Repositorio público confirmado; enviar el enlace a la rama de competencia, o la raíz con la rama explícita si el formulario exige raíz.
+- Aplicación canónica desplegada; pruebas alojadas sin cuenta de las rutas indicadas.
+- Verificar video sin sesión, duración ≤120 segundos.
+- Confirmar evidencia nativa Deska (instalación, acción de lectura y escritura) si existe; no reclamar más que lo demostrado.
+- Completar los campos del portal autenticado, guardar y confirmar la entrega antes del cierre.
+- No modificar main ni añadir nuevas funcionalidades. Todos los datos son ficticios.
