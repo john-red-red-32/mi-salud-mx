@@ -100,7 +100,7 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
   const info=localizedFinding(finding,l);
   const type=finding.type==='contraindication'?t('Contraindicación','Contraindication','Contre-indication'):finding.type==='interaction'?t('Interacción','Interaction','Interaction'):finding.type==='contextual'?t('Precaución contextual, no diagnóstico','Contextual concern, not a diagnosis','Précaution contextuelle, pas un diagnostic'):t('Precaución','Precaution','Précaution');
   const prefix=m.routeConfirmed?'':t('Aplicabilidad condicionada a confirmar tabletas orales. ','Applies only if oral tablets are confirmed. ','Applicable seulement après confirmation des comprimés oraux. ');
-  cards.push({kind:'safety',card:{title:type+' · '+info.title,body:prefix+info.body+' '+finding.limitations,localized:true,route:'medications',references:info.references}});
+  cards.push({kind:'safety',card:{title:type+' · '+info.title,body:prefix+info.body,localized:true,route:'medications',references:info.references}});
  }
  if(m.ingredient==='diazepam'){
   const contextual=findings.find(x=>x.finding.id==='MS-CTX-001')?.finding;
