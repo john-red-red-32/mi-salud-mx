@@ -449,8 +449,8 @@ dialog.dialog[open]:has(> .lab-detail) > .lab-detail{
 .agenda-screen .agenda-appointment{display:grid;gap:5px;padding:9px 0;min-height:0}
 .agenda-screen .agenda-appointment .actions{flex-wrap:wrap;gap:6px}
 .agenda-screen .agenda-appointment .mi-action-menu{flex:0 1 auto}
-.agenda-screen .calendar-grid{max-width:440px}
-.agenda-screen .calendar-day{max-height:48px;aspect-ratio:auto;min-height:36px;background:#ffffff70}
+.agenda-screen .calendar-grid{max-width:350px}
+.agenda-screen .calendar-day{max-height:none;aspect-ratio:1;min-height:32px;background:#ffffff70}
 .agenda-screen .calendar-day[data-outside=true]{background:transparent}
 .agenda-screen .calendar-day[aria-pressed=true]{background:var(--mi-sage);color:white}
 .agenda-screen .calendar-day[data-today=true]:not([aria-pressed=true]){background:#d4e4f0}
@@ -494,6 +494,6 @@ dialog.dialog[open]:has(> .lab-detail) > .lab-detail{
 .ag-form-block .actions{margin:0;display:flex;flex-wrap:wrap;gap:6px}
 .ag-setting-row{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 10px;border-radius:10px;background:var(--mi-research,#ede6f2)}
 .ag-setting-row input{width:20px;height:20px;flex:none;accent-color:var(--mi-sage)}
-@media(max-width:1050px){.ag-columns{grid-template-columns:1fr}.agenda-screen .agenda-calendar .calendar-grid{max-width:440px}}
+@media(max-width:1050px){.ag-columns{grid-template-columns:1fr}.agenda-screen .agenda-calendar .calendar-grid{max-width:350px}}
 @media(max-width:760px){.agenda-screen .agenda-intro .hero-copy{display:grid;grid-template-columns:minmax(0,1fr)}.agenda-screen .agenda-intro .actions{margin:0;grid-column:auto}.agenda-screen .agenda-calendar,.agenda-screen .agenda-next,.agenda-screen .ag-card{padding:13px}.ag-stock-days{font-size:22px}.ag-heading h2{font-size:16px}}
 @media(max-width:390px){.ag-notice-row{grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:7px}.ag-notice-icon{width:28px;height:28px}.ag-status{max-width:75px}.ag-heading{gap:5px}.ag-heading-label{gap:5px}.agenda-screen .ag-link{font-size:11px}}
