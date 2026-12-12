@@ -7,7 +7,8 @@ if(process.env.VOICE_URL){
  const cap=await fetch(base+'/api/voice/capabilities?diagnostics=1',{cache:'no-store'});const caps=await cap.json();assert.equal(caps.speak,true);assert.equal(caps.transcribe,true);console.log('HOSTED_CAPABILITIES',caps);
  const home=await fetch(base+'/',{cache:'no-store'});assert.match(home.headers.get('permissions-policy')||'',/microphone=\(self\)/);assert.match(home.headers.get('cache-control')||'',/no-cache|no-store/);
  const html=await home.text();assert.ok(html.includes('app.js?v='+info.commit),'release-qualified entry');
- const voice=await fetch(base+'/src/features/voice/index.js?v='+info.commit);const js=await voice.text();assert.ok(js.includes('experience.css?v='+info.commit));assert.ok(!js.includes('Audio is available only in the private demo.'));
+ assert.ok(html.includes('experience.css?v='+info.commit),'voice stylesheet loaded with HTML');
+ const voice=await fetch(base+'/src/features/voice/index.js?v='+info.commit);const js=await voice.text();assert.ok(!js.includes('experience.css'),'voice stylesheet is not reinjected in component');assert.ok(!js.includes('Audio is available only in the private demo.'));
 }
 const browser=await chromium.launch({headless:true});
 try{
