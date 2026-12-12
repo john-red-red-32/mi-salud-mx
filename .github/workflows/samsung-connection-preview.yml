@@ -1,0 +1,41 @@
+name: Samsung connection preview
+on:
+  push:
+    branches: [feat/samsung-connection-preview]
+  pull_request:
+    branches: [integration/deskathon-demo]
+    paths:
+      - 'src/features/wearable/index.ts'
+      - 'features/wearable-insights/dashboard.css'
+      - 'tests/samsung-connection-browser.mjs'
+      - '.github/workflows/samsung-connection-preview.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Responsive external navigation and wearable regression
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/samsung-connection-browser.mjs
+          node tests/wearable-dashboard-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: samsung-connection-screenshots
+          path: |
+            samsung-preview-screenshots/
+            wearable-screenshots/
