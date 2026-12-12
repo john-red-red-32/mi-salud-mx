@@ -18,13 +18,17 @@ try{
   const page=await context.newPage();let speaks=0,caps=0,deniedHostCalls=0,rejected=1;const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
-   window.__playAttempts=0;
-   HTMLMediaElement.prototype.play=function(){
-    window.__playAttempts++;
-    if(window.__playAttempts===1)return Promise.reject(new DOMException('Not allowed without a gesture','NotAllowedError'));
-    this.dispatchEvent(new Event('playing'));
-    return Promise.resolve();
-   };
+   window.__deviceSays=[];window.__deviceCancels=0;
+   const voices=[{name:'Microsoft Spanish',lang:'es-MX',localService:true,default:true}];
+   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+     getVoices:()=>voices,
+     speak:(utter)=>{window.__deviceSays.push({text:utter.text,lang:utter.lang});queueMicrotask(()=>utter.onstart?.());},
+     cancel:()=>{window.__deviceCancels++;},
+     addEventListener:()=>{},removeEventListener:()=>{}
+   }});
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {
+     constructor(text){this.text=text;this.lang='';this.rate=1;}
+   }});
   });
   // Serve our exact source build under a realistic snapshot hostname:
   // the browser must relocate the voice page before asking for a provider.
@@ -38,8 +42,7 @@ try{
    if(url.pathname==='/api/voice/speak'){
     if(url.hostname!=='mi-salud-mx.pages.dev')deniedHostCalls++;
     speaks++;
-    if(speaks>1)return route.fulfill({status:429,contentType:'application/json',body:JSON.stringify({error:'quota_or_unavailable'})});
-    return route.fulfill({status:200,contentType:'audio/wav',body:speech});
+    return route.fulfill({status:429,contentType:'application/json',body:JSON.stringify({error:'quota_or_unavailable'})});
    }
    const response=await fetch(local+url.pathname+url.search);
    return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
@@ -55,24 +58,26 @@ try{
   await page.getByRole('button',{name:'Enviar',exact:true}).click();
   await page.locator('.msv-replay').first().waitFor();
   await page.locator('.msv-replay').first().click();
-  await page.getByText('Audio listo. Toca ▶ para escucharlo.').waitFor();
+  await page.getByText('Reproduciendo con la voz del dispositivo · no ElevenLabs').waitFor({timeout:10000});
   const fallback=page.getByRole('button',{name:'Escuchar con la voz del dispositivo'});
-  assert.ok(await fallback.isVisible(),'recovery button must be exposed after autoplay rejection');
-  assert.equal(speaks,1,'first attempt fetches audio once');
-  await page.locator('.msv-replay').first().click();
-  await page.getByText('Reproduciendo respuesta…').waitFor();
-  assert.equal(speaks,1,'manual replay must reuse cached speech without another paid provider call');
+  assert.ok(await fallback.isVisible(),'device speech recovery button must be visible');
+  assert.equal(speaks,1,'the first provider request detects the capped demo');
+  assert.ok((await page.evaluate(()=>window.__deviceSays)).length>0,'browser speech synthesizer called automatically');
+  const firstVoice=await page.evaluate(()=>window.__deviceSays[0]);
+  assert.equal(firstVoice.lang,'es-MX');
+  assert.ok(firstVoice.text.length>0);
   const scrollBefore=await page.evaluate(()=>document.scrollingElement.scrollTop);
   await input.fill('¿Cuándo es mi próxima cita?');
   await page.getByRole('button',{name:'Enviar',exact:true}).click();
   await page.locator('.msv-replay').nth(1).waitFor();
   await page.locator('.msv-replay').nth(1).click();
-  await page.getByText('Se alcanzó un límite de voz. Puedes escuchar con la voz del dispositivo.').waitFor();
-  assert.ok(await fallback.isVisible(),'recovery button must be exposed for speech quota errors');
-  assert.equal(speaks,2);
-  assert.ok(await page.evaluate(()=>window.__playAttempts)>=2);
+  await page.waitForFunction(()=>window.__deviceSays.length>1);
+  assert.equal(speaks,1,'cached quota status: further replies use native voice without provider calls');
+  assert.ok((await page.evaluate(()=>window.__deviceSays)).length>=2);
+  assert.ok(await page.evaluate(()=>document.scrollingElement.scrollHeight>innerHeight),'conversation remains naturally scrollable');
+
   assert.deepEqual(errors,[]);
-  console.log('DESKTOP_AUDIO_RECOVERY_PASS '+JSON.stringify({mobile,host:new URL(page.url()).hostname,speechRequests:speaks,playAttempts:await page.evaluate(()=>window.__playAttempts),capabilityRequests:caps,unauthorisedProviderCalls:deniedHostCalls,scrollBefore}));
+  console.log('DESKTOP_AUDIO_RECOVERY_PASS '+JSON.stringify({mobile,host:new URL(page.url()).hostname,speechRequests:speaks,nativeChunks:await page.evaluate(()=>window.__deviceSays.length),capabilityRequests:caps,unauthorisedProviderCalls:deniedHostCalls,scrollBefore}));
   await context.close();
  }
 }finally{await browser.close();}
