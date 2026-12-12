@@ -5,7 +5,7 @@ export function button(label:string,fn:()=>void,cls='button'){const n=el('button
 export function card(...children:Child[]){return el('section','card',...children);}
 export function iconButton(name:IconName,label:string,fn:()=>void){const n=button('',fn,'mi-icon-button');n.append(lineIcon(name));n.setAttribute('aria-label',label);n.title=label;return n;}
 export function categoryChip(name:IconName,category:Category){const n=el('span','mi-icon-chip',lineIcon(name));n.dataset.category=category;return n;}
-export function portrait(cls='mi-profile-portrait',source='./mariana.svg'){const img=el('img',cls);img.src=source;img.alt='Retrato ilustrado ficticio de Mariana';return img;}
+export function portrait(cls='mi-profile-portrait',source='./mariana.svg'){const img=el('img',cls);img.width=cls==='sidebar-portrait'?60:76;img.height=img.width;img.src=source;img.alt='Retrato ilustrado ficticio de Mariana';return img;}
 export function actionMenu(label:string,...actions:Node[]){const d=el('details','mi-action-menu',el('summary','',label),el('div','actions',...actions));return d;}
 export function alert(message:string,tone:'info'|'warning'|'danger'='info'){const n=el('div','alert',message);n.setAttribute('role','status');n.dataset.tone=tone;return n;}
 export function empty(title:string,description:string){return el('div','empty',el('h3','',title),el('p','muted',description));}
