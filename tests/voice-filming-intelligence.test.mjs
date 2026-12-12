@@ -45,6 +45,8 @@ test('five filming prompts consecutively preserve real retrieval, clinical class
  assert.match(fatigue.text,/no puede diagnosticar/);
  assert.doesNotMatch(fatigue.text,/En tus análisis destacan|También anotaste cansancio el/);
  assert.ok(speechText(fatigue.text,fatigue.after,'es-MX').startsWith('Mariana, entiendo'),'audio should lead with reassurance, not a lab dump');
+ assert.match(speechText(fatigue.text,fatigue.after,'es-MX'),/por debajo del 90%/,'ElevenLabs response should include the important oxygen finding');
+ assert.match(speechText(fatigue.text,fatigue.after,'es-MX'),/¿Te preparo un resumen/,'spoken response should keep the practical follow-up');
  const trend=s.ask(prompts[1]);assert.deepEqual(trend.cards.filter(x=>x.kind==='lab').map(x=>x.name),['Hemoglobina','Ferritina']);assert.match(trend.text,/subió|bajó|mantuvo/);assert.match(trend.text,/transporta oxígeno/);assert.match(trend.text,/reservas de hierro/);assert.match(trend.after,/no demuestra/);
  const ibu=s.ask(prompts[2]);assert.ok(ibu.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding'));assert.ok(ibu.cards.some(x=>x.kind==='safety'&&/Contraindicación/.test(x.card.title)));assert.ok(ibu.cards.some(x=>x.kind==='safety'&&/Interacción/.test(x.card.title)));assert.ok(ibu.cards.filter(x=>x.kind==='safety').every(x=>x.card.references?.some(r=>r.url.startsWith('https://'))));assert.match(ibu.after,/confirmas|tabletas/);assert.equal(JSON.stringify(d.medications),before);
  setSleepScenario(d,true);const dia=s.ask(prompts[3]);assert.ok(dia.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding'));assert.ok(dia.cards.some(x=>x.kind==='safety'&&/contextual|contextuelle/i.test(x.card.title+x.card.body)));assert.match(dia.cards.map(x=>JSON.stringify(x)).join(' '),/55/);assert.match(dia.cards.map(x=>JSON.stringify(x)).join(' '),/30/);assert.ok(!/diagnosticad[ao] con apnea/.test(dia.text));assert.equal(JSON.stringify(d.medications),before);
@@ -78,7 +80,7 @@ test('fatigue response is compassionate, specific, and honest when evidence is m
  assert.match(r.text,/No encontré análisis confirmados suficientes/);
  assert.match(r.text,/Tampoco encontré registros de sueño suficientes/);
  assert.doesNotMatch(r.text,/13 ng\/mL|18,3 g\/dL|30%/);
- assert.match(r.after,/¿Quieres que haga un resumen/);
+ assert.match(r.after,/¿Te preparo un resumen/);
 });
 test('fatigue explanation stays in user language for English and French',()=>{
  for(const [l,q,opening,meaning] of [
