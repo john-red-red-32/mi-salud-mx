@@ -11,6 +11,7 @@ import {executeRequest,loadSavedSummary} from '../dist/src/features/voice/execut
 import {integratedVoiceServices} from '../dist/src/features/voice/runtime.js';
 import {detectLanguage} from '../dist/src/features/voice/conversation.js';
 import {updateConcern} from '../dist/src/features/voice/contextual-care.js';
+import {speechText} from '../dist/src/features/voice/spoken-summary.js';
 const prompts=[
  'Últimamente me siento muy cansada, aunque duermo bastante. ¿Puedes revisar mis análisis de sangre y mis registros de sueño para ver si hay algo relevante?',
  '¿Cómo han cambiado mis niveles de hemoglobina y ferritina durante los últimos meses?',
@@ -35,6 +36,15 @@ function session(d){
 test('five filming prompts consecutively preserve real retrieval, clinical classifications and saved summary',()=>{
  const d=fixture(),before=JSON.stringify(d.medications),s=session(d);
  const fatigue=s.ask(prompts[0]);assert.ok(fatigue.trace.steps.some(x=>x.tool==='getLaboratoryResults'&&x.status==='ok'));assert.ok(fatigue.trace.steps.some(x=>x.tool==='getWearableSummary'&&x.status==='ok'));assert.ok(fatigue.trace.steps.some(x=>x.tool==='getHealthObservations'));assert.ok(fatigue.cards.length<=4);assert.ok(fatigue.cards.some(x=>x.kind==='lab'));assert.ok(fatigue.cards.some(x=>x.kind==='sleep'));assert.match(fatigue.after,/resumen/);
+ assert.match(fatigue.text,/Mariana, entiendo que sea frustrante/);
+ assert.match(fatigue.text,/reservas de hierro/);
+ assert.match(fatigue.text,/pueden contribuir al cansancio/);
+ assert.match(fatigue.text,/hemoglobina.*alta/);
+ assert.match(fatigue.text,/ronquidos en 6 de 7 noches/);
+ assert.match(fatigue.text,/por debajo del 90%/);
+ assert.match(fatigue.text,/no puede diagnosticar/);
+ assert.doesNotMatch(fatigue.text,/En tus análisis destacan|También anotaste cansancio el/);
+ assert.ok(speechText(fatigue.text,fatigue.after,'es-MX').startsWith('Mariana, entiendo'),'audio should lead with reassurance, not a lab dump');
  const trend=s.ask(prompts[1]);assert.deepEqual(trend.cards.filter(x=>x.kind==='lab').map(x=>x.name),['Hemoglobina','Ferritina']);assert.match(trend.text,/subió|bajó|mantuvo/);assert.match(trend.text,/transporta oxígeno/);assert.match(trend.text,/reservas de hierro/);assert.match(trend.after,/no demuestra/);
  const ibu=s.ask(prompts[2]);assert.ok(ibu.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding'));assert.ok(ibu.cards.some(x=>x.kind==='safety'&&/Contraindicación/.test(x.card.title)));assert.ok(ibu.cards.some(x=>x.kind==='safety'&&/Interacción/.test(x.card.title)));assert.ok(ibu.cards.filter(x=>x.kind==='safety').every(x=>x.card.references?.some(r=>r.url.startsWith('https://'))));assert.match(ibu.after,/confirmas|tabletas/);assert.equal(JSON.stringify(d.medications),before);
  setSleepScenario(d,true);const dia=s.ask(prompts[3]);assert.ok(dia.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding'));assert.ok(dia.cards.some(x=>x.kind==='safety'&&/contextual|contextuelle/i.test(x.card.title+x.card.body)));assert.match(dia.cards.map(x=>JSON.stringify(x)).join(' '),/55/);assert.match(dia.cards.map(x=>JSON.stringify(x)).join(' '),/30/);assert.ok(!/diagnosticad[ao] con apnea/.test(dia.text));assert.equal(JSON.stringify(d.medications),before);
@@ -59,5 +69,24 @@ test('original and alternate wearable scenarios have different source-derived fa
 test('English and French use localized clinical conclusions and real references',()=>{
  const d=fixture();for(const [q,l] of [['I was prescribed ibuprofen 400 mg. Are there risks with my current medicines?','en'],['On m’a prescrit de l’ibuprofène 400 mg. Quels risques avec mes médicaments ?','fr']]){
   const r=executeRequest(q,{kind:'dashboard'},integratedVoiceServices(d),null,l,'',d);assert.ok(r.cards.some(x=>x.kind==='safety'));assert.ok(r.cards.every(x=>x.kind!=='safety'||x.card.references.some(x=>x.url.startsWith('https://'))));assert.ok(r.trace.steps.some(x=>x.tool==='getMedicationSafetyFinding')); 
+ }
+});
+
+test('fatigue response is compassionate, specific, and honest when evidence is missing',()=>{
+ const d=fixture();d.labs=[];d.wearable=[];const r=session(d).ask(prompts[0]);
+ assert.match(r.text,/entiendo que sea frustrante/);
+ assert.match(r.text,/No encontré análisis confirmados suficientes/);
+ assert.match(r.text,/Tampoco encontré registros de sueño suficientes/);
+ assert.doesNotMatch(r.text,/13 ng\/mL|18,3 g\/dL|30%/);
+ assert.match(r.after,/¿Quieres que haga un resumen/);
+});
+test('fatigue explanation stays in user language for English and French',()=>{
+ for(const [l,q,opening,meaning] of [
+ ['en','I feel tired even though I sleep plenty. Can you check my blood tests and sleep records?','Mariana, I can understand','iron stores'],
+ ['fr','Je suis fatiguée même si je dors beaucoup. Pouvez-vous revoir mes analyses et mon sommeil ?','Mariana, je comprends','réserves en fer']
+ ]){
+  const d=fixture();const r=executeRequest(q,{kind:'dashboard'},integratedVoiceServices(d),null,l,'',d);
+  assert.match(r.text,new RegExp(opening));assert.ok(r.text.includes(meaning));assert.equal(r.cards.filter(x=>x.kind==='sleep').length,1);
+  assert.ok(r.trace.steps.some(x=>x.tool==='getLaboratoryResults'));
  }
 });
