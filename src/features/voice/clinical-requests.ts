@@ -44,7 +44,7 @@ export function combinedRequest(input:string,focus?:ConversationFocus):'fatigue'
  if(hasLabs&&hasSleep&&/revis|review|consulta|check|ver si|analyse/.test(s))return 'fatigue';
  return null;
 }
-function resultStatus(g:LabGroup,l:Language){const t=translator(l);return g.status==='low'?t('bajo','low','bas'):g.status==='high'?t('alto','high','élevé'):g.status==='within'?t('en rango','within range','dans la norme'):t('sin intervalo confirmado','without confirmed range','sans intervalle confirmé');}
+function resultStatus(g:Pick<LabGroup,'status'>,l:Language){const t=translator(l);return g.status==='low'?t('bajo','low','bas'):g.status==='high'?t('alto','high','élevé'):g.status==='within'?t('en rango','within range','dans la norme'):t('sin intervalo confirmado','without confirmed range','sans intervalle confirmé');}
 function fatigueReply(svc:Services,data:Store,l:Language):ClinicalReply{
  const t=translator(l);
  svc.read('getContextualInsight');
@@ -81,7 +81,7 @@ function fatigueReply(svc:Services,data:Store,l:Language):ClinicalReply{
   if(h.name==='Ferritina'&&h.status==='low')labNotes.push(t('La ferritina está baja ('+amount+'): nos habla de tus reservas de hierro, y cuando están bajas pueden contribuir al cansancio.','Your ferritin is low ('+amount+'). Ferritin reflects your iron stores, and low stores may contribute to tiredness.','La ferritine est basse ('+amount+'). Elle reflète vos réserves en fer, qui peuvent jouer un rôle dans la fatigue.'));
   else if(h.name==='25-OH vitamina D'&&h.status==='low')labNotes.push(t('La vitamina D también aparece baja ('+amount+').','Your vitamin D is also low ('+amount+').','La vitamine D est également basse ('+amount+').'));
   else if(h.name==='Hemoglobina'&&h.status==='high')labNotes.push(t('La hemoglobina, en cambio, está alta ('+amount+'); conviene revisar ese resultado sin asumir una causa.','Your haemoglobin, meanwhile, is high ('+amount+'); it is worth reviewing without assuming a cause.','En revanche, l’hémoglobine est élevée ('+amount+') ; il faut l’examiner sans présumer de la cause.'));
-  else if(h.status==='low'||h.status==='high')labNotes.push(t(h.label+' está '+resultStatus({status:h.status} as LabGroup,l)+' ('+amount+').',h.label+' is '+resultStatus({status:h.status} as LabGroup,l)+' ('+amount+').',h.label+' : '+resultStatus({status:h.status} as LabGroup,l)+' ('+amount+').'));
+  else if(h.status==='low'||h.status==='high')labNotes.push(t(h.label+' está '+resultStatus(h,l)+' ('+amount+').',h.label+' is '+resultStatus(h,l)+' ('+amount+').',h.label+' : '+resultStatus(h,l)+' ('+amount+').'));
  }
  const blood=labNotes.length?labNotes.join(' '):highlights.length?t('No veo una explicación clara en los análisis que pude consultar.','The blood results available to me do not show a clear explanation.','Les analyses disponibles ne donnent pas d’explication évidente.'):t('No encontré análisis confirmados suficientes para sacar conclusiones.','I could not find enough confirmed blood tests to draw conclusions.','Je n’ai pas trouvé assez d’analyses confirmées pour conclure.');
  const sleepNotes:string[]=[];
