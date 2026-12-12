@@ -1,7 +1,7 @@
 name: Educational lab detail verification
 on:
   push:
-    branches: [feat/lab-education, fix/lab-education-hosted-check, integration/deskathon-demo]
+    branches: [feat/lab-education, fix/lab-education-hosted-check, fix/compact-lab-priorities, integration/deskathon-demo]
   workflow_dispatch:
 permissions:
   contents: read
