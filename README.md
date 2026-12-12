@@ -10,6 +10,37 @@
 - **[Documento de entrega, pruebas y límites](docs/DESKATHON_SUBMISSION.md)**
 - **[Panel de Deska: instalación y acciones](panels/mi-salud/README.md)**
 
+## Visión del producto: información conectada, no solo almacenada
+
+Una farmacia conoce los medicamentos que surte; un laboratorio conoce sus resultados; un reloj registra el descanso; el paciente conserva sus recetas y antecedentes. Mi Salud conecta esas perspectivas mediante un expediente personal compartido. La diferencia no está en tener más pantallas, sino en utilizar información que normalmente se revisa por separado para detectar preocupaciones documentadas, preparar consultas y facilitar la continuidad de atención.
+
+El público inicial son pacientes en México y sus redes de atención. En un producto comercial, cada paciente tendría una cuenta y podría incorporar sus registros personalmente o con ayuda de una farmacia autorizada. El prototipo permite explorar esa experiencia mediante la cuenta ficticia de Mariana, sin registro real.
+
+### Guía ampliada para evaluación técnica
+
+**[Capacidades completas, escenarios, arquitectura y modelo comercial](docs/PRODUCT_CAPABILITIES.md)** — mapa de las funciones desarrolladas, conexiones entre módulos, código fuente, pruebas reproducibles, distinción entre resultados funcionales y simulaciones, y cobertura de los 100 puntos principales + 10 de Deska. Esta guía complementa el video y los campos breves de entrega; no sustituye la prueba del producto.
+
+| Área | Función y conexión | Código |
+|---|---|---|
+| Inicio y perfil | Identidad ficticia, resumen, datos personales, contactos, preferencias y navegación contextual. | [Plataforma](src/app.ts), [perfil](src/features/profile/) |
+| Medicamentos | Cámara, carga, OCR local, confirmación, historial y estado de tratamiento. | [Scanner](features/medication-scanner/), [integración](src/features/medications/) |
+| Seguridad | Reglas referenciadas, antecedentes, revisión prospectiva, alertas persistentes y preguntas clínicas. | [Motor](features/medication-safety/), [adaptador](src/features/safety/) |
+| Expediente | Documentos, especialidades sugeridas, confirmación, procedencia y diario. | [Expediente](src/features/records/), [diario](src/features/diary.ts) |
+| Análisis | Agrupación, rangos, gráficas, tendencias, explicaciones y resumen personalizado. | [Experiencia de análisis](src/features/records/lab-experience.ts), [educación](src/features/records/lab-education.ts) |
+| Actividad y sueño | Observaciones simuladas, métricas, cobertura de oxígeno, contexto y registro de síntomas. | [Wearables](src/features/wearable/) |
+| Asistente | Conversación, recuperación y síntesis, revisión de medicamentos nuevos, voz y herramientas trazables. | [Asistente](src/features/voice/), [API de voz](functions/api/voice/) |
+| Consulta | Tarea de seis herramientas, nueve secciones, guardado y exportación. | [Flujo de consulta](src/features/consultation/workflow.ts) |
+| Investigación | Temas seguidos, publicaciones, etapas de evidencia, fuentes y ruta de actualización Europe PMC. | [Radar](src/features/research/), [API](functions/api/research.js) |
+| Citas y reposiciones | Calendario, avisos locales, existencias, pronóstico y preparación de citas. | [Agenda](src/features/appointments/) |
+| Farmacias y servicios | Preferencias, consultas autorizadas, directorio simulado y prototipo de panel comercial. | [Socios](src/features/referrals/) |
+| Deska | Panel independiente con ocho acciones MCP de lectura y escritura. | [Panel](panels/mi-salud/) |
+
+### Modelo comercial
+
+La farmacia puede beneficiarse de una relación continuada con el paciente y de reposiciones oportunas; Mi Salud plantea una pequeña comisión sobre transacciones autorizadas, cobros recurrentes voluntarios, solicitud de estudios y servicios premium opcionales. La aplicación ya contiene flujos de consulta de disponibilidad, consentimientos, estimaciones de reposición y un prototipo de métricas comerciales simuladas. La pasarela de pagos, autorizaciones de débito, catálogo real, inventario operativo del socio y cuenta real de paciente son siguientes pasos, no integraciones terminadas.
+
+La seguridad es un componente independiente: la elección de una farmacia, una comisión o una suscripción nunca debe modificar una alerta clínica. La hipótesis comercial busca alinear continuidad de atención y valor para los socios; todavía no hay evidencia de ingresos ni de mejora clínica medida.
+
 ## Qué hace / What it does
 
 Mi Salud reúne medicamentos, análisis con tendencias, expediente, citas, observaciones de actividad y sueño, investigación y contactos de atención. La asistente conecta información registrada para preparar una consulta real en el prototipo: un documento guardable y exportable con resultados, observaciones, medicamentos, preguntas y límites. Se muestran las llamadas a herramientas efectivamente ejecutadas.
