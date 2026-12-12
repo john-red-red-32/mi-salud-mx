@@ -6,7 +6,8 @@ import {translator,dateLabel,numberLabel,localMedName,sleepFrom,type Language,ty
 import {contactCard,contactReply} from './contextual-care.js';
 import type {Pending,Services,Entry} from './engine.js';
 import type {MedRow,SafetyReview,Effect} from './patient-tools.js';
-export type ConversationFocus={domain?:string;medicationIds?:string[];observationDate?:string;language?:Language};
+import type {ProposedMedication} from './clinical-requests.js';
+export type ConversationFocus={domain?:string;medicationIds?:string[];observationDate?:string;language?:Language;proposedMedication?:ProposedMedication};
 export type Intent='greeting'|'thanks'|'medications'|'history'|'safety'|'side-effects'|'diary'|'past-labs'|'medical-history'|'doctor'|'pharmacy'|'appointments'|'sleep'|'research'|'refill'|'labs'|'summary'|'clarify';
 export type ConversationPlan={intent:Intent;language:Language;medicationIds?:string[];measurements?:string[];topic?:string;from?:string;to?:string;ack?:'warm'|'concern'|'direct'};
 export type ConversationReply={text:string;after:string;cards:MedicalCard[];pending:Pending;urgent:boolean;context?:ConversationFocus;focus?:LabFocus};
@@ -25,6 +26,8 @@ export function fallbackIntent(input:string,data:Store,locale:Language,focus?:Co
  if(pending==='question'&&/^(si|yes|oui|claro|sure|por supuesto|adelante)\b/.test(s))return plan('safety',{topic:'question'});
  if(/^(hola|buenos dias|buenas tardes|buenas noches|hello|hi|good morning|good evening|bonjour|salut|bonsoir)(\s+(mi salud|como estas|how are you|ca va|buenos dias|buenas tardes|buenas noches))?$/.test(s))return plan('greeting');
  if(/^(muchas gracias|gracias|thanks|thank you|merci|merci beaucoup|perfecto|muy bien|ok|vale)$/.test(s))return plan('thanks');
+ // Safety requests must outrank diary and generic medication keyword retrieval.
+ if(/\b(?:riesgo|interaccion|contraindicacion|precaucion|risk|interaction|contraindication|risque|contre.indication)\b/.test(s)&&/medicament|medicin|medication|ibuprof|diazepam|warfar|tratamiento|treatment|traitement/.test(s))return plan('safety',{medicationIds:ids,ack:'concern'});
  if(diaryWords.test(s)&&(/cuando|octubre|fecha|antes|when|previous|october|quand|octobre|diario|diary|journal|notas|notes/.test(s)))return plan('diary',{topic:symptom.test(s)?'fatigue':undefined,...dates(s)});
  if((/esa fecha|ese dia|en esa epoca|at that time|that date|a cette date|ce jour/.test(s))&&/analisi|result|laborator|blood|bilan/.test(s)&&focus?.observationDate)return plan('past-labs',{to:focus.observationDate});
  const explicitMed=med.test(s)||ids.length>0;const namedLab=labQuery(input,data);if(!explicitMed&&namedLab?.names.length&&!namedLab.general)return null;const medRelated=explicitMed||((focus?.domain==='medications'||focus?.domain==='safety'||focus?.domain==='side-effects')&&/\b(?:eso|ese|este|los dos|cual|which|that|it|les deux|lequel|celui)\b/.test(s));
