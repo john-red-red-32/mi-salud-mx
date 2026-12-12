@@ -26,6 +26,8 @@ try{
    const tile=page.locator('.lab-row').filter({hasText:name}).first();await tile.click();
    const dialog=page.locator('dialog.dialog[open]').last();
    await dialog.waitFor({state:'visible'});
+   // Allow the 160ms dialog entrance animation to settle before measuring a stable position.
+   await page.waitForTimeout(230);
    assert.equal(await dialog.locator(':scope > .lab-detail').count(),1,'wrong dialog component');
    const close=dialog.locator(':scope > .mi-popup-header > button.mi-popup-close');
    assert.equal(await close.count(),1,'close control missing from DOM');
