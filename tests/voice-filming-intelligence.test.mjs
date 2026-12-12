@@ -42,7 +42,7 @@ test('five filming prompts consecutively preserve real retrieval, clinical class
  assert.match(fatigue.text,/hemoglobina.*(?:alta|baja)/i);
  assert.match(fatigue.text,/ronquidos en [0-7] de 7 noches/);
  assert.match(fatigue.text,/por debajo del 90%/);
- assert.match(fatigue.text,/no puede diagnosticar/);
+ assert.match(fatigue.text,/El reloj no diagnostica/);
  assert.doesNotMatch(fatigue.text,/En tus análisis destacan|También anotaste cansancio el/);
  assert.ok(speechText(fatigue.text,fatigue.after,'es-MX').startsWith('Mariana, entiendo'),'audio should lead with reassurance, not a lab dump');
  assert.match(speechText(fatigue.text,fatigue.after,'es-MX'),/por debajo del 90%/,'ElevenLabs response should include the important oxygen finding');
