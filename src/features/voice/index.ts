@@ -1,5 +1,5 @@
 import {takeLabReview,reviewQuestion} from '../records/lab-review-handoff.js';
-import {sessionActive,markSession,judgeVoiceHost} from './session.js';
+import {sessionActive,markSession,judgeVoiceHost,immutableVoiceRedirect} from './session.js';
 import {localSpeech,stopLocalSpeech} from './local-speech.js';
 import {canonicalDemoServices,type DemoHandoff} from './demo-bridge.js';
 import {scannerRecords} from '../medications/records.js';
@@ -31,6 +31,14 @@ import {atTime,demoCards,script,type Manifest} from './dialogue.js';
 export {configureVoiceExperience} from './config.js';
 type Options={entry?:Entry;services?:Services;provider?:Provider;avatarUrl?:string;reviewFocus?:LabFocus};
 export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
+ const canonical=immutableVoiceRedirect(location.hostname,location.pathname,location.search,location.hash);
+ if(canonical){
+  diagEvent('voice_host_redirect',{reason:'immutable_deployment_not_authorised'});
+  location.replace(canonical);
+  const t=translator(language(currentLocale())),link=el('a','text-button',t('Abrir el asistente de voz','Open the live voice assistant','Ouvrir l’assistant vocal'));
+  link.href=canonical;
+  return el('section','msv msv-chat',el('p','msv-notice',t('Abriendo la versión con voz habilitada…','Opening the voice-enabled version…','Ouverture de la version vocale…')),link);
+ }
  const cfg=voiceConfig(),entry=options.entry||{kind:'dashboard'},locale=cfg.locale?.()||language(currentLocale()),t=translator(locale),client=cfg.speech||speechClient;
  const services=options.services||cfg.services?.(ctx.data,entry)||(options.entry?{read:()=>noData()}:integratedVoiceServices(ctx.data));
  let storage:Storage|undefined;try{storage=localStorage;}catch{/* memory only */}
@@ -60,10 +68,28 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
  const overflow=el('details','msv-chat-menu',el('summary','','⋯'));overflow.querySelector('summary')?.setAttribute('aria-label',t('Más opciones','More options','Plus d’options'));
  const actions=el('div','msv-menu-items');overflow.append(actions);header.append(mute,overflow);
  const localFallback=button(t('Escuchar con la voz del dispositivo','Listen with device voice','Écouter avec la voix de l’appareil'),()=>{const turn=failedTurn||[...thread.turns].reverse().find(x=>x.role==='agent');if(turn)playLocal(turn);},'text-button');localFallback.hidden=true;
- function playLocal(turn:Turn){player.stop();stopLocalSpeech();if(!localSpeech(speechText(turn.text,turn.after,turn.language||locale),turn.language||locale,()=>{status.textContent=t('Listo','Ready','Prêt');},()=>{status.textContent=t('No se pudo reproducir la voz del dispositivo.','Device speech could not play.','La voix de l’appareil ne peut pas être lue.');})){status.textContent=t('No hay una voz local disponible en este dispositivo.','No local voice is available on this device.','Aucune voix locale disponible sur cet appareil.');return;}status.textContent=t('Reproduciendo con la voz del dispositivo · no ElevenLabs','Playing device voice · not ElevenLabs','Lecture avec la voix de l’appareil · pas ElevenLabs');}
- let failedTurn:Turn|undefined;
- const player=playback({...client,async speak(text,loc,signal){const start=performance.now();try{const result=await client.speak(text,loc,signal);metric('provider.speak',start,true);return result;}catch(e){if(!signal.aborted)metric('provider.speak',start,false);throw e;}}},code=>{diagEvent('main_playback_error',code||'unknown');localFallback.hidden=code==='playback_blocked';status.textContent=code==='provider_429'?t('Se alcanzó un límite de voz. Puedes escuchar con la voz del dispositivo.','A speech usage limit was reached. You can use device voice.','Une limite vocale est atteinte. Vous pouvez utiliser la voix de l’appareil.'):code==='playback_blocked'?t('Audio listo. Toca ▶ para escucharlo.','Audio ready. Tap ▶ to listen.','Audio prêt. Touchez ▶ pour écouter.'):t('Audio no disponible. Tu respuesta escrita sigue aquí.','Audio unavailable. Your written answer is still here.','Audio indisponible. Votre réponse écrite reste accessible.');},id=>{for(const x of Array.from(transcript.querySelectorAll<HTMLButtonElement>('[data-play]')))x.textContent=x.dataset.play===id?'■':'▶';},phase=>{if(phase==='playing'||phase==='generating')localFallback.hidden=true;status.textContent=phase==='generating'?t('Generando audio…','Generating audio…','Génération audio…'):phase==='playing'?t('Reproduciendo respuesta…','Playing response…','Lecture de la réponse…'):t('Listo','Ready','Prêt');});
- async function playTurn(turn:Turn){if(disposed)return;if(!caps.speak)await refreshCapabilities();if(disposed)return;if(!caps.speak){unavailableVoice('speak');return;}voiceLink.hidden=true;if(!consent.accepted()){acknowledge(()=>void playTurn(turn));return;}failedTurn=turn;void player.play(turn.id,speechText(turn.text,turn.after,turn.language||locale),turn.language||locale);}
+ function playLocal(turn:Turn){
+  player.stop();stopLocalSpeech();localFallback.hidden=false;
+  status.textContent=t('Preparando la voz del dispositivo…','Preparing device speech…','Préparation de la voix de l’appareil…');
+  const ok=localSpeech(speechText(turn.text,turn.after,turn.language||locale),turn.language||locale,
+   ()=>{if(!disposed)status.textContent=t('Listo','Ready','Prêt');},
+   ()=>{if(!disposed)status.textContent=t('La voz del dispositivo no pudo reproducirse. Puedes leer la respuesta.','Device speech could not play. You can still read the response.','La voix de l’appareil ne fonctionne pas. La réponse reste lisible.');},
+   ()=>{if(!disposed)status.textContent=t('Reproduciendo con la voz del dispositivo · no ElevenLabs','Playing device voice · not ElevenLabs','Lecture avec la voix de l’appareil · pas ElevenLabs');});
+  if(!ok)status.textContent=t('Este navegador no ofrece síntesis de voz. La respuesta sigue disponible por escrito.','This browser has no device speech available. Your written reply remains here.','Ce navigateur ne propose pas de synthèse vocale. La réponse reste lisible.');
+  return ok;
+ }
+ let failedTurn:Turn|undefined,providerLimited=false;
+ const limitedKey='mi-salud-device-speech-fallback-v1';
+ try{providerLimited=session?.getItem(limitedKey)==='1';}catch{/* private browser */}
+ const player=playback({...client,async speak(text,loc,signal){const start=performance.now();try{const result=await client.speak(text,loc,signal);metric('provider.speak',start,true);return result;}catch(e){if(!signal.aborted)metric('provider.speak',start,false);throw e;}}},code=>{
+  diagEvent('main_playback_error',code||'unknown');localFallback.hidden=false;
+  if(code==='provider_429'){
+   providerLimited=true;try{session?.setItem(limitedKey,'1');}catch{/* storage unavailable */}diagEvent('device_speech_fallback','elevenlabs_quota_or_rate_limit');
+   if(failedTurn&&!disposed){playLocal(failedTurn);return;}
+  }
+  status.textContent=code==='provider_429'?t('ElevenLabs alcanzó el límite de esta demostración. Puedes usar la voz del dispositivo.','ElevenLabs reached this demo’s speech limit. You can use device voice.','ElevenLabs a atteint la limite de cette démo. Vous pouvez utiliser la voix de l’appareil.'):code==='playback_blocked'?t('Audio listo. Toca ▶ para escucharlo.','Audio ready. Tap ▶ to listen.','Audio prêt. Touchez ▶ pour écouter.'):t('Audio no disponible. Tu respuesta escrita sigue aquí.','Audio unavailable. Your written answer is still here.','Audio indisponible. Votre réponse écrite reste accessible.');
+ },id=>{for(const x of Array.from(transcript.querySelectorAll<HTMLButtonElement>('[data-play]')))x.textContent=x.dataset.play===id?'■':'▶';},phase=>{if(phase==='playing'||phase==='generating')localFallback.hidden=true;status.textContent=phase==='generating'?t('Generando audio…','Generating audio…','Génération audio…'):phase==='playing'?t('Reproduciendo respuesta…','Playing response…','Lecture de la réponse…'):t('Listo','Ready','Prêt');});
+ async function playTurn(turn:Turn){if(disposed)return;failedTurn=turn;if(providerLimited){playLocal(turn);return;}if(!caps.speak)await refreshCapabilities();if(disposed)return;if(!caps.speak){unavailableVoice('speak');return;}voiceLink.hidden=true;if(!consent.accepted()){acknowledge(()=>void playTurn(turn));return;}failedTurn=turn;void player.play(turn.id,speechText(turn.text,turn.after,turn.language||locale),turn.language||locale);}
  function updateMute(){mute.textContent=thread.muted?'🔇':'🔊';mute.title=thread.muted?t('Modo de texto','Text mode','Mode texte'):t('Modo de voz','Voice mode','Mode vocal');mute.setAttribute('aria-pressed',String(thread.muted));mute.setAttribute('aria-label',thread.muted?t('Activar audio','Unmute audio','Activer le son'):t('Silenciar audio','Mute audio','Couper le son'));}
  function persist(){if(!writeThread(storage,ctx.data,thread))status.textContent=t('No se pudo guardar la conversación en este dispositivo.','Conversation could not be saved on this device.','Impossible d’enregistrer la conversation sur cet appareil.');}
  function scroll(force=false){const page=document.scrollingElement;const near=!!page&&page.scrollHeight-page.scrollTop-page.clientHeight<220;return (first?:Element|null)=>{if(!force&&!near)return;if(first){first.scrollIntoView({block:'start',behavior:'instant'});}else if(page){page.scrollTop=page.scrollHeight;}};}
@@ -123,7 +149,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
  for(const event of ['pointerdown','keydown','input','wheel','touchmove'])root.addEventListener(event,trackActivity,{capture:true,passive:true});
  if(alreadyStarted)markSession(session);
  // Do not stamp pagehide/unload: an idle tab must expire even if it is refreshed.
- async function enterVoice(withVoice:boolean){if(voiceStarting||disposed||gate.hidden)return;voiceStarting=true;start.disabled=true;textOnly.disabled=true;thread.muted=!withVoice;if(withVoice)consent.accept();persist();updateMute();markSession(session);gate.hidden=true;root.classList.remove('msv-before-start');voiceStarting=false;send.disabled=busy||recorder.state()!=='idle';diagEvent('voice_entry',{withVoice});if(!withVoice)return;status.textContent=t('Preparando tu asistente…','Getting your assistant ready…','Préparation de votre assistant…');await refreshCapabilities();if(!caps.speak&&!caps.transcribe)await refreshCapabilities();if(disposed||busy||thread.muted||recorder.state()!=='idle')return;if(caps.speak){const greeting=welcome();if(thread.turns.length){status.textContent=t('Bienvenida de nuevo. Lista para hablar.','Welcome back. Ready to talk.','Bon retour. Prêt à parler.');}else{void player.play(greeting.id,greeting.text,locale);}}else unavailableVoice('speak');}
+ async function enterVoice(withVoice:boolean){if(voiceStarting||disposed||gate.hidden)return;voiceStarting=true;start.disabled=true;textOnly.disabled=true;thread.muted=!withVoice;if(withVoice)consent.accept();persist();updateMute();markSession(session);gate.hidden=true;root.classList.remove('msv-before-start');voiceStarting=false;send.disabled=busy||recorder.state()!=='idle';diagEvent('voice_entry',{withVoice});if(!withVoice)return;status.textContent=t('Preparando tu asistente…','Getting your assistant ready…','Préparation de votre assistant…');await refreshCapabilities();if(!caps.speak&&!caps.transcribe)await refreshCapabilities();if(disposed||busy||thread.muted||recorder.state()!=='idle')return;if(caps.speak){const greeting=welcome();failedTurn=greeting;if(thread.turns.length){status.textContent=t('Bienvenida de nuevo. Lista para hablar.','Welcome back. Ready to talk.','Bon retour. Prêt à parler.');}else{void player.play(greeting.id,greeting.text,locale);}}else unavailableVoice('speak');}
 
 
  let mounted=false;const changeLanguage=()=>{if(!disposed&&root.isConnected)root.replaceWith(createVoiceView(options)(ctx));};window.addEventListener('mi-salud-language',changeLanguage);const observer=new MutationObserver(()=>{if(root.isConnected)mounted=true;else if(mounted){disposed=true;++seq;observer.disconnect();window.removeEventListener('mi-salud-language',changeLanguage);window.removeEventListener('pointerup',release,true);window.removeEventListener('pointercancel',cancelPointer,true);document.removeEventListener('visibilitychange',visibility);requestAbort?.abort();recordingAbort?.abort();recorder.dispose();player.dispose();stopLocalSpeech();activeDialog?.close();}});observer.observe(document.body,{childList:true,subtree:true});return root;

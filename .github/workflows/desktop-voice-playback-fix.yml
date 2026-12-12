@@ -1,0 +1,50 @@
+name: Desktop voice playback and immutable link regression
+on:
+  push:
+    branches: [fix/desktop-voice-playback-immutable-link, integration/deskathon-demo]
+    paths:
+      - 'src/features/voice/index.ts'
+      - 'src/features/voice/session.ts'
+      - 'src/features/voice/speech.ts'
+      - 'tests/desktop-voice-playback-redirect-browser.mjs'
+      - 'tests/voice-host-audio-routing.test.mjs'
+      - '.github/workflows/desktop-voice-playback-fix.yml'
+  pull_request:
+    branches: [integration/deskathon-demo]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify live host migration, replay and fallback without calling ElevenLabs
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/desktop-voice-playback-redirect-browser.mjs
+      - name: Verify hosted production and immutable host policies without provider calls
+        if: github.ref == 'refs/heads/integration/deskathon-demo'
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          for i in {1..20}; do
+            if curl -fsS 'https://mi-salud-mx.pages.dev/build-info.json' | grep -q "$EXPECTED_SHA"; then break; fi
+            sleep 8
+          done
+          curl -fsS 'https://mi-salud-mx.pages.dev/build-info.json' | grep -q "$EXPECTED_SHA"
+          for host in mi-salud-mx.pages.dev 4b302390.mi-salud-mx.pages.dev; do
+            echo "Host: $host"
+            curl -fsS "https://$host/api/voice/capabilities?diagnostics=1"
+            echo
+          done
