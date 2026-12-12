@@ -92,6 +92,14 @@ function proposalReply(m:ProposedMedication,svc:Services,l:Language,focus?:Conve
  const state:ConversationFocus={domain:'safety',language:l,proposedMedication:m,proposedMedications:tracked};
  const t=translator(l),named=m.ingredient==='ibuprofen'?t('ibuprofeno','ibuprofen','ibuprofène'):t('diazepam','diazepam','diazépam');
  if(!m.strength)return {text:t('Para revisar esta nueva receta, confirma el principio activo y la concentración en mg de la caja. Todavía no la agregué a tus tratamientos.','Please confirm the active ingredient and strength in mg on the package before I review this proposed medicine. It has not been added to your current treatments.','Confirmez le principe actif et le dosage en mg sur la boîte avant l’évaluation. Aucun traitement n’a été ajouté.'),after:'',cards:[],pending:null,urgent:false,context:state};
+ // Execute and trace the real patient-context retrievals before the canonical safety evaluation.
+ svc.read('getCurrentMedications');
+ svc.read('getMedicalHistory');
+ if(m.ingredient==='diazepam'){
+  svc.read('getWearableSummary');
+  svc.read('getLaboratoryResults','lab:Hematocrito');
+  svc.read('getHealthObservations',JSON.stringify({topic:'sleep',limit:6}));
+ }
  const result=svc.read('getMedicationSafetyFinding','proposed:'+m.ingredient+':'+m.strength+':tablet');
  type Review={findings:{finding:Finding;scope:'proposed'}[];status:string;limitation:string};
  const review=result.status==='ok'?result.data as Review|undefined:undefined;
