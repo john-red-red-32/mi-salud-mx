@@ -17,7 +17,7 @@ export function openSafetyWarning(root,findings,{onTalk,onClose,medication='',on
  const previous=document.activeElement;let overlay=null,closed=false;const dismiss=()=>{if(closed)return;closed=true;try{if(d.open&&typeof d.close==='function')d.close()}catch{}d.removeAttribute('open');d.remove();overlay?.remove();onClose?.();if(previous?.isConnected)previous.focus?.({preventScroll:true})};
  const x=button('×',dismiss,'ms-warning-close');x.dataset.safetyAria='ui.close';x.setAttribute('aria-label',safetyText('ui.close'));
  const emblem=el('div','⚠','ms-warning-emblem');emblem.setAttribute('aria-hidden','true');
- d.append(x,emblem,keyed('h2','ui.heading',{},'ms-warning-title'),keyed('p','ui.intro',{},'ms-warning-intro'));
+ const header=el('div',undefined,'mi-popup-header ms-popup-header');header.append(x);d.append(header,emblem,keyed('h2','ui.heading',{},'ms-warning-title'),keyed('p','ui.intro',{},'ms-warning-intro'));
  if(medication)d.append(el('p',medication,'ms-warning-medication'));
  const refs=el('details',undefined,'ms-warning-references');refs.append(keyed('summary','ui.refs'));
  const questions=el('div',undefined,'ms-warning-questions');questions.hidden=true;questions.append(keyed('h3','ui.question'));
