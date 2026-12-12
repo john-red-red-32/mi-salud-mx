@@ -76,7 +76,9 @@ function fatigueReply(svc:Services,data:Store,l:Language):ClinicalReply{
  // Read the diary for traceability, but do not recite an irrelevant timestamp to someone asking for help.
  svc.read('getHealthObservations',JSON.stringify({topic:'fatigue',limit:5}));
  const labNotes:string[]=[];
- for(const h of highlights){
+ // Start with potentially relevant low stores, then explain the separately high haemoglobin.
+ const priority:Record<string,number>={'Ferritina':0,'25-OH vitamina D':1,'Hemoglobina':2};
+ for(const h of highlights.slice().sort((a,b)=>(priority[a.name]??3)-(priority[b.name]??3))){
   const amount=h.value+' '+h.unit;
   if(h.name==='Ferritina'&&h.status==='low')labNotes.push(t('La ferritina está baja ('+amount+'): nos habla de tus reservas de hierro, y cuando están bajas pueden contribuir al cansancio.','Your ferritin is low ('+amount+'). Ferritin reflects your iron stores, and low stores may contribute to tiredness.','La ferritine est basse ('+amount+'). Elle reflète vos réserves en fer, qui peuvent jouer un rôle dans la fatigue.'));
   else if(h.name==='25-OH vitamina D'&&h.status==='low')labNotes.push(t('La vitamina D también aparece baja ('+amount+').','Your vitamin D is also low ('+amount+').','La vitamine D est également basse ('+amount+').'));
