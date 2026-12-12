@@ -1,6 +1,5 @@
-import {labModal as modal} from './lab-modal.js';
 import type {FeatureContext} from '../shared.js';
-import {el,button,trend as chart,categoryChip} from '../../ui.js';
+import {el,button,modal,trend as chart,categoryChip} from '../../ui.js';
 import {currentLocale,formatNumber} from '../../i18n.js';
 import {localizedLab} from './lab-names.js';
 import {type LabGroup,type RepeatTest} from './lab-experience.js';

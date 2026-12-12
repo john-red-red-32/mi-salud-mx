@@ -356,3 +356,75 @@ body{font-family:var(--mi-font-ui);font-size:var(--mi-copy-size);line-height:var
  .pharmacy-redesign .pharmacy-service{--ph-icon-box:24px;--ph-icon:16px;padding:10px;column-gap:6px}
  .pharmacy-redesign .pharmacy-actions>.button{flex-basis:100%}
 }
+/* Shared dismiss controls stay visible while long dialog contents scroll. */
+.dialog>.mi-popup-header{position:sticky;top:-20px;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:var(--mi-surface,#fffefa);margin:-20px -20px 12px;padding:12px 14px 8px 20px;border-radius:22px 22px 0 0}
+.dialog>.mi-popup-header h2{margin:5px 0 0;min-width:0;overflow-wrap:anywhere}
+.mi-popup-close,.ms-shell button.mi-popup-close,.ms-shell button.ms-warning-close{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:50%;background:#294c3d0c;color:inherit;font-size:28px;line-height:1;text-decoration:none;cursor:pointer;box-shadow:none}
+.ms-sheet-body>.mi-popup-header{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;background:#fffdf8;padding:4px 0}
+.ms-shell dialog.ms-warning-popup>.mi-popup-header{position:sticky;top:-23px;z-index:5;display:flex;justify-content:flex-end;background:inherit;margin:-23px -18px 0;padding:8px 10px 0;border-radius:22px 22px 0 0}
+.ms-shell dialog.ms-warning-popup .ms-warning-close{position:static;color:inherit}
+@media(max-width:760px){.dialog>.mi-popup-header{top:-17px;margin:-17px -15px 12px;padding:10px 12px 8px 15px}}
+@media print{.mi-popup-header{display:none!important}}
+
+/* Lab detail dialogs: the close control belongs to a non-scrolling toolbar.
+   Previously its near-transparent button sat in a sticky area inside the same
+   scroll container as the long clinical results. Chrome could hit-test the ×
+   while it was practically impossible to spot. Preserve the content unchanged. */
+dialog.dialog[open]:has(> .lab-detail){
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:0;
+  max-height:88dvh;
+}
+dialog.dialog[open]:has(> .lab-detail) > .mi-popup-header{
+  position:relative;
+  top:auto;
+  z-index:2;
+  flex:0 0 auto;
+  align-items:center;
+  margin:0;
+  padding:12px 14px 12px 20px;
+  border-radius:22px 22px 0 0;
+  border-bottom:1px solid var(--mi-border);
+  background:var(--mi-surface);
+}
+dialog.dialog[open]:has(> .lab-detail) > .mi-popup-header h2{
+  margin:0;
+  min-width:0;
+  line-height:1.25;
+}
+dialog.dialog[open]:has(> .lab-detail) > .mi-popup-header > .mi-popup-close{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:46px;
+  height:46px;
+  min-height:46px;
+  background:var(--mi-sage);
+  color:#fff;
+  border:2px solid var(--mi-sage);
+  border-radius:50%;
+  font:600 30px/1 system-ui,sans-serif;
+  box-shadow:0 2px 7px #294c3d30;
+  opacity:1;
+}
+dialog.dialog[open]:has(> .lab-detail) > .mi-popup-header > .mi-popup-close:hover{
+  background:#254e3d;
+  border-color:#254e3d;
+}
+dialog.dialog[open]:has(> .lab-detail) > .lab-detail{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:100%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  align-content:start;
+  padding:16px 20px 22px;
+}
+@media(max-width:760px){
+  dialog.dialog[open]:has(> .lab-detail){max-height:90dvh}
+  dialog.dialog[open]:has(> .lab-detail) > .mi-popup-header{padding:10px 12px 10px 16px}
+  dialog.dialog[open]:has(> .lab-detail) > .lab-detail{padding:14px 16px max(18px,env(safe-area-inset-bottom))}
+}

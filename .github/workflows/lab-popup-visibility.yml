@@ -1,0 +1,44 @@
+name: Desktop and mobile blood-test popup close verification
+on:
+  push:
+    branches: [fix/lab-popup-visible-close-desktop, integration/deskathon-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab-popup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts && npm run check
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - name: Test rendered close controls at 1280, 1440 and 390px
+        run: |
+          node scripts/serve.mjs &
+          sleep 3
+          node tests/lab-popup-visibility-browser.mjs
+      - name: Confirm deployed commit and test actual Cloudflare site
+        if: github.ref_name == 'integration/deskathon-demo'
+        env:
+          DESKATHON_URL: https://mi-salud-mx.pages.dev/
+        run: |
+          for i in {1..60}; do
+            if curl -fsSL "${DESKATHON_URL}build-info.json" | grep -F "$GITHUB_SHA"; then
+              node tests/lab-popup-visibility-browser.mjs
+              exit $?
+            fi
+            sleep 6
+          done
+          echo "Production did not update to $GITHUB_SHA" >&2
+          exit 1
+      - name: Save actual popup screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-popup-screenshots-${{ github.run_id }}
+          path: artifacts/lab-popup-visibility/*.png
+          if-no-files-found: warn
