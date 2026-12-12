@@ -45,7 +45,7 @@ export function localSpeech(text:string,locale:Language,done:()=>void,failed:()=
  if(speechSynthesis.getVoices().length)speakNext();
  else{
   let started=false;
-  const ready=()=>{if(started||token!==epoch)return;started=true;speechSynthesis.removeEventListener?.('voiceschanged',ready);speakNext();};
+  const ready=()=>{if(started)return;started=true;speechSynthesis.removeEventListener?.('voiceschanged',ready);if(token===epoch)speakNext();};
   speechSynthesis.addEventListener?.('voiceschanged',ready,{once:true});
   setTimeout(ready,700);
  }
