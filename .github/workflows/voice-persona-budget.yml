@@ -5,7 +5,7 @@ on:
     paths:
       - 'src/features/voice/clinical-requests.ts'
       - 'src/features/voice/index.ts'
-      - 'functions/api/voice/[[route]].js'
+      - 'functions/api/voice/**'
       - 'tests/voice-persona-browser.mjs'
       - 'tests/voice-filming-intelligence.test.mjs'
       - 'tests/voice-judges.test.mjs'
