@@ -142,7 +142,7 @@ function proposedQuestion(m:ProposedMedication,svc:Services,l:Language,focus:Con
 }
 export function answerCombined(input:string,svc:Services,data:Store,l:Language,focus?:ConversationFocus,pending?:Pending):ClinicalReply|null{
  const s=norm(input).trim();
- if(focus?.proposedMedication&&((pending==='question'&&/^(si|yes|oui|claro|por supuesto|adelante|sure)\b/.test(s))||/prepara.*pregunta|pregunta.*medico|pregunta.*farmaceutic|prepare.*question|question.*doctor|question.*pharmac/.test(s)))return proposedQuestion(focus.proposedMedication,svc,l,focus);
+ if(focus?.proposedMedication&&((pending==='question'&&!/oral|tableta|tablet|comprim|capsul/.test(s)&&/^(si|yes|oui|claro|por supuesto|adelante|sure)\b/.test(s))||/prepara.*pregunta|pregunta.*medico|pregunta.*farmaceutic|prepare.*question|question.*doctor|question.*pharmac/.test(s)))return proposedQuestion(focus.proposedMedication,svc,l,focus);
  const kind=combinedRequest(input,focus);
  if(kind==='proposed'){const m=requestedMedication(input,focus);return m?proposalReply(m,svc,l,focus):null;}
  if(kind==='fatigue')return fatigueReply(svc,data,l);
