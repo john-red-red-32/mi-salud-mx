@@ -17,24 +17,35 @@ function choose(voices:SpeechSynthesisVoice[],target:string){
 export function localSpeech(text:string,locale:Language,done:()=>void,failed:()=>void,onStart?:()=>void){
  if(typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return false;
  const token=++epoch,target=lang(locale);
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang=target;
- utterance.rate=.95;
- utterance.onstart=()=>{if(token===epoch)onStart?.();};
- utterance.onend=()=>{if(token===epoch)done();};
- utterance.onerror=()=>{if(token===epoch)failed();};
- const start=()=>{
+ // Chromium on desktop can drop long single utterances without an error.
+ // Keep each local chunk short and speak them sequentially.
+ const tokens=text.trim().match(/\\S+\\s*/g)||[];
+ const chunks:string[]=[];let part='';
+ for(const word of tokens){
+  if(part.length+word.length>180&&part){chunks.push(part.trim());part='';}
+  if(word.length>180){for(let i=0;i<word.length;i+=175){if(part){chunks.push(part.trim());part='';}chunks.push(word.slice(i,i+175));}}
+  else part+=word;
+ }
+ if(part.trim())chunks.push(part.trim());
+ if(!chunks.length)return false;
+ let index=0;
+ const speakNext=()=>{
   if(token!==epoch)return;
+  if(index>=chunks.length){done();return;}
+  const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+  utterance.lang=target;
+  utterance.rate=.95;
   const chosen=choose(speechSynthesis.getVoices(),target);
   if(chosen){utterance.voice=chosen;utterance.lang=chosen.lang;}
+  utterance.onstart=()=>{if(token===epoch&&index===1)onStart?.();};
+  utterance.onend=()=>{if(token===epoch)speakNext();};
+  utterance.onerror=()=>{if(token===epoch)failed();};
   try{speechSynthesis.speak(utterance);}catch{if(token===epoch)failed();}
  };
- // Voice enumeration is asynchronous on Chromium and many Windows setups.
- // A browser default TTS voice can still speak when getVoices() is empty.
- if(speechSynthesis.getVoices().length){start();}
+ if(speechSynthesis.getVoices().length)speakNext();
  else{
   let started=false;
-  const ready=()=>{if(started||token!==epoch)return;started=true;speechSynthesis.removeEventListener?.('voiceschanged',ready);start();};
+  const ready=()=>{if(started||token!==epoch)return;started=true;speechSynthesis.removeEventListener?.('voiceschanged',ready);speakNext();};
   speechSynthesis.addEventListener?.('voiceschanged',ready,{once:true});
   setTimeout(ready,700);
  }
