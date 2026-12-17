@@ -1,3 +1,4 @@
+import {selected} from '../../_middleware.js';
 // Isolated, default-deny Pages Function. No browser credentials, no raw audio storage.
 const limits={transcribe:5*1024*1024,speak:8192,plan:4096,semantic:16384};
 const semanticIntents=['greeting','thanks','medications','history','safety','side-effects','diary','past-labs','medical-history','doctor','pharmacy','appointments','sleep','research','refill','labs','clarify'];
@@ -49,6 +50,7 @@ async function session(request,env){if(!privateHost(request,env)||env.VOICE_ENAB
 let keysCache;
 export async function authenticate(request,env){
  if(env.VOICE_ENABLED!=='true'||!env.VOICE_QUOTA||!privateHost(request,env))return null;
+ if(new URL(request.url).hostname==='cercavia.mx'&&await selected(request,env))return 'pharmacy-demo';
  if(judgeMode(request,env))return 'deskathon-judge';
  const local=await sessionUser(request,env);if(local)return local;
  if(!env.VOICE_ACCESS_AUD||!env.VOICE_ACCESS_TEAM)return null;
@@ -66,7 +68,7 @@ const locale=x=>({ 'es-MX':'es',en:'en',fr:'fr' }[x]);
 function validAudio(m,b){if(b.length<100)return false;const a=Array.from(b.slice(0,12));return m==='audio/webm'&&a.slice(0,4).join(',')==='26,69,223,163'||m==='audio/mp4'&&String.fromCharCode(...a.slice(4,8))==='ftyp'||m==='audio/ogg'&&String.fromCharCode(...a.slice(0,4))==='OggS';}
 export async function handleVoice(request,env,route,auth=authenticate){
  if(route==='session')return session(request,env);
- const user=await auth(request,env);const judge=judgeMode(request,env);const caps={transcribe:!!(user&&(env.ELEVENLABS_API_KEY||(!judge&&env.AI))),speak:!!(user&&env.ELEVENLABS_API_KEY&&env.MI_SALUD_VOICE_ID),plan:!!(user&&env.AI&&(!judge||env.VOICE_MODEL_ENABLED==='true'))};
+ const user=await auth(request,env);const judge=judgeMode(request,env)||user==='pharmacy-demo';const caps={transcribe:!!(user&&(env.ELEVENLABS_API_KEY||(!judge&&env.AI))),speak:!!(user&&env.ELEVENLABS_API_KEY&&env.MI_SALUD_VOICE_ID),plan:!!(user&&env.AI&&(!judge||env.VOICE_MODEL_ENABLED==='true'))};
  if(route==='capabilities'&&request.method==='GET'){const reason=!privateHost(request,env)?'host_not_authorised':env.VOICE_ENABLED!=='true'?'service_disabled':!env.VOICE_QUOTA?'missing_quota_binding':!user?'access_denied':!caps.transcribe||!caps.speak?'missing_server_configuration':'configured_not_provider_verified';return json(new URL(request.url).searchParams.get('diagnostics')==='1'?{...caps,reason}:caps);}
  if(!user)return json({error:'private_demo_only'},403);
  if(request.method!=='POST'||!Object.hasOwn(limits,route))return json({error:'not_found'},404);
