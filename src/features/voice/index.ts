@@ -81,7 +81,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
  let failedTurn:Turn|undefined,providerLimited=false;
  const limitedKey='mi-salud-device-speech-fallback-v2';
  try{providerLimited=session?.getItem(limitedKey)==='1';}catch{/* private browser */}
- const player=playback({...client,async speak(text,loc,signal){const start=performance.now();try{const result=await client.speak(text,loc,signal);metric('provider.speak',start,true);return result;}catch(e){if(!signal.aborted)metric('provider.speak',start,false);throw e;}}},code=>{
+ const player=playback({...client,async speak(text,loc,signal){const start=performance.now();try{const welcomeIndex=text=== 'Hola, Mariana. Soy Mimo. ¿Cómo te puedo ayudar hoy?'?0:text==='Hello, Mariana. I’m Mimo. How can I help today?'?5:text==='Bonjour Mariana. Je suis Mimo. Comment puis-je vous aider aujourd’hui ?'?6:-1;let result:Blob;if(welcomeIndex>=0&&location.hostname==='cercavia.mx'){const response=await fetch('/api/demo-audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index:welcomeIndex}),signal});if(!response.ok)throw Error('demo_audio');result=await response.blob();}else result=await client.speak(text,loc,signal);metric('provider.speak',start,true);return result;}catch(e){if(!signal.aborted)metric('provider.speak',start,false);throw e;}}},code=>{
   diagEvent('main_playback_error',code||'unknown');localFallback.hidden=false;
   if(code==='provider_429'){
    providerLimited=true;try{session?.setItem(limitedKey,'1');}catch{/* storage unavailable */}diagEvent('device_speech_fallback','elevenlabs_quota_or_rate_limit');
