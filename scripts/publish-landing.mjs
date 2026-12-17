@@ -26,6 +26,7 @@ if (process.env.CF_PAGES === '1') {
     await writeFile(`dist/${name}`, html.replaceAll('https://mi-salud-mx.pages.dev/', '/demo/'));
   }
   await copyFile('landing/style.css', 'dist/style.css');
+  await copyFile('landing/cercavia-logo.svg', 'dist/cercavia-logo.svg');
   const headers = await readFile('dist/_headers', 'utf8');
   const demoHeaders = headers.replace(/^\/(.*)$/gm, (_, path) => path === '*' ? '/demo/*' : `/demo/${path}`);
   await writeFile('dist/_headers', `${demoHeaders}\n/\n  Cache-Control: no-cache\n/index-en\n  Cache-Control: no-cache\n`);
