@@ -44,3 +44,5 @@ if(release&&/^[a-f0-9]{40}$/.test(release)){
  await versionModules('dist/src');
  for(const name of ['medication-scanner','medication-safety','wearable-insights'])await versionModules('dist/features/'+name);
 }
+
+await copyFile('landing/cercavia-logo.svg','dist/cercavia-logo.svg');
