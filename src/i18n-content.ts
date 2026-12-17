@@ -395,4 +395,6 @@ Frente, reverso o concentración.|Front, back or strength.|Face avant, dos ou do
 Máximo seis fotografías.|Maximum six photographs.|Six photographies au maximum.
 Ibuprofeno — 400 mg|Ibuprofen — 400 mg|Ibuprofène — 400 mg
 Diazepam — 5 mg|Diazepam — 5 mg|Diazépam — 5 mg
+Ver más|View more|Voir plus
+Ver todos mis medicamentos|View all medications|Voir tous mes médicaments
 `.trim();
