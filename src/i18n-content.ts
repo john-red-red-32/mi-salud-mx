@@ -343,7 +343,7 @@ Encontramos información importante sobre este medicamento.|We found important i
 Consultar referencias clínicas|View clinical references|Consulter les références cliniques
 Pregunta para tu médico o farmacéutico|Question for your doctor or pharmacist|Question pour votre médecin ou pharmacien
 Receta pendiente de revisión; no confirma que la estés tomando.|Prescription pending review; this does not confirm that you are taking it.|Prescription en attente de vérification ; cela ne confirme pas que vous la prenez.
-Hablar con Mi Salud|Talk to Mi Salud|Parler à Mi Salud
+Hablar con Mimo|Talk to Mimo|Parler à Mimo
 Preparar pregunta para mi médico o farmacéutico|Prepare a question for my doctor or pharmacist|Préparer une question pour mon médecin ou pharmacien
 Cerrar y revisar después|Close and review later|Fermer et revoir plus tard
 Cerrar este aviso no elimina la alerta.|Closing this notice does not remove the alert.|Fermer cet avis ne supprime pas l’alerte.
