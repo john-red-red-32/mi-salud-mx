@@ -1,0 +1,2 @@
+import {selected} from '../_middleware.js';
+export async function onRequestGet({env,request}){const p=await selected(request,env);if(!p)return new Response('No autorizado',{status:401});const {id,name,logoUrl,compactLogoUrl,address,phone,email,whatsapp,branches,label}=p;return Response.json({id,name,logoUrl,compactLogoUrl,address,phone,email,whatsapp,branches,label},{headers:{'Cache-Control':'private, no-store'}})}
