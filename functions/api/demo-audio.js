@@ -17,9 +17,9 @@ export async function onRequestPost({request,env}){
  try{
  if(!/^[a-zA-Z0-9_-]{8,100}$/.test(voice||''))throw Error('voice');
  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice)+'?output_format=mp3_44100_128',{method:'POST',redirect:'error',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text:lines[i][1],model_id:'eleven_multilingual_v2',...(lines[i][0]==='Mimo'?{voice_settings:{stability:.55,similarity_boost:.75,style:.1}}:{})}),signal:AbortSignal.timeout(30000)});
- if(!r.ok||!r.headers.get('content-type')?.startsWith('audio/'))throw Error('provider');
+ if(!r.ok)throw Error('provider-'+r.status);if(!r.headers.get('content-type')?.startsWith('audio/'))throw Error('provider-format');
  const audio=await r.arrayBuffer();if(!audio.byteLength||audio.byteLength>1500000)throw Error('size');
- await db.prepare('UPDATE demo_audio SET audio=? WHERE id=?').bind(audio,key).run();return reply(audio);
- }catch{await db.prepare('DELETE FROM demo_audio WHERE id=? AND audio IS NULL').bind(key).run();return new Response('Unavailable',{status:502});}
+ await db.prepare('UPDATE demo_audio SET audio=? WHERE id=?').bind(Array.from(new Uint8Array(audio)),key).run();return reply(audio);
+ }catch(e){const reason=e instanceof Error?e.message:'';const status=/^provider-\d+$/.test(reason)?reason:'storage-or-audio';await db.prepare('DELETE FROM demo_audio WHERE id=? AND audio IS NULL').bind(key).run();return new Response(status,{status:502});}
  }catch{return new Response('Unavailable',{status:503});}
 }
