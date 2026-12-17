@@ -60,7 +60,7 @@ export function mountMedicationScanner(root,{storage=localStorage,patientId='mar
   const groups=el('div',undefined,'ms-groups');const rows=store.load();
   for(const [group,label] of [['current','Actualmente tomo'],['paused','Tratamientos temporalmente suspendidos'],['clarify','Prescripciones pendientes de aclarar'],['past','Tratamientos anteriores']]){
    const items=ordered(rows.filter(d=>groupOf(d)===group));if(!items.length&&group!=='current'&&group!=='past')continue;
-   const section=el('section',undefined,'ms-group');section.append(el('h2',label,'ms-section-title'));
+   const section=el('section',undefined,'ms-group');if(group==='current')section.dataset.action='current-medications';section.append(el('h2',label,'ms-section-title'));
    if(!items.length)section.append(el('p',group==='current'?'No hay medicamentos actuales.':'Aún no hay tratamientos en tu historial.','ms-empty'));
    else{const list=el('div',undefined,'ms-rows');for(const d of items)list.append(medicationRow(d,group));section.append(list)}
    groups.append(section);
