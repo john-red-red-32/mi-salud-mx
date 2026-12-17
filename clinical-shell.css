@@ -12,3 +12,6 @@
 #app .dash-welcome p,#app .dash-welcome .dash-tagline{color:#405d79}
 #app .dash-welcome .button:not(.secondary):not(.ghost){background:#245c91;border-color:#245c91;color:white}
 #app .dash-welcome .button:not(.secondary):not(.ghost):hover{background:#0b2b53}
+
+.drawer-heading,.drawer-backdrop{display:none}.sidebar .cercavia-demo-logo{width:112px;height:auto;margin:0 0 4px}.sidebar-wordmark small{font-size:10px}.pharmacy-shell-brand{min-width:0;color:#0b2b53;line-height:1.2}.pharmacy-shell-brand strong{font-size:14px}.pharmacy-shell-brand small{display:block;font-size:9px;color:#405d79}.pharmacy-shell-brand img{max-width:120px;max-height:32px;object-fit:contain}.drawer-backdrop[hidden]{display:none!important}
+@media(max-width:760px){#app .sidebar{inset:0 auto 0 0;height:100dvh;width:min(340px,88vw);z-index:30;box-shadow:8px 0 32px #0b2b5326;padding:14px 16px;overflow-y:auto}.drawer-heading{display:flex;align-items:center;justify-content:space-between;color:#0b2b53;font-weight:600}.drawer-close{width:44px;height:44px;border:0;border-radius:12px;background:#e8f1fa;color:#0b2b53;font-size:26px}.drawer-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:29;background:#0b2b5355;border:0;border-radius:0;width:100%;height:100%}.pharmacy-shell-brand{flex:1}.pharmacy-shell-brand strong{font-size:12px}.pharmacy-shell-brand small{font-size:8px}}
