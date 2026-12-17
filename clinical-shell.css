@@ -22,3 +22,5 @@
 /* Mobile progressive disclosure; desktop keeps the complete context grid. */
 #app .dash-context-toggle{display:none}
 @media(max-width:760px){#app .dash-context:not(.expanded) .dash-grid>.dash-tile:nth-child(n+3){display:none}#app .dash-context-toggle{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px auto 0;padding:6px 18px;border:0;background:transparent;color:#245c91;font:inherit;font-weight:600;cursor:pointer}#app .dash-context-toggle:focus-visible{outline:2px solid #245c91;outline-offset:2px;border-radius:8px}}
+
+#app [data-action='current-medications']{scroll-margin-top:100px}#app .dash-context-toggle{gap:8px}
