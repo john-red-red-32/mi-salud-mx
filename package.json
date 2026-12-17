@@ -9,7 +9,7 @@
     "lint": "node scripts/lint.mjs",
     "build": "tsc && node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test && node scripts/publish-landing.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"
