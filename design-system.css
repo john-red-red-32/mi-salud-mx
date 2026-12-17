@@ -497,3 +497,31 @@ dialog.dialog[open]:has(> .lab-detail) > .lab-detail{
 @media(max-width:1050px){.ag-columns{grid-template-columns:1fr}.agenda-screen .agenda-calendar .calendar-grid{max-width:350px}}
 @media(max-width:760px){.agenda-screen .agenda-intro .hero-copy{display:grid;grid-template-columns:minmax(0,1fr)}.agenda-screen .agenda-intro .actions{margin:0;grid-column:auto}.agenda-screen .agenda-calendar,.agenda-screen .agenda-next,.agenda-screen .ag-card{padding:13px}.ag-stock-days{font-size:22px}.ag-heading h2{font-size:16px}}
 @media(max-width:390px){.ag-notice-row{grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:7px}.ag-notice-icon{width:28px;height:28px}.ag-status{max-width:75px}.ag-heading{gap:5px}.ag-heading-label{gap:5px}.agenda-screen .ag-link{font-size:11px}}
+
+/* Cercavía clinical identity: shell only; preserve semantic category palettes. */
+:root {
+  --cercavia-navy:#0B2B53;
+  --cercavia-blue:#245C91;
+  --cercavia-selection:#E8F1FA;
+  --cercavia-shell-border:#D5E1ED;
+}
+.sidebar {border-right-color:var(--cercavia-shell-border)}
+.sidebar .nav a {color:var(--cercavia-navy)}
+.sidebar .nav a:hover,.sidebar .nav a.active {
+  background:var(--cercavia-selection);
+  color:var(--cercavia-navy);
+}
+.sidebar .nav a.active {box-shadow:inset 3px 0 0 var(--cercavia-blue)}
+.sidebar .nav a:focus-visible,.menu:focus-visible,.mi-menu-row:focus-visible {
+  outline-color:var(--cercavia-blue);
+}
+.sidebar .patient-identity {border-bottom-color:var(--cercavia-shell-border)}
+.sidebar .patient-identity-copy,.sidebar .patient-identity>.mi-icon,
+.sidebar .mi-language label,.sidebar-wordmark {color:var(--cercavia-navy)}
+.sidebar .patient-identity:hover {background:var(--cercavia-selection)}
+.menu {color:var(--cercavia-blue);border-color:var(--cercavia-shell-border)}
+.menu:hover,.menu[aria-expanded=true] {background:var(--cercavia-selection);color:var(--cercavia-navy)}
+.mi-menu-row {color:var(--cercavia-navy)}
+.mi-menu-row:hover {background:var(--cercavia-selection)}
+.topbar .breadcrumb {color:var(--cercavia-blue)}
+.topbar .mi-top-title {color:var(--cercavia-navy)}
