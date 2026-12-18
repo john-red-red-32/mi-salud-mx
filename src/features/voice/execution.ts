@@ -74,7 +74,7 @@ export function executeRequest(input:string,entry:Entry,base:Services,pending:Pe
  if(compound)return {...compound,trace:record.finish(record.trace.steps.some(s=>s.status==='ok')?'completed':record.trace.steps.length?'partial':'response')};
  const localIntent=!plan.blocked&&!plan.summary&&!plan.negative&&!scoped?fallbackIntent(input,data,locale,conversation,pending):null;
  const intent=localIntent||(!plan.blocked&&!plan.summary&&!plan.negative&&!scoped?model:null);
- if(intent){const reply=answerConversation(intent,svc,data,entry);if(reply)return {...reply,trace:record.finish(record.trace.steps.some(s=>s.status==='ok')?'completed':record.trace.steps.length?'partial':'response')};}
+ if(intent&&!(labQuery(input,data,focus)&&!plan.fatigue)){const reply=answerConversation(intent,svc,data,entry);if(reply)return {...reply,trace:record.finish(record.trace.steps.some(s=>s.status==='ok')?'completed':record.trace.steps.length?'partial':'response')};}
  const q=!plan.blocked?(model?.intent==='labs'&&model.measurements?.length?{names:model.measurements,from:model.from,abnormal:false,previous:false,dateOnly:false,trend:!!model.from,general:false}:labQuery(input,data,focus)):null;
  const requestedContact=!plan.blocked&&!plan.summary&&!q?contactIntent(input):null;
  if(requestedContact){const reply=contactReply(svc,requestedContact,locale);return {...reply,pending:null as Pending,urgent:false,trace:record.finish(reply.cards.length?'completed':'partial')};}
