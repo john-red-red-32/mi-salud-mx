@@ -15,7 +15,7 @@ try{
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));let providerCalls=0;
   await page.route('**/api/voice/capabilities*',r=>r.fulfill({json:{transcribe:false,speak:false,plan:false}}));
   await page.route('**/api/voice/speak',r=>{providerCalls++;return r.fulfill({status:503,body:'stub blocked'});});
-  await page.goto(base+'/#/voice');await page.getByRole('button',{name:'Continuar por escrito'}).click();
+  await page.goto(base+'/#/voice');await page.getByRole('button',{name:'Iniciar conversación'}).click();
   const input=page.getByRole('textbox',{name:'Tu mensaje'});
   if(touch){await input.fill('prueba');const layout=await page.locator('.msv-chat').evaluate(n=>{const f=n.querySelector('.msv-chat-form'),i=f.querySelector('textarea'),s=f.querySelector('.msv-send'),m=f.querySelector('.msv-mic');return {border:getComputedStyle(n).borderTopWidth,heights:[i,s,m].map(x=>x.getBoundingClientRect().height),gaps:[s.getBoundingClientRect().left-i.getBoundingClientRect().right,m.getBoundingClientRect().left-s.getBoundingClientRect().right],hint:getComputedStyle(n.querySelector('.msv-chat-bottom')).display}});assert.equal(layout.border,'0px');assert.deepEqual(layout.heights,[44,44,44]);assert.ok(layout.gaps.every(g=>Math.abs(g-10)<1));assert.equal(layout.hint,'none');await input.fill('');}
   for(let i=0;i<prompts.length;i++){
@@ -40,7 +40,7 @@ try{
   assert.deepEqual(errors,[]);
   console.log('BROWSER_PASS '+JSON.stringify({width,height,touch,messages:prompts.length,scroll:true,summary:true,providerCalls}));
   await page.reload()
-  await page.getByRole('button',{name:'Continuar por escrito'}).click({timeout:3000}).catch(()=>{})
+  await page.getByRole('button',{name:'Iniciar conversación'}).click({timeout:3000}).catch(()=>{})
   let queries=0
   await page.route('**/api/medication-reference',async route=>{
     queries++
