@@ -17,9 +17,10 @@ try{
   await page.route('**/api/voice/speak',r=>{providerCalls++;return r.fulfill({status:503,body:'stub blocked'});});
   await page.goto(base+'/#/voice');await page.getByRole('button',{name:'Continuar por escrito'}).click();
   const input=page.getByRole('textbox',{name:'Tu mensaje'});
+  if(touch){await input.fill('prueba');const layout=await page.locator('.msv-chat').evaluate(n=>{const f=n.querySelector('.msv-chat-form'),i=f.querySelector('textarea'),s=f.querySelector('.msv-send'),m=f.querySelector('.msv-mic');return {border:getComputedStyle(n).borderTopWidth,heights:[i,s,m].map(x=>x.getBoundingClientRect().height),gaps:[s.getBoundingClientRect().left-i.getBoundingClientRect().right,m.getBoundingClientRect().left-s.getBoundingClientRect().right],hint:getComputedStyle(n.querySelector('.msv-chat-bottom')).display}});assert.equal(layout.border,'0px');assert.deepEqual(layout.heights,[44,44,44]);assert.ok(layout.gaps.every(g=>Math.abs(g-10)<1));assert.equal(layout.hint,'none');await input.fill('');}
   for(let i=0;i<prompts.length;i++){
    await input.fill(prompts[i]);await page.getByRole('button',{name:'Enviar',exact:true}).click();
-   await page.waitForFunction(n=>document.querySelectorAll('.msv-chat-log .msv-message.user').length===n+1&&document.querySelectorAll('.msv-chat-log .msv-message.agent').length>=n+2&&document.querySelector('.msv-chat-status')?.textContent==='Listo',i,{timeout:30000});
+   await page.waitForFunction(n=>document.querySelectorAll('.msv-chat-log .msv-message.user').length===n+1&&document.querySelectorAll('.msv-chat-log .msv-message.agent').length>=n+2&&document.querySelector('.msv-chat-status')?.textContent==='',i,{timeout:30000});
    const reply=await page.locator('.msv-chat-log .msv-message.user').nth(i).evaluate(n=>n.nextElementSibling?.innerText||'');assert.ok(reply.length>20,'main answer must be rendered');
    const cards=await page.locator('.msv-chat-log .msv-medical').count();
    console.log('BROWSER_REPLY '+JSON.stringify({width,prompt:i+1,text:reply.slice(0,490),totalCards:cards}));
@@ -50,7 +51,7 @@ try{
   const ask=async message=>{await input.fill(message);await page.getByRole('button',{name:'Enviar',exact:true}).click()}
   await ask('¿Qué efectos secundarios tiene la metformina?')
   await page.getByText(/náusea, diarrea/).last().waitFor({timeout:8000})
-  const done=page.locator('.msv-muted').filter({hasText:'Consulta de fuentes completada'}).last()
+  const done=page.locator('.msv-message.agent details').filter({hasText:'Fuentes (1)'}).last()
   await done.locator('summary').click({timeout:4000})
   assert.ok(await done.getByText(/DailyMed/).isVisible())
   await ask('Tomé metformina y no puedo respirar')
