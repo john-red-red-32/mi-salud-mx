@@ -35,7 +35,8 @@ async function judgeQuota(request,env,route,body,input){
  // Keep per-minute and per-request controls; never claim provider credits exist.
  const budget='deskathon-judge-v2-'+new Date().toISOString().slice(0,10);
  if(route==='transcribe'){if(body.byteLength>1024*1024)return false;if(!await reserve(env,budget,'stt-bytes',body.byteLength,96*1024*1024))return false;return reserve(env,budget,'stt-requests',1,120);}
- if(route==='semantic'||route==='medication')return env.VOICE_MODEL_ENABLED==='true'&&await reserve(env,budget,'semantic-calls',1,50);
+ if(route==='medication')return env.VOICE_MODEL_ENABLED==='true'&&await reserve(env,budget,'medication-calls',1,50);
+ if(route==='semantic')return env.VOICE_MODEL_ENABLED==='true'&&await reserve(env,budget,'semantic-calls',1,50);
  if(route==='speak'){if(!await reserve(env,budget,'tts-characters',Array.from(input.text).length,60000))return false;return reserve(env,budget,'tts-requests',1,120);}
  return false;
 }
