@@ -1,0 +1,36 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const base=process.env.AGENDA_URL||'http://127.0.0.1:4173/';
+const browser=await chromium.launch({headless:true});
+await mkdir('agenda-screenshots',{recursive:true});
+const label=process.env.AGENDA_URL?'hosted':'local';
+try{
+ for(const width of [390,768,1280,1440]){
+  const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'#/appointments');await page.locator('.ag-columns').waitFor();
+  const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+width);
+  await fit();
+  const columns=await page.locator('.ag-columns').evaluate(n=>{const [l,r]=n.children;const a=l.getBoundingClientRect(),b=r.getBoundingClientRect();return {sideBySide:Math.abs(a.y-b.y)<2,leftGap:l.children[1].getBoundingClientRect().top-l.children[0].getBoundingClientRect().bottom,rightGap:r.children[1].getBoundingClientRect().top-r.children[0].getBoundingClientRect().bottom,layout:[...l.children,...r.children].map(c=>({name:c.className,height:Math.round(c.getBoundingClientRect().height)}))}});
+  assert.equal(columns.sideBySide,width>=1280);assert.ok(columns.leftGap>=0&&columns.leftGap<=16);assert.ok(columns.rightGap>=0&&columns.rightGap<=16);
+  assert.equal(await page.locator('.agenda-stock input,.agenda-stock select,.agenda-notices input').count(),0);
+  assert.ok(await page.locator('.ag-notice-copy h3').first().innerText()!=='Citas');
+  assert.equal(await page.locator('.ag-stock-row progress').count(),1);
+  await page.screenshot({path:'agenda-screenshots/'+label+'-'+width+'-es-MX.png',fullPage:true});
+  const close=async()=>{const dlg=page.locator('dialog[open]').last();const b=dlg.locator('.mi-popup-close');await b.waitFor();assert.ok(await b.isVisible());await dlg.evaluate(d=>d.scrollTop=d.scrollHeight);await page.waitForTimeout(100);const box=await b.boundingBox(),rect=await dlg.boundingBox();assert.ok(box&&rect&&box.y>=rect.y-1&&box.y+box.height<=rect.y+rect.height+1&&box.x>rect.x+rect.width/2,'sticky top right');await b.click();await dlg.waitFor({state:'detached'});};
+  await page.getByRole('button',{name:'Gestionar existencias',exact:true}).click();await page.locator('dialog[open]').getByLabel('Cantidad registrada').waitFor();await page.screenshot({path:'agenda-screenshots/'+label+'-'+width+'-stock.png',fullPage:false});await close();
+  await page.getByRole('button',{name:'Preferencias',exact:true}).click();await page.locator('dialog[open]').getByRole('checkbox').first().waitFor();await page.screenshot({path:'agenda-screenshots/'+label+'-'+width+'-settings.png',fullPage:false});await close();
+  await page.getByRole('button',{name:'Semana',exact:true}).click();assert.equal(await page.locator('.calendar-day').count(),7);await page.getByRole('button',{name:'Mes',exact:true}).click();
+  await page.getByRole('button',{name:'Preparar mi consulta',exact:true}).first().click();await page.getByRole('dialog').getByText('11.2 g/dL',{exact:false}).first().waitFor();await close();
+  await page.getByRole('button',{name:'Gestionar existencias',exact:true}).click();await page.getByLabel('Avisar días antes (vacío: desactivar)').fill('6');await page.getByRole('button',{name:'Guardar aviso de reposición'}).click();await page.getByRole('dialog').waitFor({state:'detached'});await page.getByRole('heading',{name:/Reposición de Warfarina/}).waitFor();
+  await page.getByRole('button',{name:'Gestionar existencias',exact:true}).click();await page.getByLabel('Cantidad registrada').fill('30');await page.getByRole('button',{name:'Registrar reposición'}).click();await page.getByText('30 días',{exact:true}).waitFor();await page.reload();await page.getByText('30 días',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Preferencias',exact:true}).click();await page.getByRole('dialog').getByLabel('Citas',{exact:true}).uncheck();await page.getByRole('button',{name:'Guardar preferencias'}).click();await page.getByRole('dialog').waitFor({state:'detached'});await page.locator('.ag-status').filter({hasText:'Desactivado'}).first().waitFor();
+  for(const [locale,manage,settings,quantity,heading] of [['en-GB','Manage stock','Settings','Recorded quantity','Notification centre'],['fr-FR','Gérer le stock','Préférences','Quantité enregistrée','Centre de notifications']]){
+   await page.evaluate(l=>{localStorage.setItem('mi-salud-locale-v1',l);const raw=localStorage.getItem('mi-salud-demo-v1');if(raw){const d=JSON.parse(raw);d.patient.locale=l;localStorage.setItem('mi-salud-demo-v1',JSON.stringify(d));}},locale);await page.reload();
+   await page.getByRole('heading',{name:heading,exact:true}).waitFor();await fit();await page.screenshot({path:'agenda-screenshots/'+label+'-'+width+'-'+locale+'.png',fullPage:true});
+   await page.getByRole('button',{name:manage,exact:true}).click();await page.getByRole('dialog').getByLabel(quantity,{exact:true}).waitFor();await close();
+   await page.getByRole('button',{name:settings,exact:true}).click();await close();
+  }
+  assert.deepEqual(errors,[]);console.log('PASS '+label+' '+width+'px: '+JSON.stringify(columns));await page.close();
+ }
+}finally{await browser.close();}

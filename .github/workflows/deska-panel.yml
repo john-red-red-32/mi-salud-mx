@@ -1,0 +1,56 @@
+name: Deska panel checks
+on:
+  push:
+    branches: ['feat/deska-integration', 'integration/deskathon-demo']
+    paths: ['panels/mi-salud/**', 'tests/deska-panel-browser.mjs', '.github/workflows/deska-panel.yml']
+  pull_request:
+    paths: ['panels/mi-salud/**', 'tests/deska-panel-browser.mjs', '.github/workflows/deska-panel.yml']
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test panels/mi-salud/core.test.mjs
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/deska-panel-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deska-panel-mock-preview
+          path: deska-test-artifacts/
+  official-preview:
+    # Informational: public example validator currently supports SDK 1 only.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch documented Deska example tools
+        run: git clone --depth 1 https://github.com/0xPasho/deska-panels-examples.git /tmp/deska-examples
+      - name: Install preview tooling
+        working-directory: /tmp/deska-examples
+        run: npm install
+      - name: Validate package with official tool
+        run: |
+          mkdir -p /tmp/deska-examples/panels
+          cp -r panels/mi-salud /tmp/deska-examples/panels/mi-salud
+          cd /tmp/deska-examples
+          npm run validate
+      - name: Run official preview browser check
+        working-directory: /tmp/deska-examples
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check -- mi-salud
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deska-official-preview
+          path: /tmp/deska-examples/docs/screenshots/preview/

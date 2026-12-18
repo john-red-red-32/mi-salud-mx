@@ -1,0 +1,47 @@
+name: Filming rendering stability (throttled CSS, media, voice)
+on:
+  push:
+    branches: [fix/filming-no-fouc, integration/deskathon-demo]
+  workflow_dispatch:
+jobs:
+  stability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts && npm run check
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - name: Test local rendering + existing wearable, popup and voice scroll regressions
+        run: |
+          node scripts/serve.mjs &
+          sleep 3
+          node tests/rendering-stability-browser.mjs
+          node tests/wearable-dashboard-browser.mjs
+          node tests/popup-close-browser.mjs
+          node tests/integrated-voice-scroll-browser.mjs
+      - name: Verify actual Cloudflare production
+        if: github.ref_name == 'integration/deskathon-demo'
+        env:
+          DESKATHON_URL: https://mi-salud-mx.pages.dev/
+        run: |
+          for i in {1..60}; do
+            if curl -fsSL "${DESKATHON_URL}build-info.json" | grep -F "$GITHUB_SHA"; then
+              node tests/rendering-stability-browser.mjs
+              exit $?
+            fi
+            sleep 6
+          done
+          echo "Cloudflare build did not match commit" >&2
+          exit 1
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: filming-stability-${{ github.run_id }}
+          path: |
+            artifacts/rendering-stability/
+            wearable-screenshots/
+          if-no-files-found: warn

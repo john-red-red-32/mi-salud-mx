@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seed} from '../dist/src/demo.js';
+import * as c from '../dist/src/features/referrals/commercial.js';
+import * as a from '../dist/src/features/appointments/service.js';
+import {makeCoreSafetyAdapter} from '../dist/src/features/safety/adapter.js';
+import {safetyEngine} from '../features/medication-safety/core.mjs';
+test('actual clinical engine, independently generated refill reminder and forecast invariant',async()=>{
+ const d=structuredClone(seed);
+ d.medications.push({id:'ibu',patientId:d.patient.id,name:'Ibuprofeno',status:'active',ingredients:[{name:'Ibuprofeno',strength:400,unit:'mg',confirmedAt:'2026-12-10'}]});
+ a.setThreshold(d,'warfarin',6,a.DEMO_NOW);
+ const f=a.refill(d,'warfarin',a.DEMO_NOW), events=structuredClone(a.state(d).events);
+ assert.equal(f.status,'estimated'); assert.equal(f.depletion,'2026-12-16');assert.ok(events.some(e=>e.kind==='refill'));
+ const clinical=makeCoreSafetyAdapter(safetyEngine), request=()=>({medications:d.medications,medicationContext:{warfarin:{route:'oral'},ibu:{form:'Tabletas'}},history:{conditionsReviewed:true,allergiesReviewed:true,conditions:[],allergies:[]}});
+ const baseline=await clinical.evaluateDetailed(request());assert.ok(baseline.findings.some(x=>x.id==='MS-DDI-001'));
+ const s=c.initial();c.preference(s,'p1');let r=c.create(d,s,'p1','availability','warfarin');c.confirm(s,r.id,['availability','medication']);c.submit(s,r.id);c.complete(s,r.id,'tx-demo',350,{mode:'fixed',value:10});s.plus=true;c.save(d,s);
+ assert.deepEqual(await clinical.evaluateDetailed(request()),baseline);assert.deepEqual(a.refill(d,'warfarin',a.DEMO_NOW),f);assert.deepEqual(a.state(d).events,events);
+ c.disconnect(s);c.save(d,s);assert.deepEqual(await clinical.evaluateDetailed(request()),baseline);assert.deepEqual(a.refill(d,'warfarin',a.DEMO_NOW),f);assert.deepEqual(a.state(d).events,events);
+ a.updateInventory(d,'warfarin',20,'tabletas',a.DEMO_NOW,'refill');assert.equal(a.state(d).inventory.find(i=>i.medicationId==='warfarin').quantity,20);
+});

@@ -1,0 +1,39 @@
+name: Pharmacy redesign browser checks
+on:
+  push:
+    branches: [refine/pharmacy-page, refine/pharmacy-spacing]
+  pull_request:
+    branches: [integration/deskathon-demo]
+    paths:
+      - 'src/features/referrals/**'
+      - 'tests/commercial-browser.mjs'
+      - 'tests/pharmacy-refinement.test.mjs'
+      - 'design-system.css'
+permissions:
+  contents: read
+jobs:
+  pharmacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install chromium
+      - name: Test browser workflows and capture screenshots
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/commercial-browser.mjs
+          node tests/pharmacy-spacing-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pharmacy-mobile-desktop-screenshots
+          path: pharmacy-screenshots/

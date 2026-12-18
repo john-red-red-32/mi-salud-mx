@@ -1,0 +1,73 @@
+name: Voice persona and ElevenLabs budget verification
+on:
+  push:
+    branches: [fix/voice-empathy-and-elevenlabs-budget, integration/deskathon-demo]
+    paths:
+      - 'src/features/voice/clinical-requests.ts'
+      - 'src/features/voice/index.ts'
+      - 'functions/api/voice/**'
+      - 'tests/voice-persona-browser.mjs'
+      - 'tests/voice-filming-intelligence.test.mjs'
+      - 'tests/voice-judges.test.mjs'
+      - '.github/workflows/voice-persona-budget.yml'
+  pull_request:
+    branches: [integration/deskathon-demo]
+permissions:
+  contents: read
+jobs:
+  simulated-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Desktop and mobile empathy / TTS playback without external charges
+        run: |
+          node scripts/serve.mjs &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/voice-persona-browser.mjs
+  provider-smoke:
+    if: github.ref == 'refs/heads/integration/deskathon-demo' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    needs: simulated-browser
+    timeout-minutes: 7
+    steps:
+      - name: Wait until exact production source commit is live
+        env:
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          for i in {1..30}; do
+            if curl -fsS https://mi-salud-mx.pages.dev/build-info.json | grep -q "$BUILD_SHA"; then exit 0; fi
+            sleep 8
+          done
+          echo "Production did not deploy the exact commit" >&2
+          exit 1
+      - name: Single fourteen-character ElevenLabs playback request
+        run: |
+          set -eu
+          http_code=$(curl --silent --show-error \
+            --output /tmp/voice-provider-probe.bin \
+            --dump-header /tmp/voice-provider-headers.txt \
+            --write-out '%{http_code}' \
+            -X POST 'https://mi-salud-mx.pages.dev/api/voice/speak' \
+            -H 'Origin: https://mi-salud-mx.pages.dev' \
+            -H 'X-Mi-Salud-Demo: 1' \
+            -H 'Content-Type: application/json' \
+            --data '{"text":"Hola, Mariana.","locale":"es-MX"}')
+          echo "HOSTED_ELEVENLABS_HTTP=$http_code"
+          if [ "$http_code" != 200 ]; then
+            cat /tmp/voice-provider-probe.bin
+            exit 1
+          fi
+          grep -qi '^content-type: audio/mpeg' /tmp/voice-provider-headers.txt
+          bytes=$(wc -c < /tmp/voice-provider-probe.bin)
+          test "$bytes" -gt 100
+          echo "HOSTED_ELEVENLABS_SPEECH_SUCCESS bytes=$bytes"

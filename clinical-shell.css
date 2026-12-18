@@ -1,0 +1,42 @@
+/* Structural brand accents only. Category cards and severity palettes remain unchanged. */
+#app .sidebar .nav a.active,#app .sidebar .nav a:hover{background:#e8f1fa;color:#0b2b53}
+#app .sidebar .nav a.active{box-shadow:inset 3px 0 #245c91}
+#app .sidebar .nav a{color:#0b2b53}
+#app .sidebar .patient-identity-copy{color:#0b2b53}
+#app .mi-language select,#app .topbar .demo,#app .topbar .mi-header-actions .mi-icon-button{background:#e8f1fa;color:#245c91}
+#app .topbar .mi-header-actions .mi-icon-button:hover{background:#d5e5f5;border-color:#245c91}
+#app .topbar .menu{color:#245c91;border-color:#d5e1ed}
+#app .topbar .menu:hover,#app .topbar .menu[aria-expanded=true]{background:#e8f1fa}
+#app .dash-welcome{background:#e8f1fa;border-color:#d5e1ed}
+#app .dash-welcome h1,#app .dash-welcome .dash-kicker{color:#0b2b53}
+#app .dash-welcome p,#app .dash-welcome .dash-tagline{color:#405d79}
+#app .dash-welcome .button:not(.secondary):not(.ghost){background:#245c91;border-color:#245c91;color:white}
+#app .dash-welcome .button:not(.secondary):not(.ghost):hover{background:#0b2b53}
+
+.drawer-heading,.drawer-backdrop{display:none}.sidebar .cercavia-demo-logo{width:112px;height:auto;margin:0 0 4px}.sidebar-wordmark small{font-size:10px}.pharmacy-shell-brand{min-width:0;color:#0b2b53;line-height:1.2}.pharmacy-shell-brand strong{font-size:14px}.pharmacy-shell-brand small{display:block;font-size:9px;color:#405d79}.pharmacy-shell-brand img{max-width:120px;max-height:32px;object-fit:contain}.drawer-backdrop[hidden]{display:none!important}
+@media(max-width:760px){#app .sidebar{inset:0 auto 0 0;height:100dvh;width:min(340px,88vw);z-index:30;box-shadow:8px 0 32px #0b2b5326;padding:14px 16px;overflow-y:auto}.drawer-heading{display:flex;align-items:center;justify-content:space-between;color:#0b2b53;font-weight:600}.drawer-close{width:44px;height:44px;border:0;border-radius:12px;background:#e8f1fa;color:#0b2b53;font-size:26px}.drawer-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:29;background:#0b2b5355;border:0;border-radius:0;width:100%;height:100%}.pharmacy-shell-brand{flex:1}.pharmacy-shell-brand strong{font-size:12px}.pharmacy-shell-brand small{font-size:8px}}
+
+#app .pharmacy-shell-brand{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;overflow:hidden;color:#0b2b53}#app .pharmacy-shell-brand strong,#app .pharmacy-shell-brand small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .pharmacy-demo-contact small{display:block;overflow-wrap:anywhere}
+@media(max-width:760px){#app .sidebar.open{position:fixed!important;inset:0 auto 0 0!important;transform:none!important;width:min(340px,88vw)!important;max-height:100dvh!important;z-index:1001!important}#app .drawer-backdrop:not([hidden]){z-index:1000!important}#app .drawer-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#app .drawer-close{display:grid;place-items:center;border:0;background:#e8f1fa;color:#0b2b53;border-radius:12px;width:44px;height:44px;font-size:26px}#app .topbar .pharmacy-shell-brand{flex:1 1 0}#app .topbar .mi-header-actions{flex-shrink:0}}
+
+/* Mobile progressive disclosure; desktop keeps the complete context grid. */
+#app .dash-context-toggle{display:none}
+@media(max-width:760px){#app .dash-context:not(.expanded) .dash-grid>.dash-tile:nth-child(n+3){display:none}#app .dash-context-toggle{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px auto 0;padding:6px 18px;border:0;background:transparent;color:#245c91;font:inherit;font-weight:600;cursor:pointer}#app .dash-context-toggle:focus-visible{outline:2px solid #245c91;outline-offset:2px;border-radius:8px}}
+
+#app [data-action='current-medications']{scroll-margin-top:100px}#app .dash-context-toggle{gap:8px}
+
+#app .msv-start{padding:24px 20px;gap:12px;color:#0b2b53}#app .mimo-hero{display:block;width:clamp(120px,36vw,184px);height:auto;margin:0 auto 8px}#app .msv-start h2{color:#0b2b53;margin:0}#app .msv-start p{color:#405d79;margin:8px 0}#app .mimo-capabilities{display:flex;justify-content:center;gap:clamp(10px,4vw,28px);margin:12px 0 18px;flex-wrap:wrap}#app .mimo-capability{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#405d79;gap:4px}#app .mimo-glyph{font-size:22px;color:#245c91}#app .msv-start-primary{background:#245c91;color:white;border-color:#245c91;min-height:48px}#app .msv-start-text{color:#245c91;min-height:44px}#app .msv-start .msv-start-privacy{font-size:11px;line-height:1.5;max-width:360px;margin:8px auto}#app img.msv-brand-icon,#app .mimo-avatar-image{width:40px;height:40px;object-fit:contain;background:transparent}
+
+#app .msv-record-row:not([hidden]){position:static;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:8px 0;overflow:hidden}#app .msv-meter:not([hidden]){position:static;display:flex;flex:1;min-width:0;overflow:hidden;align-items:center;justify-content:center}#app .msv-mic{background:#245c91;color:white;touch-action:none}#app .msv-record-row[hidden],#app .msv-meter[hidden]{display:none!important}
+
+dialog.msv-live-demo{width:min(560px,calc(100% - 12px));max-width:none;height:min(720px,calc(100dvh - 12px));max-height:none;padding:16px;box-sizing:border-box;border:1px solid #d8e1e8;border-radius:24px;background:#f7f5ef;color:#29483e;overflow:hidden}
+dialog.msv-live-demo[open]{display:flex;flex-direction:column;gap:12px}dialog.msv-live-demo::backdrop{background:rgba(15,25,35,.72)}
+.msv-live-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d8e1e8;padding-bottom:12px}.msv-live-head img{width:42px;height:42px}.msv-live-head button{margin-left:auto;font-size:26px}
+.msv-live-log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}.msv-live-log .msv-message{display:flex;gap:10px;align-items:flex-start;animation:msv-demo-enter .28s ease-out}.msv-live-log .msv-message.user{flex-direction:row-reverse}.msv-live-log .msv-avatar{width:36px;height:36px;flex:none;overflow:hidden;border-radius:50%}.msv-live-log .msv-avatar img{width:36px;height:36px;object-fit:contain}.msv-live-log .msv-bubble{padding:14px;border-radius:20px;background:white;max-width:82%;line-height:1.5}.msv-live-log .user .msv-bubble{background:#e0ebe5}
+.msv-live-record:not([hidden]){display:flex;align-items:center;gap:12px}.msv-live-wave{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;height:48px}.msv-live-wave span{width:4px;height:24px;border-radius:4px;background:#245c91;animation:msv-demo-wave .7s ease-in-out infinite alternate}.msv-live-wave span:nth-child(3n){animation-delay:-.3s}.msv-live-wave span:nth-child(2n){animation-delay:-.5s}.msv-live-mic{background:#245c91;color:white;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:24px}.msv-live-status{text-align:center;font-size:13px;margin:0}.msv-live-demo [hidden]{display:none!important}@keyframes msv-demo-wave{from{transform:scaleY(.25)}to{transform:scaleY(1.5)}}@keyframes msv-demo-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.msv-live-log .msv-message,.msv-live-wave span{animation:none}}
+
+/* Keep pharmacy identity and navigation available throughout mobile Mimo conversations. */
+@media(max-width:760px){
+ #app .main[data-route="voice"]>.topbar{position:sticky!important;top:0;z-index:25;background:var(--mi-surface,#f7f5ee);margin-inline:-13px;width:calc(100% + 26px);box-sizing:border-box;padding:8px 13px;box-shadow:0 1px 0 rgba(36,92,145,.09);}
+ #app .main[data-route="voice"] .msv-chat-log [data-turn-id]{scroll-margin-top:76px;}
+}
