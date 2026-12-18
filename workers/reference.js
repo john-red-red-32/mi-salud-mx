@@ -1,4 +1,5 @@
 const month=30*86400000
+const forms=['hydrochloride','sodium','potassium','calcium','besylate','sulfate','maleate','succinate','tartrate','fumarate','phosphate','citrate','mesylate','hyclate','monohydrate','dihydrate','trihydrate','bisulfate','acetate','carbonate','bromide','propionate','dipropionate','valerate','furoate','tromethamine','trometamol','etexilate','etexilate mesylate','axetil','mofetil','nitrate','dihydrochloride','phosphate hemihydrate']
 const terms={paracetamol:'acetaminophen',glibenclamide:'glyburide',cefalexin:'cephalexin'}
 export async function lookup(db,ingredient,fetcher=fetch){
  const now=Date.now()
@@ -21,14 +22,15 @@ export async function lookup(db,ingredient,fetcher=fetch){
   const names=r.openfda?.generic_name
   if(names?.length!==1||r.openfda.substance_name?.length>1)return false
   const name=names[0].toLowerCase()
-  return (name===term||name.startsWith(term+' ')&&/^(hydrochloride|sodium|potassium|calcium|besylate|sulfate|maleate|succinate|tartrate|fumarate|phosphate|citrate|mesylate|hyclate|monohydrate|dihydrate|trihydrate)$/.test(name.slice(term.length+1)))&&
+  return (name===term||name.startsWith(term+' ')&&forms.includes(name.slice(term.length+1)))&&
    /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(r.set_id)&&
    (r.adverse_reactions||r.warnings||r.warnings_and_cautions||r.boxed_warning||r.contraindications)
  })
  }
  let rows=await search()
  if(!rows.length){
-  const exact=[term,...['hydrochloride','sodium','potassium','calcium','besylate','sulfate','maleate','succinate','tartrate','fumarate','phosphate','citrate','mesylate','hyclate','monohydrate','dihydrate','trihydrate'].map(s=>term+' '+s)]
+  const specific={amlodipine:'besylate',bisoprolol:'fumarate',clopidogrel:'bisulfate',dabigatran:'etexilate mesylate',cefuroxime:'axetil',fosfomycin:'tromethamine',miconazole:'nitrate',levocetirizine:'dihydrochloride',chlorpheniramine:'maleate',fluticasone:'propionate',beclomethasone:'dipropionate',ipratropium:'bromide',betamethasone:'valerate',mometasone:'furoate',lithium:'carbonate',codeine:'phosphate',ketorolac:'tromethamine',mycophenolate:'mofetil',pramipexole:'dihydrochloride'}
+  const exact=[term,...[specific[term],...forms.slice(0,14)].filter(Boolean).map(s=>term+' '+s)]
   url.searchParams.set('search',exact.map(s=>'openfda.generic_name.exact:"'+s.toUpperCase()+'"').join(' OR '))
   url.searchParams.set('limit','2')
   await new Promise(resolve=>setTimeout(resolve,350))

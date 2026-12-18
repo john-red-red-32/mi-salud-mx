@@ -3,14 +3,14 @@ import {DurableObject} from 'cloudflare:workers'
 export class ReferenceClock extends DurableObject {
  async fetch(){
   const storage=this.ctx.storage
-  if(!await storage.get('activeV3')){
+  if(!await storage.get('activeV4')){
    await storage.setAlarm(Date.now()+1000)
-   await storage.put('activeV3',true)
+   await storage.put('activeV4',true)
   }
   return Response.json({scheduled:!!await storage.getAlarm()})
  }
  async alarm(){
-  if(!await this.ctx.storage.get('activeV3'))return
+  if(!await this.ctx.storage.get('activeV4'))return
   const db=this.env.DB
   await this.ctx.storage.setAlarm(Date.now()+3600000)
   await refresh(db)
@@ -20,5 +20,5 @@ export class ReferenceClock extends DurableObject {
 }
 export default {async fetch(request,env){
  if(request.method!=='GET'||new URL(request.url).pathname!=='/')return new Response(null,{status:404})
- return env.CLOCK.getByName('monthly-v3').fetch('https://clock/')
+ return env.CLOCK.getByName('monthly-v4').fetch('https://clock/')
 }}
