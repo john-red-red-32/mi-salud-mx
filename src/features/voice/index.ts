@@ -180,7 +180,19 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
   indicator.append(el('div','',link))
   notes.push(t('La información es parcial y requiere revisión. Confirma la presentación y tus dudas con tu farmacia.','Partial information pending review. Check your formulation with your pharmacist.','Informations partielles à vérifier. Confirmez la présentation avec votre pharmacien.'))
   if(!panel.querySelector('a')||drugs.length>1)notes.unshift(t('No puedo confirmar la seguridad con estos datos.','These data cannot establish safety.','Ces données ne permettent pas de confirmer la sécurité.'))
+  const preserveSafety=!!result.cards?.length||/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text)
   result={...result,text:((result.cards?.length||drugs.length>1||/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text))?[result.text,...notes]:notes).join('\n\n')}
+  if(caps.plan&&consent.accepted()&&!failed&&panel.querySelector('a')&&!preserveSafety&&drugs.length===1){
+   try{
+    const generated=await fetch('/api/voice/medication',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mi-Salud-Demo':'1'},body:JSON.stringify({text:evidenceQuery.slice(0,500),locale:replyLanguage,ingredients:drugs}),signal:requestAbort.signal})
+    if(!generated.ok)throw Error('synthesis')
+    const answer=await generated.json()
+    if(typeof answer.answer!=='string'||!answer.answer.trim())throw Error('synthesis')
+    if(disposed||attempt!==seq)return
+    result={...result,text:answer.answer}
+   }catch{if(disposed||attempt!==seq)return}
+  }
+
  }
  if(!result.urgent){const delay=300-(performance.now()-started);if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));}if(disposed||attempt!==seq)return;dots.remove();const turn:Turn={id:crypto.randomUUID(),role:'agent',language:replyLanguage,text:result.text,after:result.after,cards:result.cards,trace:result.trace,at:new Date().toISOString()};append(turn);status.textContent=t('Listo','Ready','Prêt');if(result.trace.saved)root.dispatchEvent(new CustomEvent('mi-salud-summary-visible',{bubbles:true,detail:{durationMs:performance.now()-started}}));if(consent.accepted()&&!thread.muted){failedTurn=turn;void playTurn(turn);}
  }catch{status.textContent=t('No pudimos completar la respuesta. Intenta otra vez.','Unable to complete the response. Try again.','Impossible de terminer la réponse. Réessayez.');}finally{dots.remove();busy=false;send.disabled=false;}}
