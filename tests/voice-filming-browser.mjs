@@ -30,6 +30,7 @@ try{
   assert.match(await dialog.innerText(),/ibuprofen/i);assert.match(await dialog.innerText(),/diazepam/i);
   assert.ok(await dialog.getByRole('button',{name:'Exportar texto'}).isVisible());
   await dialog.getByRole('button',{name:'Cerrar'}).click();
+  await page.keyboard.press('Escape')
   await page.reload();assert.equal(await page.getByRole('button',{name:'Ver resumen',exact:true}).count(),1);
   assert.equal(providerCalls,0);
   const transcript=page.locator('.msv-chat-log');const style=await transcript.evaluate(n=>({overflow:getComputedStyle(n).overflowY,height:n.scrollHeight}));assert.equal(style.overflow,'visible');
@@ -37,6 +38,25 @@ try{
   assert.ok(await page.evaluate(()=>window.scrollY)>=40);
   assert.deepEqual(errors,[]);
   console.log('BROWSER_PASS '+JSON.stringify({width,height,touch,messages:prompts.length,scroll:true,summary:true,providerCalls}));
+  await page.reload()
+  await page.getByRole('button',{name:'Continuar por escrito'}).click({timeout:3000}).catch(()=>{})
+  let queries=0
+  await page.route('**/api/medication-reference',async route=>{
+    queries++
+    assert.equal(route.request().postDataJSON().ingredient,'metformin')
+    await page.getByText('Consultando fuentes médicas…',{exact:true}).waitFor({timeout:4000})
+    await route.fulfill({json:{found:true,source_url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=12345678-1234-1234-1234-123456789abc',checked_at:Date.now(),payload:{name:'TEST',route:['ORAL'],adverse_reactions:'The most common reactions are nausea and diarrhea.'}}})
+  })
+  const ask=async message=>{await input.fill(message);await page.getByRole('button',{name:'Enviar',exact:true}).click()}
+  await ask('¿Qué efectos secundarios tiene la metformina?')
+  await page.getByText(/náusea, diarrea/).last().waitFor({timeout:8000})
+  const done=page.locator('.msv-muted').filter({hasText:'Consulta de fuentes completada'}).last()
+  await done.locator('summary').click({timeout:4000})
+  assert.ok(await done.getByText(/DailyMed/).isVisible())
+  await ask('Tomé metformina y no puedo respirar')
+  await page.getByText(/Llama al 911 ahora/).last().waitFor({timeout:5000})
+  assert.equal(queries,1)
+  console.log('REFERENCE_PASS',width)
   await context.close();
  }
 }finally{await browser.close();}
