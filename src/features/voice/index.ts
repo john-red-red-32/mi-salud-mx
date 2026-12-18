@@ -129,7 +129,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
  result=executeRequest(value,entry,services,thread.pending,replyLanguage,thread.concern,ctx.data,storage,thread.labFocus,thread.conversation,model,planningMs);if('context' in result&&result.context){const c=result.context as ConversationFocus;thread.conversation={...thread.conversation,...c,observationDate:c.observationDate||thread.conversation?.observationDate,medicationIds:c.medicationIds||thread.conversation?.medicationIds};}else thread.conversation={...thread.conversation,language:replyLanguage};if('focus' in result&&result.focus)thread.labFocus=result.focus as LabFocus;if(!plan.blocked)thread.concern=updateConcern(value,thread.concern);thread.pending=result.pending;
  const explicitDrugs=medicines(value)
  const previousUser=thread.turns.filter(x=>x.role==='user').slice(-5,-1).reverse().find(x=>medicines(x.text).length>0)
- const followUp=/^(?:y |¿y |and |et )|efectos graves|serious effects|effets graves/i.test(value)&&/efecto|reacci|grave|contraindic|precau|side effect|serious|effet|warning/i.test(value)
+ const followUp=/^(?:¿?y\b|¿?es\b|¿?por qué\b|¿?qué síntomas\b|¿?también\b|and\b|is it\b|why\b|what symptoms\b|et\b|pourquoi\b)|efectos graves|serious effects|effets graves/i.test(value)
  const drugs=explicitDrugs.length?explicitDrugs:followUp&&previousUser?medicines(previousUser.text):[]
  const evidenceQuery=explicitDrugs.length?value:value+' '+drugs.join(' ')
  if(emergency(value)){
@@ -184,15 +184,15 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
   if(!panel.querySelector('a')||drugs.length>1)notes.unshift(t('No puedo confirmar la seguridad con estos datos.','These data cannot establish safety.','Ces données ne permettent pas de confirmer la sécurité.'))
   const generic=/^(?:Puedo revisar una alerta específica|I can review a specific|Je peux examiner une alerte)/i.test(result.text)
   const preserveSafety=!!result.cards?.length||(!generic&&/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text))
-  result={...result,text:(preserveSafety||drugs.length>1&&!generic?[result.text,...notes]:notes).join('\n\n')}
-  if(consent.accepted()&&!failed&&panel.querySelector('a')&&!preserveSafety&&drugs.length===1){
+  result={...result,text:(preserveSafety||drugs.length>1&&!generic?[result.text,...notes]:notes).filter((n:string,i:number,all:string[])=>all.indexOf(n)===i).join('\n\n')}
+  if(consent.accepted()&&!failed&&panel.querySelector('a')&&drugs.length<=2){
    try{
     const generated=await fetch('/api/voice/medication',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mi-Salud-Demo':'1'},body:JSON.stringify({text:evidenceQuery.slice(0,500),locale:replyLanguage,ingredients:drugs,context:thread.turns.slice(-5,-1).map(x=>({role:x.role,text:x.text.slice(0,500)}))}),signal:requestAbort.signal})
-    if(!generated.ok){diagEvent('medication_synthesis_failed',String(generated.status));throw Error('synthesis')}
+    if(!generated.ok){const failure=await generated.json().catch(()=>({}));diagEvent('medication_synthesis_failed',String(generated.status)+':'+String(failure.error||'unknown'));throw Error('synthesis')}
     const answer=await generated.json()
     if(typeof answer.answer!=='string'||!answer.answer.trim())throw Error('synthesis')
     if(disposed||attempt!==seq)return
-    result={...result,text:answer.answer};diagEvent('medication_synthesis_success','generated')
+    result={...result,text:preserveSafety?result.text.split('\n\n').filter((p:string)=>!notes.includes(p)).join('\n\n')+'\n\n'+answer.answer:answer.answer};diagEvent('medication_synthesis_success','generated')
    }catch{if(disposed||attempt!==seq)return}
   }
 
