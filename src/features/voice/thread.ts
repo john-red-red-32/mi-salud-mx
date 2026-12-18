@@ -6,7 +6,7 @@ import type {Trace} from './execution.js';
 import type {LabFocus} from './lab-query.js';
 import type {Pending} from './engine.js';
 export const threadKey='mi-salud-thread-v1';
-export type Turn={id:string;role:'user'|'agent';text:string;at:string;voice?:boolean;language?:Language;cards?:MedicalCard[];after?:string;trace?:Trace};
+export type Turn={id:string;role:'user'|'agent';text:string;at:string;voice?:boolean;language?:Language;cards?:MedicalCard[];after?:string;trace?:Trace;sources?:{label:string;url:string}[];sourceIncomplete?:boolean};
 export type Thread={version:1;patientId:'mariana-demo';turns:Turn[];pending:Pending;concern:string;muted:boolean;labFocus?:LabFocus;conversation?:ConversationFocus};
 export const emptyThread=():Thread=>({version:1,patientId:'mariana-demo',turns:[],pending:null,concern:'',muted:false});
 const own=(data:Store)=>data.patient.fictional===true&&data.patient.id==='mariana-demo';
