@@ -24,7 +24,7 @@ export function evidence(value:string,p:Record<string,string>,t:T){
  const names=medicines(value)
  if(keys[0]==='adverse_reactions'&&section){
   const vocabulary=[
-   ['nausea','náusea','nausées'],['vomiting','vómito','vomissements'],['diarrhea','diarrea','diarrhée'],['headache','dolor de cabeza','maux de tête'],['abdominal pain','dolor abdominal','douleur abdominale'],['dizziness','mareo','vertiges'],['somnolence','somnolencia','somnolence'],['constipation','estreñimiento','constipation'],['dry mouth','boca seca','bouche sèche'],['fatigue','cansancio','fatigue'],['insomnia','insomnio','insomnie']
+   ['gastrointestinal','molestias gastrointestinales','troubles digestifs'],['nausea','náusea','nausées'],['vomiting','vómito','vomissements'],['diarrhea','diarrea','diarrhée'],['headache','dolor de cabeza','maux de tête'],['abdominal pain','dolor abdominal','douleur abdominale'],['dizziness','mareo','vertiges'],['somnolence','somnolencia','somnolence'],['constipation','estreñimiento','constipation'],['dry mouth','boca seca','bouche sèche'],['fatigue','cansancio','fatigue'],['insomnia','insomnio','insomnie']
   ]
   const common=sentences.find(s=>/most common|most frequent/i.test(s)&&!/serious|not |no |placebo|less common/i.test(s))
   const hits=vocabulary.filter(([word])=>(' '+fold(common||section)+' ').includes(' '+word+' ')).slice(0,4).map(([en,es,fr])=>t(es,en,fr))
