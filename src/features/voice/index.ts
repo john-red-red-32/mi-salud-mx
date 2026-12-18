@@ -180,16 +180,17 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
   indicator.append(el('div','',link))
   notes.push(t('La información es parcial y requiere revisión. Confirma la presentación y tus dudas con tu farmacia.','Partial information pending review. Check your formulation with your pharmacist.','Informations partielles à vérifier. Confirmez la présentation avec votre pharmacien.'))
   if(!panel.querySelector('a')||drugs.length>1)notes.unshift(t('No puedo confirmar la seguridad con estos datos.','These data cannot establish safety.','Ces données ne permettent pas de confirmer la sécurité.'))
-  const preserveSafety=!!result.cards?.length||/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text)
-  result={...result,text:((result.cards?.length||drugs.length>1||/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text))?[result.text,...notes]:notes).join('\n\n')}
-  if(caps.plan&&consent.accepted()&&!failed&&panel.querySelector('a')&&!preserveSafety&&drugs.length===1){
+  const generic=/^(?:Puedo revisar una alerta específica|I can review a specific|Je peux examiner une alerte)/i.test(result.text)
+  const preserveSafety=!!result.cards?.length||(!generic&&/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text))
+  result={...result,text:(preserveSafety||drugs.length>1&&!generic?[result.text,...notes]:notes).join('\n\n')}
+  if(consent.accepted()&&!failed&&panel.querySelector('a')&&!preserveSafety&&drugs.length===1){
    try{
     const generated=await fetch('/api/voice/medication',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mi-Salud-Demo':'1'},body:JSON.stringify({text:evidenceQuery.slice(0,500),locale:replyLanguage,ingredients:drugs}),signal:requestAbort.signal})
-    if(!generated.ok)throw Error('synthesis')
+    if(!generated.ok){diagEvent('medication_synthesis_failed',String(generated.status));throw Error('synthesis')}
     const answer=await generated.json()
     if(typeof answer.answer!=='string'||!answer.answer.trim())throw Error('synthesis')
     if(disposed||attempt!==seq)return
-    result={...result,text:answer.answer}
+    result={...result,text:answer.answer};diagEvent('medication_synthesis_success','generated')
    }catch{if(disposed||attempt!==seq)return}
   }
 
