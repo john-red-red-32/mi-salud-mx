@@ -150,10 +150,20 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
     if(ingredient==='paracetamol'){
      const mx=el('a','msv-lab-link','IMSS · México · 2014')
      mx.href='https://www.imss.gob.mx/sites/all/statics/pdf/cuadros-basicos/FV/2014-DIC-02-NotaParacetamol.pdf';mx.target='_blank';mx.rel='noopener noreferrer'
-     panel.prepend(el('div','',mx))
+     panel.append(el('div','',mx))
+     if(/\btempra\b/i.test(value)){
+      const brand=el('a','msv-lab-link','COFEPRIS · Tempra · México · 2017')
+      brand.href='https://www.gob.mx/cms/uploads/attachment/file/178695/LMR_2017-07_V001.pdf#page=111';brand.target='_blank';brand.rel='noopener noreferrer'
+      panel.append(el('div','',brand))
+      notes.push(t('Confirma si tu presentación de Tempra contiene solo paracetamol.','Check whether your Tempra contains only paracetamol.','Vérifiez si votre Tempra contient uniquement du paracétamol.'))
+     }
      notes.push(t('El IMSS recomienda revisar los ingredientes para evitar duplicar el paracetamol en distintos productos.','IMSS recommends checking products for duplicate paracetamol.','L’IMSS recommande de vérifier les produits pour éviter un doublon de paracétamol.'))
     }
-    notes.push(source.payload.name+' · '+evidence(value,source.payload,t))
+    const excerpt=evidence(value,source.payload,t)
+    notes.push('DailyMed · '+source.payload.name+' ('+source.payload.route.join(', ')+') · '+excerpt)
+    if(/efecto|side effect|advers|effet/i.test(value)&&source.payload.adverse_reactions){
+     panel.append(el('p','',source.payload.adverse_reactions.slice(0,650)+(source.payload.adverse_reactions.length>650?'…':'')))
+    }
    }catch{failed=true}
   }
   if(disposed||attempt!==seq)return
@@ -165,7 +175,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
   indicator.append(el('div','',link))
   notes.push(t('La información es parcial y requiere revisión. Confirma la presentación y tus dudas con tu farmacia.','Partial information pending review. Check your formulation with your pharmacist.','Informations partielles à vérifier. Confirmez la présentation avec votre pharmacien.'))
   if(!panel.querySelector('a')||drugs.length>1)notes.unshift(t('No puedo confirmar la seguridad con estos datos.','These data cannot establish safety.','Ces données ne permettent pas de confirmer la sécurité.'))
-  result={...result,text:[result.text,...notes].join('\n\n')}
+  result={...result,text:((result.cards?.length||/riesgo|alerta|precau|sangrad|urgenc|risk|bleed|risque|saign/i.test(result.text))?[result.text,...notes]:notes).join('\n\n')}
  }
  if(!result.urgent){const delay=300-(performance.now()-started);if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));}if(disposed||attempt!==seq)return;dots.remove();const turn:Turn={id:crypto.randomUUID(),role:'agent',language:replyLanguage,text:result.text,after:result.after,cards:result.cards,trace:result.trace,at:new Date().toISOString()};append(turn);status.textContent=t('Listo','Ready','Prêt');if(result.trace.saved)root.dispatchEvent(new CustomEvent('mi-salud-summary-visible',{bubbles:true,detail:{durationMs:performance.now()-started}}));if(consent.accepted()&&!thread.muted){failedTurn=turn;void playTurn(turn);}
  }catch{status.textContent=t('No pudimos completar la respuesta. Intenta otra vez.','Unable to complete the response. Try again.','Impossible de terminer la réponse. Réessayez.');}finally{dots.remove();busy=false;send.disabled=false;}}

@@ -27,7 +27,7 @@ test('persistent cache, change review, no match and outage',async()=>{
  sqlite.exec("INSERT INTO medication_candidates(ingredient) VALUES('paracetamol'),('ibuprofen')")
  const db={prepare(sql){return {bind(...args){const stmt=sqlite.prepare(sql);return {first:()=>stmt.get(...args),run:()=>stmt.run(...args)}}}},batch:items=>items.map(i=>i.run())}
  const row={set_id:'12345678-1234-1234-1234-123456789abc',openfda:{generic_name:['ACETAMINOPHEN']},warnings:['test']}
- const fetcher=async url=>{assert.match(url.searchParams.get('search'),/acetaminophen/);return Response.json({results:[row]})}
+ const fetcher=async (url,options)=>{assert.equal(options.redirect,"manual");assert.match(url.searchParams.get('search'),/acetaminophen/);return Response.json({results:[row]})}
  const fail=async()=>{throw Error('offline')}
  const first=await lookup(db,'paracetamol',fetcher)
  assert.match(first.source_url,/dailymed.*123456789abc/)
@@ -38,4 +38,10 @@ test('persistent cache, change review, no match and outage',async()=>{
  assert.equal((await lookup(db,'paracetamol',fetcher)).review_status,'changed')
  await assert.rejects(lookup(db,'ibuprofen',fail))
  assert.equal((await lookup(db,'ibuprofen',async()=>Response.json({results:[row]}))).found,false)
+})
+test('Spanish explanation follows the retrieved section',()=>{
+ const label={adverse_reactions:'The most common adverse reactions are nausea and diarrhea.'}
+ assert.match(evidence('efectos secundarios de la metformina',label,t),/náusea, diarrea/)
+ assert.doesNotMatch(evidence('efectos secundarios de la metformina',{},t),/náusea/)
+ assert.deepEqual(medicines('Tempra'),['paracetamol'])
 })
