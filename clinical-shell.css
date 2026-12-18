@@ -37,6 +37,6 @@ dialog.msv-live-demo[open]{display:flex;flex-direction:column;gap:12px}dialog.ms
 
 /* Keep pharmacy identity and navigation available throughout mobile Mimo conversations. */
 @media(max-width:760px){
- #app .main[data-route="voice"]>.topbar{position:sticky!important;top:0;z-index:25;background:var(--mi-surface,#f7f5ee);padding:8px 0;box-shadow:0 1px 0 rgba(36,92,145,.09);}
+ #app .main[data-route="voice"]>.topbar{position:sticky!important;top:0;z-index:25;background:var(--mi-surface,#f7f5ee);margin-inline:-13px;width:calc(100% + 26px);box-sizing:border-box;padding:8px 13px;box-shadow:0 1px 0 rgba(36,92,145,.09);}
  #app .main[data-route="voice"] .msv-chat-log [data-turn-id]{scroll-margin-top:76px;}
 }
