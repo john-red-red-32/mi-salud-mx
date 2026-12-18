@@ -174,7 +174,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
    }catch{failed=true}
   }
   if(disposed||attempt!==seq)return
-  indicator.remove();indicator.textContent='';indicator.style.cssText='padding:4px 0;font-size:12px;color:inherit;overflow-wrap:anywhere';sourceFooter=indicator;if(failed)indicator.append(el('span','',t('Consulta incompleta','Search incomplete','Recherche incomplète')))
+  indicator.remove();indicator.textContent='';indicator.setAttribute('aria-label',failed?t('Consulta incompleta','Search incomplete','Recherche incomplète'):t('Consulta de fuentes completada','Source search complete','Recherche terminée'));indicator.style.cssText='padding:4px 0;font-size:12px;color:inherit;overflow-wrap:anywhere';sourceFooter=indicator;if(failed)indicator.append(el('span','',t('Consulta incompleta','Search incomplete','Recherche incomplète')))
   if(panel.children.length>1)indicator.append(panel)
   const pharmacy=pharmacyContext()
   const link=el('a','msv-lab-link',t('Consultar a mi farmacia','Ask my pharmacy','Contacter ma pharmacie'))
