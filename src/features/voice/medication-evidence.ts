@@ -11,7 +11,7 @@ export function emergency(value:string){
 type T=(es:string,en:string,fr:string)=>string
 export function evidence(value:string,p:Record<string,string>,t:T){
  const q=fold(value)
- const [keys,label]:[string[],string]=/interac|mezcl|combin|junto|together|ensemble/.test(q)||medicines(value).length>1?
+ const [keys]:[string[],string]=/interac|mezcl|combin|junto|together|ensemble/.test(q)||medicines(value).length>1?
  [['drug_interactions'],t('Interacciones','Interactions','Interactions')]:
  /contraindic|contre indic/.test(q)?[['contraindications','do_not_use'],t('Contraindicaciones','Contraindications','Contre-indications')]:
  /grave|serious|danger|alarma/.test(q)?[['boxed_warning','warnings_and_cautions','warnings'],t('Advertencias','Warnings','Mises en garde')]:
