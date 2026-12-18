@@ -126,7 +126,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
  try{const replyLanguage=entry.kind==='safety'?locale:detectLanguage(value,thread.conversation?.language||locale);let model,planningMs=0; if(!emergency(value)&&caps.plan&&consent.accepted()&&!plan.blocked&&!plan.summary&&!plan.negative&&entry.kind!=='safety'&&!(options.reviewFocus&&reviewQuestion(value))){const began=performance.now();try{model=await semanticPlan(value,replyLanguage,thread.turns,thread.conversation,ctx.data,requestAbort.signal);planningMs=performance.now()-began;if(disposed||attempt!==seq)return;}catch{if(disposed||attempt!==seq)return;metric('provider.plan',began,false);metric('provider.fallback',performance.now(),true);}}
  result=executeRequest(value,entry,services,thread.pending,replyLanguage,thread.concern,ctx.data,storage,thread.labFocus,thread.conversation,model,planningMs);if('context' in result&&result.context){const c=result.context as ConversationFocus;thread.conversation={...thread.conversation,...c,observationDate:c.observationDate||thread.conversation?.observationDate,medicationIds:c.medicationIds||thread.conversation?.medicationIds};}else thread.conversation={...thread.conversation,language:replyLanguage};if('focus' in result&&result.focus)thread.labFocus=result.focus as LabFocus;if(!plan.blocked)thread.concern=updateConcern(value,thread.concern);thread.pending=result.pending;
  const explicitDrugs=medicines(value)
- const previousUser=thread.turns.filter(x=>x.role==='user').slice(-2,-1)[0]
+ const previousUser=thread.turns.filter(x=>x.role==='user').slice(-5,-1).reverse().find(x=>medicines(x.text).length>0)
  const followUp=/^(?:y |¿y |and |et )|efectos graves|serious effects|effets graves/i.test(value)&&/efecto|reacci|grave|contraindic|precau|side effect|serious|effet|warning/i.test(value)
  const drugs=explicitDrugs.length?explicitDrugs:followUp&&previousUser?medicines(previousUser.text):[]
  const evidenceQuery=explicitDrugs.length?value:value+' '+drugs.join(' ')
@@ -185,7 +185,7 @@ export const createVoiceView=(options:Options={}):FeatureView=>ctx=>{
   result={...result,text:(preserveSafety||drugs.length>1&&!generic?[result.text,...notes]:notes).join('\n\n')}
   if(consent.accepted()&&!failed&&panel.querySelector('a')&&!preserveSafety&&drugs.length===1){
    try{
-    const generated=await fetch('/api/voice/medication',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mi-Salud-Demo':'1'},body:JSON.stringify({text:evidenceQuery.slice(0,500),locale:replyLanguage,ingredients:drugs}),signal:requestAbort.signal})
+    const generated=await fetch('/api/voice/medication',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mi-Salud-Demo':'1'},body:JSON.stringify({text:evidenceQuery.slice(0,500),locale:replyLanguage,ingredients:drugs,context:thread.turns.slice(-5,-1).map(x=>({role:x.role,text:x.text.slice(0,500)}))}),signal:requestAbort.signal})
     if(!generated.ok){diagEvent('medication_synthesis_failed',String(generated.status));throw Error('synthesis')}
     const answer=await generated.json()
     if(typeof answer.answer!=='string'||!answer.answer.trim())throw Error('synthesis')
