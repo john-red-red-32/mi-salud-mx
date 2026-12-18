@@ -13,8 +13,9 @@ test('emergency before external requests',()=>{
  assert.ok(!emergency('¿Qué efectos tiene la metformina?'))
 })
 test('source category and uncertainty',()=>{
- assert.match(evidence('reacciones graves',{boxed_warning:'Example serious warning for testing only.'},t),/Example serious/)
- assert.match(evidence('contraindicaciones',{adverse_reactions:'irrelevant'},t),/suficiente/)
+ assert.doesNotMatch(evidence('reacciones graves',{boxed_warning:'Example serious warning for testing only.'},t),/Example serious/)
+ assert.match(evidence('reacciones graves',{boxed_warning:'Example serious warning for testing only.'},t),/explicación fiable/)
+ assert.match(evidence('contraindicaciones',{adverse_reactions:'irrelevant'},t),/explicación fiable/)
 })
 test('search status follows fetch',()=>{
  const s=readFileSync('src/features/voice/index.ts','utf8')
