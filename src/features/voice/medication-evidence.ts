@@ -21,7 +21,6 @@ export function evidence(value:string,p:Record<string,string>,t:T){
  [['indications_and_usage','purpose'],t('Usos','Uses','Indications')]
  const section=keys.map(k=>p[k]).find(Boolean)||''
  const sentences=section.split(/(?<=[.!?])\s+/).filter(s=>!/(?:discontinue|stop taking|stop use|withdraw|take |administer|dosage|\bmg\b)/i.test(s)&&s.length>25&&s.length<550&&/[.!?]$/.test(s))
- const names=medicines(value)
  if(keys[0]==='adverse_reactions'&&section){
   const vocabulary=[
    ['gastrointestinal','molestias gastrointestinales','troubles digestifs'],['nausea','náusea','nausées'],['vomiting','vómito','vomissements'],['diarrhea','diarrea','diarrhée'],['headache','dolor de cabeza','maux de tête'],['abdominal pain','dolor abdominal','douleur abdominale'],['dizziness','mareo','vertiges'],['somnolence','somnolencia','somnolence'],['constipation','estreñimiento','constipation'],['dry mouth','boca seca','bouche sèche'],['fatigue','cansancio','fatigue'],['insomnia','insomnio','insomnie']
@@ -30,6 +29,5 @@ export function evidence(value:string,p:Record<string,string>,t:T){
   const hits=vocabulary.filter(([word])=>(' '+fold(common||section)+' ').includes(' '+word+' ')).slice(0,4).map(([en,es,fr])=>t(es,en,fr))
   if(hits.length)return (common?t('Entre los efectos secundarios frecuentes se incluyen','Common side effects include','Les effets indésirables fréquents comprennent'):t('La sección de reacciones adversas de EE. UU. menciona estos términos sin confirmar aquí su frecuencia','The US adverse reactions section mentions these terms. Frequency unconfirmed','La rubrique américaine des effets indésirables mentionne ces termes. Fréquence non confirmée')) + ': '+hits.join(', ')+'.'
  }
- const line=names.length>1?sentences.find(s=>names.every(n=>(' '+fold(s)+' ').includes(' '+n+' '))):sentences.find(s=>keys[0]==='adverse_reactions'&&/most common|frequently reported/i.test(s))||sentences[0]
- return label+' · '+(line?t('Extracto de la ficha de EE. UU. en inglés','US label excerpt','Extrait américain en anglais')+' — “'+line+'”':t('No encontré información suficiente para responder.','Insufficient information to answer.','Informations insuffisantes pour répondre.'))
+ return t('Encontré una ficha del medicamento, pero no pude preparar una explicación fiable para esta pregunta. Puedes consultar la fuente o preguntar a tu farmacia.','I found a medication label, but could not prepare a reliable explanation for this question. You can consult the source or ask your pharmacy.','J’ai trouvé une notice, mais je ne peux pas fournir une explication fiable à cette question. Vous pouvez consulter la source ou demander à votre pharmacie.')
 }
