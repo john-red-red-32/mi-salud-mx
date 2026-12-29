@@ -14,3 +14,17 @@ test('research is hidden from navigation, search and dashboard notices',()=>{
  assert.ok(app.includes("if(key==='partnerDemo'||key==='research')continue;"));
  assert.ok(!dashboard.includes("ctx.go('research')"));
 });
+
+const pharmacy=readFileSync(new URL('../src/features/referrals/index.ts',import.meta.url),'utf8');
+test('pharmacy immediately follows home and research stays hidden',()=>{
+ assert.ok(app.includes("['home','Inicio','⌂'],['commercial','Mi farmacia','◇']"));
+});
+test('fictional mini-store shows cross-branch availability without real reservation',()=>{
+ assert.ok(pharmacy.includes('local:0,nearby:5'));
+ assert.ok(pharmacy.includes('No se ha enviado ni reservado ningún producto.'));
+ assert.ok(!pharmacy.includes("root.append(info('Mi Salud Plus'"));
+});
+test('homepage highlights pharmacy and replenishment before consultation',()=>{
+ assert.ok(dashboard.includes("section('Próximas reposiciones'"));
+ assert.ok(dashboard.includes('root.append(consultation);return root;'));
+});
