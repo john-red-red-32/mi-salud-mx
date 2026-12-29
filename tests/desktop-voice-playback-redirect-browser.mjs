@@ -51,7 +51,7 @@ try{
   await page.route('https://mi-salud-mx.pages.dev/**',serve);
   await page.goto(snapshot+'/#/voice');
   await page.waitForURL(url=>url.href===canonical+'/#/voice');
-  await page.getByRole('button',{name:'Continuar por escrito'}).click();
+  await page.getByRole('button',{name:'Iniciar conversación'}).click();
   assert.equal(deniedHostCalls,0,'immutable link must not attempt unauthorised provider calls');
   const input=page.getByRole('textbox',{name:'Tu mensaje'});
   await input.fill('¿Qué medicamentos tengo registrados?');

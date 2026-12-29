@@ -19,7 +19,7 @@ try{
    const old=window.speechSynthesis?.speak?.bind(window.speechSynthesis);
    if(old)window.speechSynthesis.speak=(...a)=>{window.__localSpeak++;return old(...a);};
   });
-  await page.goto(base+'/#/voice');await page.getByRole('button',{name:'Continuar por escrito'}).click();
+  await page.goto(base+'/#/voice');await page.getByRole('button',{name:'Iniciar conversación'}).click();
   const input=page.getByRole('textbox',{name:'Tu mensaje'});await input.fill(prompt);await page.getByRole('button',{name:'Enviar',exact:true}).click();
   await page.locator('.msv-chat-log .msv-message.user').first().waitFor();
   await page.waitForFunction(()=>document.querySelectorAll('.msv-chat-log .msv-message.agent').length>=3);
