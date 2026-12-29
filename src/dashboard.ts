@@ -8,8 +8,6 @@ import {formatDate,sleepSummary} from './demo.js';
 import {priorityLabs,repeats,repeatLabel,daysUntil} from './features/records/lab-experience.js';
 import {labDetail,repeatDetails,directionSymbol,statusHeadline} from './features/records/lab-view.js';
 import {confirmed,refill,medicationSchedule,state,DEMO_NOW} from './features/appointments/service.js';
-import {feed,usable} from './features/research/service.js';
-import {publications} from './features/research/fixtures.js';
 import {requestSafetyReview} from './features/medications/index.js';
 import {patientSafety} from './features/voice/patient-tools.js';
 const section=(heading:string,...children:Node[])=>el('section','dash-section',el('h2','dash-heading',heading),...children);
@@ -25,7 +23,6 @@ function notices(ctx:FeatureContext):Notice[]{const d=ctx.data;const list:Notice
  for(const m of active){const f=refill(d,m.id,DEMO_NOW);if(f.status==='estimated'&&f.days!==undefined&&f.days<=7)list.push({id:'refill:'+m.id,icon:'refresh',category:'medications',title:'Próxima reposición',detail:m.name+' · '+f.days+' días estimados'+(f.synthetic?' (demo)':''),tone:'sage',open:()=>ctx.go('appointments')});}
  const r=profile(d.patient).repeatReminders?repeats(d).find(r=>daysUntil(r.due)<=30):undefined;if(r)list.push({id:r.id,icon:'labs',category:'labs',title:daysUntil(r.due)<0?'Análisis pendiente':'Próximo análisis',detail:r.analyte+' · '+repeatLabel(r),tone:'sage',open:()=>repeatDetails(ctx,r)});
  const agenda=state(d);const a=d.appointments.filter(a=>a.patientId===d.patient.id&&Date.parse(a.startsAt)>=Date.parse(DEMO_NOW)&&(!agenda.details[a.id]||agenda.details[a.id].status==='scheduled')).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];if(a)list.push({id:a.id,icon:'appointments',category:'appointments',title:'Tu próxima cita',detail:formatDate(a.startsAt)+' · '+a.title,tone:'sage',open:()=>ctx.go('appointments')});
- const p=feed(publications,d,{unread:true}).filter(usable)[0];if(p)list.push({id:p.id,icon:'research',category:'research',title:'Investigación por leer',detail:p.titleEs,tone:'sage',open:()=>ctx.go('research')});
  return list.slice(0,5);}
 export function dashboard(ctx:FeatureContext){const d=ctx.data;const root=el('div','dash-root');const portrait=el('img','dash-portrait');portrait.width=100;portrait.height=100;portrait.src=photoFor(d.patient);portrait.alt='Retrato ilustrado ficticio de Mariana';const welcome=el('section','dash-welcome',portrait,el('h1','', 'Hola, '+displayName(d.patient)+'.'),el('p','dash-tagline','Mantén el control de tu salud.'),el('div','dash-actions',button('＋ Escanear medicamento',ctx.scan),button('◉ Hablar con Mimo',()=>ctx.go('voice'),'button secondary')));
  root.append(welcome,el('section','consult-launch',el('div','consult-launch-icon',lineIcon('appointments')),el('div','consult-launch-copy',el('h2','','Tu próxima consulta, preparada'),el('p','muted','Reúne tus análisis, medicamentos y sueño en un solo resumen.')),button('Preparar mi consulta',()=>openConsultation(ctx,true))));
