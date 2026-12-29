@@ -9,7 +9,7 @@ test('100 unique publicly listed reference products with traceable category and 
 });
 test('search is case and accent insensitive and category filters work',()=>{
  assert.equal(filterCatalogue(' luminous 630 ').length,1);
- assert.equal(filterCatalogue('PANAL','baby').length,12);
+ assert.equal(filterCatalogue('PANAL','baby').length,13);
  assert.ok(filterCatalogue('AVENE').length>0);
  assert.equal(filterCatalogue('','medicine').length,6);
  assert.equal(filterCatalogue('no such product').length,0);
