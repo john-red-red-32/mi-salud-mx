@@ -397,4 +397,11 @@ Ibuprofeno — 400 mg|Ibuprofen — 400 mg|Ibuprofène — 400 mg
 Diazepam — 5 mg|Diazepam — 5 mg|Diazépam — 5 mg
 Ver más|View more|Voir plus
 Ver todos mis medicamentos|View all medications|Voir tous mes médicaments
+Mi farmacia|My pharmacy|Ma pharmacie
+Ir a mi farmacia|Go to my pharmacy|Accéder à ma pharmacie
+Consulta productos y organiza tus reposiciones.|Browse products and organise your refills.|Consultez les produits et organisez vos renouvellements.
+Sin reposiciones próximas estimadas.|No upcoming estimated refills.|Aucun renouvellement prochain estimé.
+Estimación ficticia|Fictional estimate|Estimation fictive
+INGRESO CERCAVÍA SIMULADO|SIMULATED CERCAVÍA REVENUE|REVENU CERCAVÍA SIMULÉ
+CERCAVÍA · SOCIOS|CERCAVÍA · PARTNERS|CERCAVÍA · PARTENAIRES
 `.trim();
