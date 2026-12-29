@@ -17,7 +17,7 @@ import {initializeDemoPreference} from './features/referrals/commercial.js';
 import {dashboard} from './dashboard.js';
 import {enrichDemo} from './features/records/lab-experience.js';
 import {categoryFor,lineIcon,type IconName} from './design.js';
-export const routes=[['home','Inicio','⌂'],['medications','Mis medicamentos','✚'],['appointments','Mis citas','□'],['labs','Mis análisis','▥'],['records','Mi expediente','▤'],['wearable','Mi actividad y sueño','◔'],['research','Investigación','✧'],['voice','Habla con Mimo','◉'],['commercial','Farmacias y servicios','◇'],['profile','Mi perfil','○'],['partnerDemo','Panel de socios (demo)','▥']] as const;
+export const routes=[['home','Inicio','⌂'],['commercial','Mi farmacia','◇'],['voice','Habla con Mimo','◉'],['medications','Mis medicamentos','✚'],['appointments','Mis citas','□'],['labs','Mis análisis','▥'],['records','Mi expediente','▤'],['wearable','Mi actividad y sueño','◔'],['research','Investigación','✧'],['profile','Mi perfil','○'],['partnerDemo','Panel de socios (demo)','▥']] as const;
 let pendingAction:string|undefined;
 let ready=false;
 let storage:Storage|undefined;try{storage=window.localStorage;}catch{/* private browser */}
