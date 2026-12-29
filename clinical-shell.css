@@ -42,7 +42,7 @@ dialog.msv-live-demo[open]{display:flex;flex-direction:column;gap:12px}dialog.ms
 }
 
 /* Pharmacy storefront: commerce-first, compact, local and responsive. */
-.main[data-route="commercial"] .shop-page{gap:14px;min-width:0;color:#143453}
+.main[data-route="commercial"] .shop-page{gap:14px;min-width:0;max-width:1100px;color:#143453}
 .main[data-route="commercial"] .page-title{margin-bottom:14px}
 .shop-page .shop-pharmacy{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:#eaf2fa;border-radius:16px;padding:12px 14px;min-width:0}
 .shop-pharmacy-logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fff;color:#285f92;object-fit:contain}
