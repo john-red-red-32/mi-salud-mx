@@ -124,3 +124,9 @@ export function filterCatalogue(query:string,category:CatalogueCategory|'all'='a
  const terms=normalize(query).split(/\s+/).filter(Boolean);
  return catalogue.filter(p=>(category==='all'||p.category===category)&&terms.every(term=>normalize(p.name+' '+p.brand).includes(term)));
 }
+
+/** Split a verified package suffix from its listing title; never infer a size. */
+export function productPresentation(name:string):{title:string;size:string}{
+ const match=name.match(/,\s*((?:\d[\d.,]*\s*(?:ml|gr?\.?|kg|l|pzas?\.?|piezas?|tabletas?|cápsulas?|comprimidos?|ampoll?etas?|ámpulas?|pañales?|aplicadores?|sobres?|frascos?)(?:\b|\.)[^,]*))\s*$/iu);
+ return match?{title:name.slice(0,match.index).trim(),size:match[1].replace(/\.$/,'') }:{title:name.replace(/\.$/,''),size:''};
+}

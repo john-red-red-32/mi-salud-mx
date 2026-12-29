@@ -58,7 +58,7 @@ export const view:FeatureView=ctx=>{
   if(active.length)evaluate(active[0],'current');for(const m of pending)evaluate(m,'pending');
   return {status:findings.length?'findings':reports.some(r=>r.status==='unavailable')?'unavailable':!reports.length||reports.some(r=>r.status==='insufficient')?'insufficient':'no-match',findings};
  }
- const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,embedded:true,refillFor:id=>medicationRefill(ctx.data,id),inventoryFor:id=>agendaState(ctx.data).inventory.find(i=>i.medicationId===id),onInventory:(id,quantity,unit,reason)=>ctx.update(d=>updateInventory(d,id,quantity,unit as Unit,DEMO_NOW,reason)),onPharmacy:()=>ctx.go('commercial'),previewOnly:false,
+ const mount=mountMedicationScanner(root,{patientId:ctx.data.patient.id,storage,embedded:true,refillFor:id=>medicationRefill(ctx.data,id),inventoryFor:id=>agendaState(ctx.data).inventory.find(i=>i.medicationId===id),onInventory:(id,quantity,unit,reason)=>ctx.update(d=>updateInventory(d,id,quantity,unit as Unit,DEMO_NOW,reason)),onPharmacy:()=>ctx.go('commercial','pharmacy-refills'),previewOnly:false,
  safetyAdapter:request=>handoff.scannerAdapter({candidate:request.candidate,medications:request.medications,historicalMedications:request.historicalMedications}),
  reviewSaved,scenarioActive:scenarioActive(ctx.data),onScenario:kind=>{if(kind!=='original')queuedDemo=kind;void ctx.update(d=>setSleepScenario(d,kind==='diazepam')).catch(()=>{queuedDemo=undefined;root.prepend(alert('No pudimos guardar los cambios.'));});},onDoctor:registeredContact(ctx.data,'doctor')?()=>{requestDoctorAppointment();ctx.go('appointments');}:undefined,
  onExplain:(raw,saved,all)=>{
