@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {catalogue} from '../dist/src/features/referrals/catalogue.js';
 const app=readFileSync(new URL('../src/app.ts',import.meta.url),'utf8');
 const dashboard=readFileSync(new URL('../src/dashboard.ts',import.meta.url),'utf8');
 test('appointments immediately follow medications in route order',()=>{
@@ -20,7 +21,7 @@ test('pharmacy immediately follows home and research stays hidden',()=>{
  assert.ok(app.includes("['home','Inicio','⌂'],['commercial','Mi farmacia','◇']"));
 });
 test('fictional mini-store shows cross-branch availability without real reservation',()=>{
- assert.ok(pharmacy.includes('local:0,nearby:5'));
+ assert.ok(catalogue.some(p=>p.local===0&&p.nearby===5&&!p.referenceOnly));
  assert.ok(pharmacy.includes('No se ha enviado ni reservado ningún producto.'));
  assert.ok(!pharmacy.includes("root.append(info('Mi Salud Plus'"));
 });
