@@ -1,3 +1,4 @@
+import {filterCatalogue,type CatalogueCategory} from './catalogue.js';
 import {pharmacyContext} from '../pharmacy-context.js';
 import type {ReferralService,Store} from '../../contracts.js';
 import type {FeatureContext} from '../shared.js';
@@ -45,23 +46,45 @@ function requests(ctx:FeatureContext){const s=c.read(ctx.data),section=el('secti
 function serviceTiles(ctx:FeatureContext){const section=el('section','pharmacy-section',el('h2','','Otros servicios'),el('p','muted','Explora servicios que tú elijas.'));const grid=el('div','pharmacy-services');for(const kind of ['lab','clinic'] as const){const title=kind==='lab'?'Laboratorios':'Clínicas y especialistas',category=kind==='lab'?'labs':'appointments';const tile=button('',()=>modal(title,browse(ctx,kind),category),'pharmacy-service');tile.dataset.category=category;tile.append(categoryChip(category,category),el('span','pharmacy-service-title',title),el('span','pharmacy-service-copy',kind==='lab'?'Estudios y precios':'Consultas y especialidades'),el('span','pharmacy-service-link',el('span','','Explorar'),lineIcon('arrow')));grid.append(tile);}section.append(grid);return section;}
 export function membership(ctx:FeatureContext){const s=c.read(ctx.data);return card(el('span','eyebrow','MEMBRESÍA FICTICIA'),el('h2','','Mi Salud Plus'),el('p','','Gratis: alertas de seguridad y fuentes verificadas, medicamentos, expediente y funciones básicas.'),el('p','','Plus: almacenamiento ampliado, seguimiento de investigación, voz adicional y visualizaciones avanzadas. Funciones propuestas; no se desbloquean servicios reales.'),el('h3','',money(79)+' / mes · ejemplo hipotético'),button(s.plus?'Volver a Gratis (demo)':'Probar Plus (sin cobro)',()=>change(ctx,t=>{t.plus=!t.plus;}),'button secondary'),el('p','muted',s.plus?'Plus simulado activo':'Plan Gratis · seguridad siempre disponible'));}
 
-// Fictional catalogue only: no live inventory, order or dispensing integration.
+// Reference catalogue: no live inventory, order or dispensing integration.
 function miniStore(ctx:FeatureContext){
  const locale=ctx.data.patient.locale;
  const t=(es:string,en:string,fr:string)=>locale==='fr-FR'?fr:locale==='en-GB'?en:es;
- const name=pharmacyContext()?.name||'Farmacia Demo';
- const products=[{name:t('Protector solar FPS 50','SPF 50 sunscreen','Protection solaire SPF 50'),price:249,local:0,nearby:5},{name:t('Solución salina nasal','Saline nasal solution','Solution saline nasale'),price:89,local:8,nearby:12},{name:t('Termómetro digital','Digital thermometer','Thermomètre numérique'),price:159,local:3,nearby:7}];
+ const name=pharmacyContext()?.name||t('Farmacia Demo','Demo pharmacy','Pharmacie démo');
+ const categories:Record<CatalogueCategory,string>={
+  medicine:t('Medicamentos','Medicines','Médicaments'),sun:t('Protección solar','Sun care','Protection solaire'),
+  skin:t('Dermocosmética','Skin care','Soins de la peau'),baby:t('Bebés','Baby care','Bébés'),
+  vitamins:t('Vitaminas y suplementos','Vitamins and supplements','Vitamines et compléments'),home:t('Hogar y limpieza','Household','Maison et entretien')};
  const q=field(t('Buscar productos','Search products','Rechercher des produits'),'');q.input.type='search';
- const list=el('div','pharmacy-services');
- const refresh=()=>{list.replaceChildren();for(const p of products.filter(p=>p.name.toLowerCase().includes(q.input.value.trim().toLowerCase()))){
- const stock=p.local?t('Disponible en tu sucursal: ','Available at your branch: ','Disponible dans votre agence : ')+p.local:t('Agotado en tu sucursal','Out of stock at your branch','Épuisé dans votre agence');
- const nearby=t('Disponibles a menos de 3 km: ','Available within 3 km: ','Disponibles à moins de 3 km : ')+p.nearby;
- const detail=()=>{const body=el('div','stack',el('p','muted',t('Catálogo y existencias ficticios.','Fictional catalogue and stock.','Catalogue et stocks fictifs.')),el('h3','',p.name),el('p','',formatMoney(p.price)),el('p','',stock),el('p','',nearby),el('p','',name+' · '+t('Sucursal cercana (demo)','Nearby branch (demo)','Agence proche (démo)')));
- const request=button(t('Simular solicitud de recogida','Simulate collection request','Simuler une demande de retrait'),()=>{request.disabled=true;body.append(alert(t('Solicitud simulada. No se ha enviado ni reservado ningún producto.','Simulated request. No product has been sent or reserved.','Demande simulée. Aucun produit envoyé ni réservé.')));});body.append(request);modal(p.name,body,'commercial');};
- const tile=card(el('h3','',p.name),el('p','',formatMoney(p.price)),el('p','',stock),el('p','muted',nearby),button(t('Ver producto','View product','Voir le produit'),detail,'button secondary'));list.append(tile);}
- if(!list.childElementCount)list.append(el('p','muted',t('No hay coincidencias.','No matches.','Aucun résultat.')));};q.input.addEventListener('input',refresh);refresh();
+ const select=el('select');const all=el('option','',t('Todas las categorías','All categories','Toutes les catégories'));all.value='all';select.append(all);
+ for(const [key,label] of Object.entries(categories)){const option=el('option','',label);option.value=key;select.append(option);}
+ const list=el('div','pharmacy-services');const count=el('p','muted');count.setAttribute('role','status');
+ const pageSize=12;let shown=pageSize;
+ const more=button(t('Ver más productos','Show more products','Voir plus de produits'),()=>{shown+=pageSize;refresh();},'button secondary');
+ const refresh=()=>{
+  const matches=filterCatalogue(q.input.value,select.value as CatalogueCategory|'all');
+  count.textContent=t('Productos encontrados: ','Products found: ','Produits trouvés : ')+matches.length;
+  list.replaceChildren();
+  for(const p of matches.slice(0,shown)){
+   const stock=p.local?t('Disponible en tu sucursal: ','Available at your branch: ','Disponible dans votre agence : ')+p.local:t('Agotado en tu sucursal','Out of stock at your branch','Épuisé dans votre agence');
+   const nearby=t('Disponibles a menos de 3 km: ','Available within 3 km: ','Disponibles à moins de 3 km : ')+p.nearby;
+   const price=formatMoney(p.price,locale);const priceLabel=t('Precio de referencia: ','Reference price: ','Prix indicatif : ')+price;
+   const reviewLabel=t('Consulta con tu farmacia','Ask your pharmacy','Consultez votre pharmacie');
+   const detail=()=>{
+    const body=el('div','stack',el('p','muted',t('Existencias ficticias. Precio público de referencia, no una oferta de tu farmacia.','Fictional stock. Public reference price, not an offer from your pharmacy.','Stocks fictifs. Prix public indicatif, pas une offre de votre pharmacie.')),el('p','muted',categories[p.category]),el('h3','',p.name),el('p','',priceLabel),el('p','',stock),el('p','',nearby),el('p','',name+' · '+t('Sucursal cercana (demo)','Nearby branch (demo)','Agence proche (démo)')),el('p','muted',t('Fuente: Farmacias Guadalajara · 29 dic 2026','Source: Farmacias Guadalajara · 29 Dec 2026','Source : Farmacias Guadalajara · 29 déc. 2026')));
+    if(p.referenceOnly){body.append(el('p','muted',t('Solo referencia. Consulta al personal de farmacia; no se puede solicitar este producto en la demo.','Reference only. Ask pharmacy staff; this product cannot be requested in the demo.','À titre indicatif. Consultez le personnel de pharmacie ; ce produit ne peut pas être demandé dans la démo.')));}
+    else {const request=button(t('Simular solicitud de recogida','Simulate collection request','Simuler une demande de retrait'),()=>{request.disabled=true;body.append(alert(t('Solicitud simulada. No se ha enviado ni reservado ningún producto.','Simulated request. No product has been sent or reserved.','Demande simulée. Aucun produit envoyé ni réservé.')));});body.append(request);}
+    modal(p.name,body,'commercial');
+   };
+   const tile=card(el('p','muted',categories[p.category]),el('h3','',p.name),el('p','',priceLabel),el('p','',stock),el('p','muted',nearby),p.referenceOnly?el('p','muted',reviewLabel):null,button(t('Ver producto','View product','Voir le produit'),detail,'button secondary'));tile.dataset.catalogueId=p.id;list.append(tile);
+  }
+  if(!matches.length)list.append(el('p','muted',t('No hay coincidencias.','No matches.','Aucun résultat.')));
+  more.hidden=matches.length<=shown;
+ };
+ const reset=()=>{shown=pageSize;refresh();};q.input.addEventListener('input',reset);select.addEventListener('change',reset);refresh();
  const contact=button(t('Contactar a mi farmacia','Contact my pharmacy','Contacter ma pharmacie'),()=>{const p=pharmacyContext();const body=el('div','stack',el('h3','',name));if(p?.contactEnabled&&p.phone&&/^\\+?[0-9 ()-]{7,25}$/.test(p.phone)){const a=el('a','button',t('Llamar','Call','Appeler'));a.href='tel:'+p.phone.replace(/[^+0-9]/g,'');body.append(a);}else body.append(el('p','muted',t('Contacto no disponible en esta demostración.','Contact unavailable in this demo.','Contact indisponible dans cette démo.')));modal(name,body,'commercial');});
- return el('section','pharmacy-section',el('h2','',t('Tienda de mi farmacia','My pharmacy shop','Boutique de ma pharmacie')),el('p','muted',t('Precios, sucursales y existencias simulados.','Simulated prices, branches and stock.','Prix, agences et stocks simulés.')),contact,q.node,list);
+
+ return el('section','pharmacy-section',el('h2','',t('Tienda de mi farmacia','My pharmacy shop','Boutique de ma pharmacie')),el('p','muted',t('100 productos de referencia de listas de los más vendidos por categoría de Farmacias Guadalajara. Sin afiliación. Existencias y sucursales simuladas.','100 reference products from Farmacias Guadalajara category bestseller lists. No affiliation. Simulated stock and branches.','100 produits de référence des meilleures ventes par catégorie de Farmacias Guadalajara. Sans affiliation. Stocks et agences simulés.')),contact,q.node,el('label','field',t('Categoría','Category','Catégorie'),select),count,list,more);
 }
 
 export function view(ctx:FeatureContext){const s=c.read(ctx.data),root=el('div','pharmacy-screen pharmacy-redesign');if(s.enabled){root.append(pharmacy(ctx),restocks(ctx),miniStore(ctx));if(s.referrals.length)root.append(requests(ctx));const consent=el('div','stack',el('p','muted','Tus alertas y recordatorios funcionan sin estas integraciones.'));for(const k of ['availability','medication','lab','clinic','contact','appointment','marketing','refillMessages'] as c.Scope[]){const active=c.allowed(s,k),optional=k==='marketing'||k==='refillMessages';const b=button(active?'Retirar':optional?'Activar (opcional)':'No autorizado',()=>change(ctx,t=>c.grant(t,k,!active)),'button secondary');b.disabled=!active&&!optional;consent.append(el('div','appointment',el('p','',scopeNames[k]),b));}root.append(info('Integraciones y permisos',consent,button('Desconectar integraciones',()=>change(ctx,t=>c.disconnect(t)),'button secondary')));}else root.append(el('section','pharmacy-preferred',el('h2','','Integraciones opcionales'),el('p','muted','Desactivadas. Tus alertas siguen funcionando.'),button('Activar integraciones',()=>change(ctx,t=>{t.enabled=true;}),'button secondary')),restocks(ctx),requests(ctx));if(s.enabled)root.append(info('Otros servicios',serviceTiles(ctx)));return root;}
