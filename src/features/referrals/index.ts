@@ -83,7 +83,7 @@ function miniStore(ctx:FeatureContext){
  const t=(es:string,en:string,fr:string)=>locale==='fr-FR'?fr:locale==='en-GB'?en:es;
  const name=shopName(ctx);
  const categories:Record<CatalogueCategory,string>={medicine:t('Medicamentos','Medicines','Médicaments'),sun:t('Protección solar','Sun care','Protection solaire'),skin:t('Dermocosmética','Skin care','Soins de la peau'),baby:t('Bebés','Baby care','Bébés'),vitamins:t('Vitaminas y suplementos','Vitamins and supplements','Vitamines et compléments'),home:t('Hogar y limpieza','Household','Maison et entretien')};
- const options:CatalogueCategory[]=['sun','medicine','skin','baby','vitamins','home'];
+ const options:CatalogueCategory[]=['sun','skin','baby','home','medicine','vitamins'];
  const q=el('input');q.type='search';q.placeholder=t('Busca por nombre o marca','Search by name or brand','Rechercher un nom ou une marque');q.setAttribute('aria-label',t('Buscar productos','Search products','Rechercher des produits'));
  const search=el('div','shop-search',lineIcon('search'),q);
  const categoriesBar=el('div','shop-categories');categoriesBar.setAttribute('role','group');categoriesBar.setAttribute('aria-label',t('Categorías de productos','Product categories','Catégories de produits'));
