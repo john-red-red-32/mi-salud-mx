@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalogue,catalogueSources,filterCatalogue} from '../dist/src/features/referrals/catalogue.js';
+import {catalogue,catalogueSources,filterCatalogue,productPresentation} from '../dist/src/features/referrals/catalogue.js';
 test('100 unique publicly listed reference products with traceable category and valid prices',()=>{
  assert.equal(catalogue.length,100);
  assert.equal(new Set(catalogue.map(p=>p.id)).size,100);
@@ -19,4 +19,10 @@ test('medicine and supplement items are reference only, first product demonstrat
  assert.ok(filterCatalogue('','medicine').every(p=>p.referenceOnly));
  assert.ok(filterCatalogue('','vitamins').every(p=>p.referenceOnly));
  assert.equal(catalogue[0].local,0);assert.equal(catalogue[0].nearby,5);
+});
+
+test('product cards show only sourced package sizes and retain full unsplit titles',()=>{
+ assert.deepEqual(productPresentation('Protector Solar Nivea, 40 ml.'),{title:'Protector Solar Nivea',size:'40 ml'});
+ assert.deepEqual(productPresentation('Cápsulas, 30 Cápsulas.'),{title:'Cápsulas',size:'30 Cápsulas'});
+ assert.deepEqual(productPresentation('Bloqueador Protección Muy Alta FPS50+ 125gr Pharmalife'),{title:'Bloqueador Protección Muy Alta FPS50+ 125gr Pharmalife',size:''});
 });
