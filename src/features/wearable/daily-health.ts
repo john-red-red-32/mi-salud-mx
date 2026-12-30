@@ -12,7 +12,7 @@ const samples:DailyMeasurement[]=[
 type MeasurementInput=Pick<DailyMeasurement,'date'|'time'|'fasted'|'weightKg'|'heightCm'|'waistCm'>;
 type CheckInput=Pick<DailyCheckIn,'date'|'mood'|'energy'|'note'>;
 const validMeasurement=(v:MeasurementInput)=>validDate(v.date)&&(!v.time||validTime(v.time))&&(v.fasted===undefined||typeof v.fasted==='boolean')&&(v.weightKg===undefined||numberIn(v.weightKg,1,700))&&(v.heightCm===undefined||numberIn(v.heightCm,30,280))&&(v.waistCm===undefined||numberIn(v.waistCm,20,350))&&(v.weightKg!==undefined||v.heightCm!==undefined||v.waistCm!==undefined);
-export function measurements(d:Store):DailyMeasurement[]{if(!demo(d))return [];const rows=d.dailyMeasurements??samples;return rows.filter(x=>x.patientId===d.patient.id&&x.fictional===true&&['demo-fixture','patient-reported'].includes(x.source)&&validMeasurement(x)).slice().reverse().sort((a,b)=>b.date.localeCompare(a.date)||(b.time??'').localeCompare(a.time??''));}
+export function measurements(d:Store):DailyMeasurement[]{if(!demo(d))return [];const rows=d.dailyMeasurements??samples;return rows.filter(x=>x.patientId===d.patient.id&&x.fictional===true&&['demo-fixture','patient-reported'].includes(x.source)&&validMeasurement(x)).slice().reverse().sort((a,b)=>b.date.localeCompare(a.date));}
 export function addMeasurement(d:Store,input:MeasurementInput,id:string,today=mexicoToday()){
  if(!demo(d)||!id||!validMeasurement(input)||input.date>today||measurements(d).some(x=>x.id===id))throw Error('invalid-measurement');
  d.dailyMeasurements=[...measurements(d).reverse(),{...input,id,patientId:d.patient.id,source:'patient-reported',fictional:true}];

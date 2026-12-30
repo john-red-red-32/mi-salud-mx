@@ -200,3 +200,8 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
  #app .main>.shop-mobile-navigation>.menu,#app .shared-pharmacy-header>.menu{min-height:44px}
  #app .shared-pharmacy-header>.mi-header-actions{min-height:44px}
 }
+
+/* Keep the aligned pharmacy anchor while allowing the page content to breathe. */
+#app .main>.shared-pharmacy-header{margin-bottom:24px}
+#app .main>.shop-mobile-navigation+.shop-page>.shop-pharmacy{margin-bottom:6px}
+@media(max-width:760px){#app .main>.shared-pharmacy-header{margin-bottom:18px}}
