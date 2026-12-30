@@ -31,7 +31,9 @@ export interface ResearchInterest {id:ID; patientId:ID; topic:string}
 export interface Publication {id:ID; interestId:ID; title:string; url:string; publishedAt:ISODate; source:string; summary?:string}
 export interface Referral {id:ID; label:string; partner:string; commercialDisclosure:string; optional:true; url?:string}
 export interface HealthObservation {id:ID;patientId:ID;date:ISODate;comment:string;topic?:string;severity?:number;medicationId?:ID;appointmentId?:ID;source:'patient-reported';fictional:true}
-export interface Store {patient:Patient; medications:Medication[]; labs:LabMeasurement[]; documents:MedicalDocument[]; appointments:Appointment[]; reminders:Reminder[]; wearable:WearableObservation[]; interests:ResearchInterest[];healthObservations?:HealthObservation[]}
+export interface DailyMeasurement {id:ID;patientId:ID;date:string;time?:string;fasted?:boolean;weightKg?:number;heightCm?:number;waistCm?:number;source:'demo-fixture'|'patient-reported';fictional:true}
+export interface DailyCheckIn {id:ID;patientId:ID;date:string;mood?:'good'|'okay'|'low';energy?:'good'|'okay'|'low';note?:string;source:'patient-reported';fictional:true}
+export interface Store {patient:Patient; medications:Medication[]; labs:LabMeasurement[]; documents:MedicalDocument[]; appointments:Appointment[]; reminders:Reminder[]; wearable:WearableObservation[]; interests:ResearchInterest[];healthObservations?:HealthObservation[];dailyMeasurements?:DailyMeasurement[];dailyCheckIns?:DailyCheckIn[]}
 export interface Repository {mode:'mock'|'live'; read():Promise<Store>; save(data:Store):Promise<void>; reset():Promise<Store>}
 export interface MedicationService {scan(file:Blob):Promise<MedicationScan>; confirm(scan:MedicationScan, ingredients:Ingredient[]):Promise<Medication>}
 export interface SafetyService {evaluate(medications:readonly Medication[]):Promise<SafetyFinding[]>}

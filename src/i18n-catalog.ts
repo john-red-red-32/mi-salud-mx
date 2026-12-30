@@ -6,6 +6,7 @@ Mis análisis|My blood tests|Mes analyses sanguines
 Mi expediente|My medical file|Mon dossier médical
 Mis citas|My appointments|Mes rendez-vous
 Mi actividad y sueño|My activity and sleep|Mon activité et mon sommeil
+Mi salud diaria|My daily health|Ma santé au quotidien
 Investigación|Research|Recherche
 Habla con Mi Salud|Talk to Mi Salud|Parler à Mi Salud
 Habla con Mimo|Talk to Mimo|Parler à Mimo

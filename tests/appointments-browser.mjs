@@ -37,13 +37,20 @@ try{
    await page.getByRole('button',{name:settings,exact:true}).click();await close();
   }
   // All pages reuse the storefront's brand typography at this viewport.
-  const readBrand=async route=>{await page.evaluate(r=>location.hash='/'+r,route);const brand=page.locator('main[data-route="'+route+'"] .shop-brand-name');await brand.waitFor();return brand.evaluate(n=>{const s=getComputedStyle(n);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing,s.color];});};
+  const readBrand=async route=>{await page.evaluate(r=>location.hash='/'+r,route);const brand=page.locator('main[data-route="'+route+'"] .shop-brand-name');await brand.waitFor();return brand.evaluate(n=>{const s=getComputedStyle(n),r=n.closest('.shop-pharmacy').getBoundingClientRect();return {font:[s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing,s.color],x:r.x,y:r.y};});};
   const storeBrand=await readBrand('commercial');
-  for(const route of ['home','voice','medications','appointments','labs','records','wearable','profile'])assert.deepEqual(await readBrand(route),storeBrand,'shared pharmacy title typography '+route+' '+width);
+  for(const route of ['home','voice','medications','appointments','labs','records','wearable','profile']){const brand=await readBrand(route);assert.deepEqual(brand.font,storeBrand.font,'shared pharmacy title typography '+route+' '+width);assert.ok(Math.abs(brand.x-storeBrand.x)<=2&&Math.abs(brand.y-storeBrand.y)<=2,'shared pharmacy header anchor '+route+' '+width+' '+JSON.stringify({brand,storeBrand}));}
   const gaps=await page.locator('.pp-grid').evaluate(n=>Array.from(n.children).map(c=>Array.from(c.children).slice(1).map((card,i)=>card.getBoundingClientRect().top-c.children[i].getBoundingClientRect().bottom)));
   assert.equal(await page.locator('.pp-grid>.pp-column>.pp-card').count(),9);
   assert.ok(gaps.every(col=>col.every(g=>g>=0&&g<=14)),'independent profile stacking '+JSON.stringify(gaps));
   await fit();await page.screenshot({path:'agenda-screenshots/'+label+'-'+width+'-profile.png',fullPage:true});
+  if(width===390){
+   await page.evaluate(()=>{localStorage.setItem('mi-salud-locale-v1','en-GB');const raw=JSON.parse(localStorage.getItem('mi-salud-demo-v1'));raw.patient.locale='en-GB';localStorage.setItem('mi-salud-demo-v1',JSON.stringify(raw));location.hash='/wearable';});await page.reload();
+   await page.getByRole('heading',{name:'My daily health',exact:true}).waitFor();
+   await page.getByRole('button',{name:'+ Record measurement',exact:true}).click();const dlg=page.locator('dialog[open]');await dlg.getByLabel('Weight (kg)',{exact:true}).fill('70.2');await dlg.getByLabel('Time (optional)',{exact:true}).fill('07:45');await dlg.getByLabel('Was this fasted? (optional)',{exact:true}).selectOption('no');await dlg.getByRole('button',{name:'Save',exact:true}).click();await dlg.waitFor({state:'detached'});
+   await page.locator('.daily-measurement .wd-value').filter({hasText:'70.2'}).waitFor();await page.reload();await page.locator('.daily-measurement .wd-value').filter({hasText:'70.2'}).waitFor();await page.getByRole('button',{name:'View history',exact:true}).click();await dlg.getByText(/07:45.*Not fasted/).waitFor();await dlg.locator('.mi-popup-close').click();
+   await page.getByRole('button',{name:'+ Add check-in',exact:true}).click();await dlg.getByLabel('Mood',{exact:true}).selectOption('good');await dlg.getByLabel('Energy',{exact:true}).selectOption('okay');await dlg.getByRole('button',{name:'Save',exact:true}).click();await dlg.waitFor({state:'detached'});await page.locator('.daily-last-check').getByText(/Mood: Good.*Energy: Okay/).waitFor();await fit();
+  }
   assert.deepEqual(errors,[]);console.log('PASS '+label+' '+width+'px: '+JSON.stringify(columns));await page.close();
  }
 }finally{await browser.close();}
