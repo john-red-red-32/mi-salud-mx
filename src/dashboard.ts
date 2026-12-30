@@ -1,39 +1,82 @@
-import {pharmacyContext} from './features/pharmacy-context.js';
 import {photoFor,displayName,profile} from './features/profile/model.js';
 import {openConsultation} from './features/consultation/view.js';
-import {lineIcon,type IconName,type Category} from './design.js';
+import {lineIcon,type IconName} from './design.js';
 import type {FeatureContext} from './features/shared.js';
-import type {Store,Medication} from './contracts.js';
-import {el,button,trend} from './ui.js';
-import {formatDate,sleepSummary} from './demo.js';
+import {el,button} from './ui.js';
+import {currentLocale,formatDay,formatMoney,translate} from './i18n.js';
 import {priorityLabs,repeats,repeatLabel,daysUntil} from './features/records/lab-experience.js';
-import {labDetail,repeatDetails,directionSymbol,statusHeadline} from './features/records/lab-view.js';
-import {confirmed,refill,medicationSchedule,state,DEMO_NOW} from './features/appointments/service.js';
+import {repeatDetails} from './features/records/lab-view.js';
+import {confirmed,refill,state,DEMO_NOW} from './features/appointments/service.js';
 import {requestSafetyReview} from './features/medications/index.js';
 import {patientSafety} from './features/voice/patient-tools.js';
-const section=(heading:string,...children:Node[])=>el('section','dash-section',el('h2','dash-heading',heading),...children);
-const icon=(glyph:IconName,cls='')=>{const n=el('span','dash-icon '+cls,lineIcon(glyph));n.setAttribute('aria-hidden','true');return n;};
-const medList=(d:Store)=>d.medications.filter(m=>m.patientId===d.patient.id&&confirmed(m));
-function refillText(data:Store,m:Medication){const f=refill(data,m.id,DEMO_NOW);return f.status==='estimated'&&f.days!==undefined&&f.days<=7?'Reposición estimada · '+f.days+' días'+(f.synthetic?' (simulación)':''):'';}
-function medicationRows(data:Store){return medList(data).sort((a,b)=>{const days=(m:Medication)=>{const f=refill(data,m.id,DEMO_NOW);return f.status==='estimated'&&f.days!==undefined?f.days:Infinity;};return days(a)-days(b);}).slice(0,3).map(m=>{const sc=medicationSchedule(data,m.id);const instructions=sc?(sc.mode==='fixed'&&sc.quantity&&sc.unit?sc.quantity+' '+sc.unit+' por toma · '+sc.times.join(', '):'Horario confirmado: '+sc.times.join(', ')):m.schedule||'Dosis y frecuencia no registradas';return el('div','dash-med-row',icon('medications'),el('div','dash-med-copy',el('strong','',m.name),el('small','',m.ingredients.map(i=>i.name+' · '+i.strength+' '+i.unit).join(' / ')+' · concentración confirmada'),el('small','muted',instructions),refillText(data,m)?el('span','dash-refill',refillText(data,m)):null));});}
-type Notice={id:string;icon:IconName;category:Category;title:string;detail:string;tone:string;open:()=>void};
-function notices(ctx:FeatureContext):Notice[]{const d=ctx.data;const list:Notice[]=[];
- const active=medList(d),review=patientSafety(d);const alerts=review.findings.filter(x=>x.finding.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate','contextual'].includes(x.finding.type));
- if(alerts.length)list.push({id:'safety:review',icon:'warning',category:'medications',title:'Alerta de medicamentos',detail:alerts.map(x=>x.finding.combination).join(' · '),tone:'attention',open:()=>{requestSafetyReview();ctx.go('medications');}});
+import {refillGate} from './features/referrals/refill-policy.js';
+import {read as pharmacyState} from './features/referrals/commercial.js';
+import {repeatPurchaseProducts,productPresentation,type CatalogueProduct} from './features/referrals/catalogue.js';
+import {metricSummary} from './features/wearable/metrics.js';
+import {measurementSummary} from './features/wearable/daily-health.js';
 
- for(const m of active){const f=refill(d,m.id,DEMO_NOW);if(f.status==='estimated'&&f.days!==undefined&&f.days<=7)list.push({id:'refill:'+m.id,icon:'refresh',category:'medications',title:'Próxima reposición',detail:m.name+' · '+f.days+' días estimados'+(f.synthetic?' (demo)':''),tone:'sage',open:()=>ctx.go('appointments')});}
- const r=profile(d.patient).repeatReminders?repeats(d).find(r=>daysUntil(r.due)<=30):undefined;if(r)list.push({id:r.id,icon:'labs',category:'labs',title:daysUntil(r.due)<0?'Análisis pendiente':'Próximo análisis',detail:r.analyte+' · '+repeatLabel(r),tone:'sage',open:()=>repeatDetails(ctx,r)});
- const agenda=state(d);const a=d.appointments.filter(a=>a.patientId===d.patient.id&&Date.parse(a.startsAt)>=Date.parse(DEMO_NOW)&&(!agenda.details[a.id]||agenda.details[a.id].status==='scheduled')).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];if(a)list.push({id:a.id,icon:'appointments',category:'appointments',title:'Tu próxima cita',detail:formatDate(a.startsAt)+' · '+a.title,tone:'sage',open:()=>ctx.go('appointments')});
- return list.slice(0,5);}
-export function dashboard(ctx:FeatureContext){const d=ctx.data;const root=el('div','dash-root');const portrait=el('img','dash-portrait');portrait.width=100;portrait.height=100;portrait.src=photoFor(d.patient);portrait.alt='Retrato ilustrado ficticio de Mariana';const welcome=el('section','dash-welcome',portrait,el('h1','', 'Hola, '+displayName(d.patient)+'.'),el('p','dash-tagline','Mantén el control de tu salud.'),el('div','dash-actions',button('＋ Escanear medicamento',ctx.scan),button('◉ Hablar con Mimo',()=>ctx.go('voice'),'button secondary')));
- root.append(welcome);
- const pharmacy=pharmacyContext();root.append(el('section','consult-launch',el('div','consult-launch-icon',lineIcon('commercial')),el('div','consult-launch-copy',el('h2','','Mi farmacia'),el('p','',pharmacy?.name||'Farmacia Demo'),el('p','muted','Consulta productos y organiza tus reposiciones.')),button('Ir a mi farmacia',()=>ctx.go('commercial'))));
- const upcoming=medList(d).map(m=>({m,f:refill(d,m.id,DEMO_NOW)})).filter(x=>x.f.status==='estimated'&&x.f.days!==undefined&&x.f.days<=7).sort((a,b)=>(a.f.days??0)-(b.f.days??0));
- root.append(section('Próximas reposiciones',el('div','dash-med-card',...(upcoming.length?upcoming.map(({m,f})=>el('div','dash-med-row',icon('medications'),el('div','dash-med-copy',el('strong','',m.name),el('small','', 'Reposición estimada en '+f.days+' días'),f.synthetic?el('small','muted','Estimación ficticia'):null))):[el('p','muted','Sin reposiciones próximas estimadas.')]),button('Consultar disponibilidad',()=>ctx.go('commercial')))));
- const consultation=el('section','consult-launch',el('div','consult-launch-icon',lineIcon('appointments')),el('div','consult-launch-copy',el('h2','','Tu próxima consulta, preparada'),el('p','muted','Reúne tus análisis, medicamentos y sueño en un solo resumen.')),button('Preparar mi consulta',()=>openConsultation(ctx,true)));
- const priority=notices(ctx);if(priority.length){const panel=el('div','dash-notices');for(const n of priority){const b=button('',n.open,'dash-notice');b.dataset.category=n.category;b.append(icon(n.icon,n.tone),el('div','dash-notice-copy',el('strong','',n.title),el('small','',n.detail)),el('span','dash-chevron','›'));panel.append(b);}root.append(section('Lo que sigue',panel));}
- const highlights=el('div','dash-grid');for(const g of priorityLabs(d).slice(0,3)){const b=button('',()=>labDetail(ctx,g),'dash-tile '+g.status);b.dataset.category='labs';b.append(el('div','dash-tile-heading',icon('labs',g.status),el('span','lab-status '+g.status,g.status==='low'?'Bajo':g.status==='high'?'Alto':g.status==='within'?'En intervalo':'Sin intervalo')),el('h3','',statusHeadline(g)),el('div','dash-value',directionSymbol(g)+' '+g.latest.value,el('small','',g.latest.unit)),el('p','',g.status==='low'?'Por debajo de la referencia del informe.':g.status==='high'?'Por encima de la referencia del informe.':g.repeat?'En seguimiento registrado.':'Consulta el intervalo registrado.'),el('div','dash-spark',trend(g.rows.map(r=>r.value),g.latest.unit)));highlights.append(b);}
- const n=sleepSummary(d.wearable.filter(w=>w.patientId===d.patient.id));if(n.observed){const b=button('',()=>ctx.go('wearable'),'dash-tile sleep');b.dataset.category='wearable';b.append(el('div','dash-tile-heading',icon('wearable'),el('span','lab-status within','Simulado')),el('h3','','Tu descanso'),el('div','dash-value',Math.floor(n.average/60)+' h '+n.average%60+' min'),el('p','',n.snoring+' de '+n.observed+' noches con ronquidos registrados.'),el('div','dash-spark',trend(d.wearable.filter(w=>w.patientId===d.patient.id).map(w=>w.sleepMinutes/60),'h')));highlights.append(b);}
- const meds=medicationRows(d);root.append(section('Mis medicamentos',el('div','dash-med-card',...(meds.length?meds:[el('p','muted','Aún no hay medicamentos confirmados.')]),button('Ver todos mis medicamentos',()=>ctx.go('medications','current-medications'),'button secondary'))));
- if(highlights.children.length){const head=el('div','dash-section-title',el('h2','dash-heading','Tu salud en contexto'),button('Ver análisis',()=>ctx.go('labs'),'text-button'));const panel=el('section','dash-section dash-context',head,highlights);if(highlights.children.length>2){const link=button('Ver más',()=>ctx.go('labs'),'dash-context-toggle');link.append(el('span','dash-chevron','›'));panel.append(link);}root.append(panel);}
- root.append(consultation);return root;}
+const t=(es:string,en:string,fr:string)=>currentLocale()==='fr-FR'?fr:currentLocale()==='en-GB'?en:es;
+const num=(n:number,dec=0)=>new Intl.NumberFormat(currentLocale(),{maximumFractionDigits:dec}).format(n);
+const day=(s:string)=>formatDay(s,currentLocale());
+const icon=(glyph:IconName)=>el('span','home-icon',lineIcon(glyph));
+const heading=(title:string,glyph:IconName)=>el('div','home-card-heading',icon(glyph),el('h2','',title));
+const card=(tone:string,...children:(Node|null)[])=>el('section','home-card home-'+tone,...children);
+const link=(label:string,fn:()=>void)=>{const b=button(label,fn,'home-link');b.append(lineIcon('arrow'));return b;};
+const medList=(ctx:FeatureContext)=>ctx.data.medications.filter(m=>m.patientId===ctx.data.patient.id&&confirmed(m));
+
+function attention(ctx:FeatureContext){
+ const d=ctx.data,alerts=patientSafety(d).findings.filter(x=>x.finding.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate','contextual'].includes(x.finding.type));
+ const groups=priorityLabs(d).filter(g=>g.status==='low'||g.status==='high');
+ const repeat=profile(d.patient).repeatReminders?repeats(d).find(r=>daysUntil(r.due)<=30):undefined;
+ if(!alerts.length&&!groups.length&&!repeat)return null;
+ const rows=el('div','home-notice-list');
+ if(alerts.length){const b=button('',()=>{requestSafetyReview();ctx.go('medications');},'home-notice home-safety');b.append(icon('warning'),el('div','home-notice-copy',el('strong','',t('Revisa tus alertas de medicamentos','Review your medication alerts','Vérifiez vos alertes de médicaments')),el('span','',t('Hay información de seguridad por revisar.','There is safety information to review.','Des informations de sécurité sont à vérifier.'))),lineIcon('arrow'));rows.append(b);}
+ if(groups.length){const b=button('',()=>ctx.go('labs'),'home-notice home-lab-notice');const count=groups.length;b.append(icon('labs'),el('div','home-notice-copy',el('strong','',t('Resultados fuera del intervalo de referencia','Results outside the reference range','Résultats hors de l’intervalle de référence')),el('span','',num(count)+' '+t(count===1?'resultado para revisar':'resultados para revisar',count===1?'result to review':'results to review',count===1?'résultat à vérifier':'résultats à vérifier'))),lineIcon('arrow'));rows.append(b);}
+ if(repeat){const b=button('',()=>repeatDetails(ctx,repeat),'home-notice home-lab-notice');b.append(icon('appointments'),el('div','home-notice-copy',el('strong','',t('Seguimiento de análisis','Test follow-up','Suivi des analyses')),el('span','',translate(repeat.analyte)+' · '+translate(repeatLabel(repeat)))),lineIcon('arrow'));rows.append(b);}
+ return el('section','home-attention',el('h2','home-section-title',t('Por revisar','Needs attention','À vérifier')),rows);
+}
+function refillCard(ctx:FeatureContext){
+ const d=ctx.data,ph=pharmacyState(d),upcoming=medList(ctx).map(m=>({m,f:refill(d,m.id,DEMO_NOW)})).filter(x=>x.f.status==='estimated'&&x.f.days!==undefined&&x.f.days<=7).sort((a,b)=>(a.f.days??0)-(b.f.days??0));
+ if(!upcoming.length)return card('amber',heading(t('Próximas reposiciones','Upcoming refills','Prochains renouvellements'),'medications'),el('p','home-muted',t('No hay reposiciones próximas estimadas.','No upcoming refills estimated.','Aucun renouvellement proche estimé.')),link(t('Ver mis medicamentos','View my medications','Voir mes médicaments'),()=>ctx.go('medications','current-medications')));
+ const rows=upcoming.slice(0,2).map(({m,f})=>{const days=f.days??0;return el('div','home-refill-row',el('div','',el('strong','',m.name),el('p','home-muted',f.synthetic?t('Estimación de demostración','Demo estimate','Estimation fictive'):t('Existencias registradas','Recorded supply','Stock enregistré'))),el('div','home-refill-value',el('strong','',num(days)),el('span','',t(days===1?'día':'días',days===1?'day':'days',days===1?'jour':'jours'))));});
+ const blocked=upcoming.some(({m})=>refillGate(d,m.id)!=='allowed');
+ return card('amber',heading(t('Próximas reposiciones','Upcoming refills','Prochains renouvellements'),'medications'),...rows,upcoming.length>2?el('p','home-muted',t('Hay más medicamentos en tu lista.','More medications are in your list.','D’autres médicaments figurent dans votre liste.')):null,blocked?el('p','home-muted',t('Revisa tu tratamiento antes de solicitar una reposición.','Review your treatment before requesting a refill.','Vérifiez votre traitement avant de demander un renouvellement.')):null,button(ph.enabled?t('Consultar reposiciones','Check refills','Consulter les renouvellements'):t('Ver mis medicamentos','View my medications','Voir mes médicaments'),()=>ph.enabled?ctx.go('commercial','pharmacy-refills'):ctx.go('medications','current-medications'),'button home-primary'));
+}
+function dailyCard(ctx:FeatureContext){
+ const m=metricSummary(ctx.data,7),steps=m.steps.points.filter(p=>p.value!==null).at(-1),sleep=m.sleep.points.filter(p=>p.value!==null).at(-1),weight=measurementSummary(ctx.data).weight;
+ const noDate=t('Sin registro','Not recorded','Non renseigné'),duration=(n:number)=>Math.floor(Math.round(n)/60)+' h '+String(Math.round(n)%60).padStart(2,'0')+' m';
+ const tile=(tone:string,label:string,value:string,subtitle:string)=>{const b=button('',()=>ctx.go('wearable'),'home-metric home-metric-'+tone);b.append(el('span','home-metric-label',label),el('strong','home-metric-value',value),el('span','home-metric-date',subtitle));return b;};
+ return card('daily',heading(t('Mi salud diaria','My daily health','Ma santé au quotidien'),'wearable'),el('div','home-metrics',
+ tile('green',t('Pasos','Steps','Pas'),steps?.value==null?'—':num(steps.value),steps?day(steps.date):noDate),
+ tile('purple',t('Sueño','Sleep','Sommeil'),sleep?.value==null?'—':duration(sleep.value),sleep?day(sleep.date):noDate),
+ tile('blue',t('Peso','Weight','Poids'),weight?.weightKg==null?'—':num(weight.weightKg,1)+' kg',weight?day(weight.date):noDate)),el('p','home-muted',t('Últimos registros · actividad y sueño simulados','Latest records · simulated activity and sleep','Derniers relevés · activité et sommeil simulés')),link(t('Ver mi salud diaria','View my daily health','Voir ma santé au quotidien'),()=>ctx.go('wearable')));
+}
+function appointmentCard(ctx:FeatureContext){
+ const d=ctx.data,agenda=state(d),a=d.appointments.filter(a=>a.patientId===d.patient.id&&Date.parse(a.startsAt)>=Date.parse(DEMO_NOW)&&(!agenda.details[a.id]||agenda.details[a.id].status==='scheduled')).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];
+ return card('blue',heading(t('Tu próxima cita','Your next appointment','Votre prochain rendez-vous'),'appointments'),a?el('div','home-appointment-copy',el('strong','',translate(a.title)),el('p','home-muted',new Intl.DateTimeFormat(currentLocale(),{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(a.startsAt)))):el('p','home-muted',t('No tienes citas próximas registradas.','No upcoming appointments recorded.','Aucun rendez-vous à venir enregistré.')),a?button(t('Preparar mi consulta','Prepare my consultation','Préparer ma consultation'),()=>openConsultation(ctx,true),'button home-primary'):null,link(t('Mis citas','My appointments','Mes rendez-vous'),()=>ctx.go('appointments')));
+}
+function productTile(ctx:FeatureContext,p:CatalogueProduct){
+ const presentation=productPresentation(p.name),art=el('div','home-product-art',lineIcon('commercial'));
+ if(p.photo){const image=el('img');image.src=p.photo;image.alt=p.name;image.width=160;image.height=160;image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>art.replaceChildren(lineIcon('commercial')),{once:true});art.replaceChildren(image);}
+ const b=button('',()=>ctx.go('commercial','repeat-'+p.id),'home-product');
+ b.append(art,el('span','home-product-title',presentation.title),presentation.size?el('small','home-product-size',presentation.size):null,el('strong','home-product-price',formatMoney(p.price)),el('span','home-product-stock',p.local?t('En tu sucursal','At your branch','Dans votre agence'):t('En sucursal cercana','At a nearby branch','Dans une agence proche')));
+ b.dataset.nearby=String(!p.local);return b;
+}
+function pharmacyCard(ctx:FeatureContext){
+ const ph=pharmacyState(ctx.data),examples=ph.enabled&&ph.preference?repeatPurchaseProducts().filter(p=>['skin','sun'].includes(p.category)).slice(0,2):[];
+ return card('pharmacy',heading(t('Mi farmacia','My pharmacy','Ma pharmacie'),'commercial'),examples.length?el('div','home-repeat-heading',el('h3','',t('¿Volver a comprar?','Buy again?','Racheter ?')),el('p','home-muted',t('Compras anteriores de ejemplo','Example previous purchases','Exemples d’achats précédents'))):null,examples.length?el('div','home-products',...examples.map(p=>productTile(ctx,p))):null,examples.length?el('p','home-muted',t('Precios de referencia · existencias de demostración','Reference prices · demo stock','Prix indicatifs · stocks fictifs')):el('p','home-muted',t('Consulta productos y organiza tus reposiciones.','Browse products and organise your refills.','Consultez les produits et organisez vos renouvellements.')),button(t('Ir a mi farmacia','Go to my pharmacy','Aller à ma pharmacie'),()=>ctx.go('commercial'),'button home-primary'));
+}
+function assistantCard(ctx:FeatureContext){
+ return card('green',heading(t('Habla con Mimo','Talk to Mimo','Parler à Mimo'),'voice'),el('p','home-muted',t('¿Tienes dudas sobre tus medicamentos o registros de salud?','Questions about your medications or health records?','Des questions sur vos médicaments ou données de santé ?')),button(t('Hablar con Mimo','Talk to Mimo','Parler à Mimo'),()=>ctx.go('voice'),'button home-primary'));
+}
+function shortcuts(ctx:FeatureContext){
+ return card('neutral',heading(t('Mis registros','My records','Mes dossiers'),'records'),el('div','home-shortcuts',link(t('Mis medicamentos','My medications','Mes médicaments'),()=>ctx.go('medications','current-medications')),link(t('Mis análisis','My blood tests','Mes analyses'),()=>ctx.go('labs')),link(t('Mi expediente','My medical file','Mon dossier médical'),()=>ctx.go('records'))));
+}
+export function dashboard(ctx:FeatureContext){
+ const d=ctx.data,root=el('div','dash-root home-dashboard');root.dataset.i18nOriginal='true';
+ const portrait=el('img','home-portrait');portrait.width=60;portrait.height=60;portrait.src=photoFor(d.patient);portrait.alt='';
+ const intro=el('section','home-intro',el('div','home-greeting',portrait,el('div','',el('h1','',t('Hola, ','Hello, ','Bonjour, ')+displayName(d.patient)+'.'),el('p','home-muted',t('Lo más importante de tu salud, en un solo lugar.','What matters most about your health, in one place.','L’essentiel de votre santé, au même endroit.')))),button(t('Escanear medicamento','Scan medication','Scanner un médicament'),ctx.scan,'button home-scan'));
+ const notices=attention(ctx);
+ root.append(intro);if(notices)root.append(notices);
+ root.append(el('div','home-columns',el('div','home-column',refillCard(ctx),dailyCard(ctx),appointmentCard(ctx)),el('div','home-column',pharmacyCard(ctx),assistantCard(ctx),shortcuts(ctx))));return root;
+}
