@@ -26,7 +26,12 @@ test('fictional mini-store shows cross-branch availability without real reservat
  assert.ok(!pharmacy.includes("root.append(info('Mi Salud Plus'"));
 });
 test('homepage prioritises safety, refills and daily health with direct pharmacy actions',()=>{
- assert.ok(dashboard.includes('if(notices)root.append(notices);'));
+ const safety=dashboard.indexOf('if(notices.safety)root.append(notices.safety);');
+ const main=dashboard.indexOf("root.append(el('div','home-columns'");
+ const labs=dashboard.indexOf("if(notices.labs)root.append(el('div','home-attention-footer',notices.labs))");
+ assert.ok(safety>=0&&main>safety&&labs>main,'verified safety stays prominent; lab notices follow the main cards');
+ assert.ok(dashboard.includes('safetyRows.append(b)'));
+ assert.ok(dashboard.includes("'home-notice home-lab-notice'"));
  assert.ok(dashboard.includes('refillCard(ctx),dailyCard(ctx),appointmentCard(ctx)'));
  assert.ok(dashboard.includes('pharmacyCard(ctx),assistantCard(ctx),shortcuts(ctx)'));
  assert.ok(dashboard.includes("ctx.go('commercial','pharmacy-refills')"));
