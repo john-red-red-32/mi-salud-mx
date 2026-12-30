@@ -59,7 +59,7 @@ function productTile(ctx:FeatureContext,p:CatalogueProduct){
  const presentation=productPresentation(p.name),art=el('div','home-product-art',lineIcon('commercial'));
  if(p.photo){const image=el('img');image.src=p.photo;image.alt=p.name;image.width=160;image.height=160;image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>art.replaceChildren(lineIcon('commercial')),{once:true});art.replaceChildren(image);}
  const b=button('',()=>ctx.go('commercial','repeat-'+p.id),'home-product');
- b.append(art,el('span','home-product-title',presentation.title),presentation.size?el('small','home-product-size',presentation.size):null,el('strong','home-product-price',formatMoney(p.price)),el('span','home-product-stock',p.local?t('En tu sucursal','At your branch','Dans votre agence'):t('En sucursal cercana','At a nearby branch','Dans une agence proche')));
+ b.append(art,el('span','home-product-title',presentation.title),...(presentation.size?[el('small','home-product-size',presentation.size)]:[]),el('strong','home-product-price',formatMoney(p.price)),el('span','home-product-stock',p.local?t('En tu sucursal','At your branch','Dans votre agence'):t('En sucursal cercana','At a nearby branch','Dans une agence proche')));
  b.dataset.nearby=String(!p.local);return b;
 }
 function pharmacyCard(ctx:FeatureContext){
