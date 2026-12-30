@@ -205,3 +205,74 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 #app .main>.shared-pharmacy-header{margin-bottom:24px}
 #app .main>.shop-mobile-navigation+.shop-page>.shop-pharmacy{margin-bottom:6px}
 @media(max-width:760px){#app .main>.shared-pharmacy-header{margin-bottom:18px}}
+
+/* Home dashboard: the shared header and content use the same 1100px gutter. */
+#app .main[data-route="home"]>.home-dashboard{width:100%;max-width:1100px;margin:0;padding:0;display:grid;gap:14px;min-width:0;font-family:Inter,var(--mi-font-ui,system-ui),sans-serif;color:#173b51}
+#app .home-dashboard *{box-sizing:border-box}
+#app .home-dashboard h1,#app .home-dashboard h2,#app .home-dashboard h3{font-family:Inter,var(--mi-font-ui,system-ui),sans-serif;font-weight:600;letter-spacing:-.025em;margin:0;line-height:1.25}
+#app .home-dashboard p{margin:0;line-height:1.45}
+#app .home-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:3px 0 6px;min-width:0}
+#app .home-greeting{display:flex;align-items:center;gap:12px;min-width:0}
+#app .home-portrait{display:block;flex:none;width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid #e4eee6}
+#app .home-greeting h1{font-size:clamp(24px,3vw,32px);color:#173b51;overflow-wrap:anywhere}
+#app .home-greeting .home-muted{font-size:13px;margin-top:3px}
+#app .home-dashboard .home-scan.button{color:#245c91;background:#e4eff9;border-color:#c6d9eb;white-space:normal;font-size:13px;min-height:44px}
+#app .home-section-title{font-size:18px;color:#173b51}
+#app .home-attention{display:grid;gap:8px;min-width:0}
+#app .home-notice-list{display:grid;gap:6px}
+#app .home-notice{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:13px;padding:10px 12px;width:100%;min-width:0;min-height:57px;font:inherit;cursor:pointer}
+#app .home-notice.home-safety{background:#f8e5e3;color:#883d42}
+#app .home-notice.home-lab-notice{background:#eee8f5;color:#645077}
+#app .home-notice-copy{flex:1;display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+#app .home-notice-copy strong{font-size:14px;font-weight:600}#app .home-notice-copy span{font-size:12px;line-height:1.35}
+#app .home-notice>svg{width:17px;height:17px;flex:none}
+#app .home-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:12px;min-width:0}
+#app .home-column{display:flex;flex-direction:column;gap:12px;min-width:0}
+#app .home-card{--home-bg:#f4f3ee;--home-ink:#3e5b67;--home-muted:#506571;--home-action:#3d647a;--home-line:#d9e4e9;display:grid;gap:10px;min-width:0;width:100%;border:0;border-radius:20px;background:var(--home-bg);color:var(--home-ink);padding:15px;align-content:start}
+#app .home-amber{--home-bg:#f3e9d8;--home-ink:#77531e;--home-muted:#7a674a;--home-action:#805d2c;--home-line:#e8d9bf}
+#app .home-blue{--home-bg:#e4eff9;--home-ink:#174c77;--home-muted:#486d8c;--home-action:#245c91;--home-line:#cfdfef}
+#app .home-green{--home-bg:#e4efe6;--home-ink:#315f49;--home-muted:#426b56;--home-action:#315f49;--home-line:#d3e3d6}
+#app .home-pharmacy{--home-bg:#eaf2fa;--home-ink:#174c77;--home-muted:#486d8c;--home-action:#245c91;--home-line:#cfdfef}
+#app .home-daily,#app .home-neutral{--home-bg:#fffefa;--home-ink:#173b51;--home-muted:#536b7b;--home-action:#245c91;--home-line:#dce7ee}
+#app .home-card-heading{display:flex;align-items:center;gap:9px;min-width:0}
+#app .home-icon{display:grid;place-items:center;width:33px;height:33px;flex:none;border-radius:10px;background:#ffffffa6;color:inherit}
+#app .home-icon svg{width:19px;height:19px;flex:none}
+#app .home-card-heading h2{font-size:17px;overflow-wrap:anywhere;color:inherit}
+#app .home-card h3{font-size:15px;color:inherit}
+#app .home-muted{font-size:12px;color:var(--home-muted,#526b7c);overflow-wrap:anywhere}
+#app .home-card .home-primary.button{background:var(--home-action);border:1px solid var(--home-action);color:white;min-height:44px;font-weight:600;font-size:13px;white-space:normal;width:100%;box-shadow:none;text-align:center}
+#app .home-card .home-primary.button:hover{filter:brightness(.94)}
+#app .home-card .home-link{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-top:1px solid var(--home-line);background:transparent;color:var(--home-ink);font:600 13px/1.35 Inter,system-ui,sans-serif;text-align:left;padding:9px 0 0;min-height:39px;cursor:pointer;min-width:0}
+#app .home-link svg{width:16px;height:16px;flex:none}
+#app .home-refill-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--home-line);padding:7px 0 9px;min-width:0}
+#app .home-refill-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+#app .home-refill-row strong,#app .home-appointment-copy strong{font-weight:600;font-size:15px}
+#app .home-refill-value{display:flex;flex-direction:column;align-items:flex-end;flex:none;line-height:1.1}
+#app .home-refill-value strong{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#app .home-refill-value span{font-size:12px}
+#app .home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .home-metric{border:0;min-width:0;border-radius:14px;padding:11px 8px;display:grid;gap:5px;text-align:left;align-content:start;font:inherit;cursor:pointer}
+#app .home-metric-green{background:#e4efe6;color:#315f49}
+#app .home-metric-purple{background:#eee7f5;color:#70518d}
+#app .home-metric-blue{background:#e4eff9;color:#174c77}
+#app .home-metric-label{font-size:12px;font-weight:600}
+#app .home-metric-value{font-size:clamp(16px,1.9vw,24px);font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.035em;overflow-wrap:anywhere}
+#app .home-metric-date{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+#app .home-appointment-copy{display:grid;gap:4px}
+#app .home-repeat-heading{display:grid;gap:2px}
+#app .home-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app .home-product{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:0;border:1px solid #d5e3ef;border-radius:13px;background:#fff;padding:9px;text-align:left;color:#174c77;font:inherit;cursor:pointer}
+#app .home-product-art{height:96px;width:100%;display:grid;place-items:center;min-width:0;background:#fff;overflow:hidden}
+#app .home-product-art img{width:100%;height:100%;max-width:100%;object-fit:contain;display:block}
+#app .home-product-art svg{width:35px;height:35px;color:#7797ad}
+#app .home-product-title{font-size:12px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+#app .home-product-size{font-size:11px;color:#61788d}
+#app .home-product-price{font-size:15px;font-weight:650;margin-top:auto;padding-top:3px;overflow-wrap:anywhere}
+#app .home-product-stock{font-size:11px;line-height:1.3;color:#27644f}
+#app .home-product[data-nearby=true] .home-product-stock{color:#825d28}
+#app .home-shortcuts{display:grid;gap:0}
+#app .home-shortcuts .home-link:first-child{border-top:0;padding-top:0}
+#app .home-dashboard :is(button,.home-link):focus-visible{outline:2px solid #245c91;outline-offset:3px}
+@media(min-width:1000px){#app .home-notice-list{grid-template-columns:repeat(2,minmax(0,1fr))}#app .home-notice-list>.home-safety{grid-column:1/-1}}
+@media(max-width:900px){#app .home-columns{grid-template-columns:minmax(0,1fr)}#app .home-column{gap:12px}}
+@media(max-width:600px){#app .home-intro{align-items:stretch;flex-direction:column;gap:9px}#app .home-intro .home-scan{align-self:flex-start}#app .home-card{padding:13px;gap:9px}#app .home-metric{padding:9px 6px}#app .home-metric-value{font-size:17px}#app .home-product-art{height:100px}}

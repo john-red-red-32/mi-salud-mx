@@ -112,6 +112,7 @@ function miniStore(ctx:FeatureContext){
    };
    const status=el('p','shop-stock',el('span','shop-stock-dot'),p.local?t('En tu sucursal','At your branch','Dans votre agence'):t('En sucursal cercana','At a nearby branch','Dans une agence proche'));status.dataset.nearby=String(!p.local);
    const action=button(repeat?t('Volver a comprar','Buy again','Racheter'):t('Ver producto','View product','Voir le produit'),detail,'button secondary shop-product-action');
+   if(repeat)action.dataset.action='repeat-'+p.id;
    const tile=el('article','shop-product',shopArt(p.category,p),el('div','shop-product-copy',el('p','shop-product-brand',p.brand),el('h3','shop-product-title',presentation.title),presentation.size?el('p','shop-product-size',presentation.size):null,el('p','shop-price',price),status,p.referenceOnly?el('p','shop-reference-only',t('Consulta en farmacia','Ask at pharmacy','Consultez la pharmacie')):null,action));if(repeat)tile.dataset.repeatId=p.id;else tile.dataset.catalogueId=p.id;tile.querySelector('.shop-price')?.setAttribute('aria-label',priceLabel);return tile;
   }
  function refresh(){
