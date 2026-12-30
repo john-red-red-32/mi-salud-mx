@@ -8,6 +8,8 @@ Mis citas|My appointments|Mes rendez-vous
 Mi actividad y sueño|My activity and sleep|Mon activité et mon sommeil
 Investigación|Research|Recherche
 Habla con Mi Salud|Talk to Mi Salud|Parler à Mi Salud
+Habla con Mimo|Talk to Mimo|Parler à Mimo
+Cambiar demostración|Switch demo|Changer de démonstration
 Farmacias y servicios|Pharmacies and services|Pharmacies et services
 Mi perfil|My profile|Mon profil
 Menú|Menu|Menu

@@ -1,3 +1,4 @@
+import {isBrandedDemo,type PharmacyContext} from '../pharmacy-context.js';
 import type {Store, Medication} from '../../contracts.js';
 import {confirmedDelivery} from '../profile/model.js';
 // For a future explicit delivery action only; never added to existing partner payloads.
@@ -14,6 +15,8 @@ export const partners:Partner[]=[
 {id:'l2',name:'Laboratorio Horizonte Demo',kind:'lab',area:'Centro',hours:'08:00–15:00',access:'Acceso a nivel de calle (ficticio)',services:[{id:'bh',label:'Biometría hemática',price:210},{id:'ferritin',label:'Ferritina',price:260},{id:'eg',label:'Estudios generales',price:350}],options:['Toma en sucursal','Resultados digitales','Disponibilidad de ejemplo: jueves'],commercial:false},
 {id:'c1',name:'Clínica Jacaranda Demo',kind:'clinic',area:'Zapopan',hours:'09:00–18:00',access:'Elevador (ficticio)',services:['Medicina general','Medicina interna','Cardiología','Endocrinología'].map((label,i)=>({id:'c'+i,label,price:500+i*100})),options:['Presencial','Virtual','Disponibilidad de ejemplo: miércoles'],commercial:true},
 {id:'c2',name:'Consultorios Olivo Demo',kind:'clinic',area:'Centro',hours:'10:00–17:00',access:'Acceso sin escalones (ficticio)',services:['Hematología','Gastroenterología','Neumología','Dermatología'].map((label,i)=>({id:'s'+i,label,price:650+i*50})),options:['Presencial','Disponibilidad de ejemplo: viernes'],commercial:false}];
+// Demo display only: keep partner IDs, simulated services and transaction contracts intact.
+export function applyDemoBrand(p:PharmacyContext){if(!isBrandedDemo(p))return;for(const branch of p.branches??[]){const partner=partners.find(x=>x.id===branch.id&&x.kind==='pharmacy');if(partner){partner.name=p.name+' · '+branch.name;partner.area=branch.area||branch.address||partner.area;partner.hours=branch.hours||'Horario no confirmado';}}}
 export type Payload={service:string;ingredients?:{name:string;strength:number;unit:string}[]};
 export type Consent={scope:Scope;at:string;granted:boolean};
 export type Referral={id:string;patientId:string;partnerId:string;serviceId:string;kind:Kind;createdAt:string;status:Status;commercial:boolean;consent:Consent[];payload:Payload;events:{status:Status;at:string}[];response?:string;transaction?:{id:string;gross:number;fee:number;refunded:boolean}};

@@ -120,3 +120,14 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 .shop-product-detail .shop-product-art.has-photo{height:180px}
 @media(max-width:760px){.shop-product-art{height:110px}.shop-repeat-list .shop-product-art{height:106px}}
 @media(max-width:350px){.shop-product-art,.shop-repeat-list .shop-product-art{height:91px}}
+
+/* Retail route: one pharmacy identity, product search first. Keep a mobile navigation affordance. */
+.shop-mobile-navigation{display:none}
+.shop-pharmacy-name .shop-brand-name{font-size:22px;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere;margin:0}
+.main[data-route="commercial"] .shop-page .shop-pharmacy{background:white;border:1px solid #dce7ef;padding:12px 14px}
+.shop-pharmacy-logo{border:1px solid #e6edf2}
+.sidebar-wordmark .pharmacy-shell-brand{margin-bottom:10px}
+.demo-switch{display:inline-block;color:#245c91;font-size:11px;margin-top:6px;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:760px){.shop-mobile-navigation{display:flex;align-items:center;margin-bottom:8px}.shop-mobile-navigation .menu{display:flex;align-items:center;gap:6px;color:#245c91;border:1px solid #d5e1ed;background:white;min-height:40px;border-radius:10px;padding:6px 10px}.shop-mobile-navigation .menu svg{width:20px;height:20px}.shop-pharmacy-name .shop-brand-name{font-size:17px}.main[data-route="commercial"] .shop-page .shop-pharmacy{padding:9px}}
+
+.pharmacy-brand-line{display:flex;align-items:center;gap:7px;min-width:0}.pharmacy-brand-line img{flex:none;width:30px;height:30px;object-fit:contain;border-radius:6px}.shop-pharmacy-copy .shop-demo-label{font-size:10px;color:#6e8294;margin-top:2px}

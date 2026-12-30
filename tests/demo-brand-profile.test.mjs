@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {onRequest,selected} from '../functions/_middleware.js';
+import {onRequestGet} from '../functions/api/demo-profile.js';
+const secret='fictional-test-secret',host='https://example.test',genericId='generic';
+const env={DEMO_SESSION_SECRET:secret,DEMO_PHARMACIES:JSON.stringify([{id:genericId,name:'Farmacia Demo',passwordHash:createHmac('sha256',secret).update('generic-code').digest('hex')}]),DEMO_EXTRA_PHARMACIES:JSON.stringify([{id:'partner',name:'Partner Pharmacy',branded:true,accessCode:'partner-code',logoUrl:'/demo/assets/logo.webp',hours:'07:00–22:00',branches:[{id:'p1',name:'Centro'}]}])};
+async function login(code){const r=new Request(host+'/demo/',{method:'POST',headers:{Origin:host},body:new URLSearchParams({password:code})});return onRequest({request:r,env,next:()=>new Response('ok')});}
+const request=(path,cookie)=>new Request(host+path,{headers:cookie?{Cookie:cookie}:{}});
+test('passwords select isolated profile tokens and preserve generic login',async()=>{for(const [code,id] of [[' generic-code ',genericId],['PARTNER-CODE','partner']]){const r=await login(code);assert.equal(r.status,303);const cookie=r.headers.get('Set-Cookie').split(';')[0];assert.match(r.headers.get('Set-Cookie'),/HttpOnly/);assert.equal((await selected(request('/demo/',cookie),env)).id,id);const profile=await onRequestGet({request:request('/api/demo-profile',cookie),env});const data=await profile.json();assert.equal(data.id,id);assert.equal('accessCode' in data,false);assert.equal('passwordHash' in data,false);if(id==='partner'){assert.equal(data.hours,'07:00–22:00');assert.equal(data.branded,true);assert.equal(data.branches[0].id,'p1');}assert.equal((await onRequest({request:request('/demo/?switch=1',cookie),env,next:()=>new Response('ok')})).status,200);}});
+test('incorrect code and unauthenticated profile request denied',async()=>{assert.equal((await login('incorrect')).status,401);assert.equal((await onRequestGet({request:request('/api/demo-profile'),env})).status,401);assert.equal(await selected(request('/demo/','cv_session=partner.9999999999999.invalid'),env),null);});
