@@ -25,7 +25,13 @@ test('fictional mini-store shows cross-branch availability without real reservat
  assert.ok(pharmacy.includes('No se ha enviado ni reservado ningún producto.'));
  assert.ok(!pharmacy.includes("root.append(info('Mi Salud Plus'"));
 });
-test('homepage highlights pharmacy and replenishment before consultation',()=>{
- assert.ok(dashboard.includes("section('Próximas reposiciones'"));
- assert.ok(dashboard.includes('root.append(consultation);return root;'));
+test('homepage prioritises safety, refills and daily health with direct pharmacy actions',()=>{
+ assert.ok(dashboard.includes('if(notices)root.append(notices);'));
+ assert.ok(dashboard.includes('refillCard(ctx),dailyCard(ctx),appointmentCard(ctx)'));
+ assert.ok(dashboard.includes('pharmacyCard(ctx),assistantCard(ctx),shortcuts(ctx)'));
+ assert.ok(dashboard.includes("ctx.go('commercial','pharmacy-refills')"));
+ assert.ok(dashboard.includes("ctx.go('commercial','repeat-'+p.id)"));
+ assert.ok(dashboard.includes('refillGate(d,m.id)'));
+ assert.ok(dashboard.includes('openConsultation(ctx,true)'));
+ assert.ok(pharmacy.includes("action.dataset.action='repeat-'+p.id"));
 });
