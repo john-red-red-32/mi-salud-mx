@@ -40,3 +40,12 @@ test('homepage prioritises safety, refills and daily health with direct pharmacy
  assert.ok(dashboard.includes('openConsultation(ctx,true)'));
  assert.ok(pharmacy.includes("action.dataset.action='repeat-'+p.id"));
 });
+
+test('preferred branch selector stays within the configured chain and separates chain switching',()=>{
+ assert.ok(pharmacy.includes("t('Cambiar sucursal','Change branch','Changer de succursale')"));
+ assert.ok(pharmacy.includes('chainBranches(context,s.preference).filter'));
+ assert.ok(pharmacy.includes("shop-branch-list"));
+ assert.ok(pharmacy.includes("shop-chain-footer"));
+ assert.ok(pharmacy.includes("window.location.assign('/demo/?switch=1')"));
+ assert.ok(pharmacy.includes("shop-branch-label"));
+});

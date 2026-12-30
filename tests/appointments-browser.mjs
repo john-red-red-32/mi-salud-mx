@@ -52,6 +52,12 @@ try{
   await fit();await page.screenshot({path:'agenda-screenshots/'+label+'-'+width+'-home.png',fullPage:true});
   if(width===390){await page.locator('.home-product').first().click();await page.locator('dialog[open] .shop-product-detail').waitFor();assert.ok(await page.locator('dialog[open] .shop-product-detail .shop-price').isVisible());await page.locator('dialog[open] .mi-popup-close').click();}
   const storeBrand=await readBrand('commercial');
+  assert.ok(await page.locator('.shop-branch-label').isVisible());
+  await page.locator('.shop-change').click();const picker=page.locator('dialog[open] .shop-branch-picker');await picker.waitFor();
+  assert.equal(await picker.locator('.shop-branch-option[data-selected="true"]').count(),1);
+  assert.equal(await picker.locator('.shop-chain-footer:last-child .shop-chain-switch').count(),1);
+  assert.ok(await picker.locator('.shop-branch-option[data-selected="true"] .shop-branch-action').isDisabled());
+  await page.locator('dialog[open] .mi-popup-close').click();await fit();
   for(const route of ['home','voice','medications','appointments','labs','records','wearable','profile']){const brand=await readBrand(route);assert.deepEqual(brand.font,storeBrand.font,'shared pharmacy title typography '+route+' '+width);assert.ok(Math.abs(brand.x-storeBrand.x)<=2&&Math.abs(brand.y-storeBrand.y)<=2,'shared pharmacy header anchor '+route+' '+width+' '+JSON.stringify({brand,storeBrand}));}
   const gaps=await page.locator('.pp-grid').evaluate(n=>Array.from(n.children).map(c=>Array.from(c.children).slice(1).map((card,i)=>card.getBoundingClientRect().top-c.children[i].getBoundingClientRect().bottom)));
   assert.equal(await page.locator('.pp-grid>.pp-column>.pp-card').count(),9);
