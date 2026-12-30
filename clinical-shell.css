@@ -123,12 +123,13 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 
 /* Retail route: one pharmacy identity, product search first. Keep a mobile navigation affordance. */
 .shop-mobile-navigation{display:none}
-.shop-pharmacy-name .shop-brand-name{font-size:22px;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere;margin:0}
+#app .main .shop-pharmacy{font-family:Inter,var(--mi-font-ui,system-ui),sans-serif}
+#app .main .shop-pharmacy-name .shop-brand-name{font-family:Inter,var(--mi-font-ui,system-ui),sans-serif;font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere;margin:0;color:#143453}
 .main[data-route="commercial"] .shop-page .shop-pharmacy{background:white;border:1px solid #dce7ef;padding:12px 14px}
 .shop-pharmacy-logo{border:1px solid #e6edf2}
 .sidebar-wordmark .pharmacy-shell-brand{margin-bottom:10px}
 .demo-switch{display:inline-block;color:#245c91;font-size:11px;margin-top:6px;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:760px){.shop-mobile-navigation{display:flex;align-items:center;margin-bottom:8px}.shop-mobile-navigation .menu{display:flex;align-items:center;gap:6px;color:#245c91;border:1px solid #d5e1ed;background:white;min-height:40px;border-radius:10px;padding:6px 10px}.shop-mobile-navigation .menu svg{width:20px;height:20px}.shop-pharmacy-name .shop-brand-name{font-size:17px}.main[data-route="commercial"] .shop-page .shop-pharmacy{padding:9px}}
+@media(max-width:760px){.shop-mobile-navigation{display:flex;align-items:center;margin-bottom:8px}.shop-mobile-navigation .menu{display:flex;align-items:center;gap:6px;color:#245c91;border:1px solid #d5e1ed;background:white;min-height:40px;border-radius:10px;padding:6px 10px}.shop-mobile-navigation .menu svg{width:20px;height:20px}#app .main .shop-pharmacy-name .shop-brand-name{font-size:17px}.main[data-route="commercial"] .shop-page .shop-pharmacy{padding:9px}}
 
 .pharmacy-brand-line{display:flex;align-items:center;gap:7px;min-width:0}.pharmacy-brand-line img{flex:none;width:30px;height:30px;object-fit:contain;border-radius:6px}.shop-pharmacy-copy .shop-demo-label{font-size:10px;color:#6e8294;margin-top:2px}
 
@@ -138,7 +139,6 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 #app .shared-pharmacy-header>.mi-header-actions{grid-column:2;grid-row:1;display:flex;gap:7px;align-items:center;justify-content:flex-end}
 #app .shared-pharmacy-header>.menu{display:none}
 #app .shared-pharmacy-header .shop-pharmacy-copy p{color:#566e83}
-#app .shared-pharmacy-header .shop-brand-name{font-weight:650}
 #app .sidebar-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;font-family:Inter,var(--mi-font-ui,system-ui),sans-serif}
 #app .sidebar-wordmark .pharmacy-shell-brand{margin:0;width:100%}
 #app .sidebar-wordmark .cercavia-demo-logo{margin:2px 0 0}
@@ -149,10 +149,9 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
  #app .shared-pharmacy-header>.menu{display:flex;grid-column:1;grid-row:1;justify-self:start}
  #app .shared-pharmacy-header>.mi-header-actions{grid-column:2;grid-row:1;gap:5px}
  #app .shared-pharmacy-header>.shop-pharmacy{grid-column:1/-1;grid-row:2;grid-template-columns:36px minmax(0,1fr) auto;padding:9px;gap:8px}
- #app .shared-pharmacy-header .shop-brand-name{font-size:17px}
  #app .main[data-route="voice"]>.shared-pharmacy-header{margin-inline:-13px;width:calc(100% + 26px);max-width:none;padding-inline:13px}
 }
-@media(max-width:350px){#app .shared-pharmacy-header>.shop-pharmacy{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}#app .shared-pharmacy-header .shop-brand-name{font-size:15px}}
+@media(max-width:350px){#app .shared-pharmacy-header>.shop-pharmacy{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}#app .main .shop-pharmacy-name .shop-brand-name{font-size:15px}}
 
 /* Appointment modules use an individual palette rather than inheriting a single page category. */
 .main[data-route="appointments"] .agenda-screen{width:100%;max-width:1100px;align-items:stretch;min-width:0}
