@@ -51,3 +51,7 @@ await copyFile('landing/cercavia-logo.svg','dist/cercavia-logo.svg');
 const shopPhotos=JSON.parse(await readFile('assets/shop/reference-photos.json','utf8'));
 await mkdir('dist/assets/shop',{recursive:true});
 for(const photo of shopPhotos){if(!/^fg-reference-\d{3}$/.test(photo.id))throw Error('Invalid catalogue photo id');await writeFile('dist/assets/shop/'+photo.id+'.webp',Buffer.from(photo.b64,'base64'));}
+
+await mkdir('dist/assets/pharmacies',{recursive:true});
+const pharmacyLogos=JSON.parse(await readFile('assets/pharmacy-demo-logos.json','utf8'));
+for(const [name,b64] of Object.entries(pharmacyLogos)){if(!/^similares-(full|icon)$/.test(name))throw Error('Invalid demo logo name');await writeFile('dist/assets/pharmacies/'+name+'.webp',Buffer.from(b64,'base64'));}
