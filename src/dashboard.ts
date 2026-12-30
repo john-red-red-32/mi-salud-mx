@@ -6,7 +6,7 @@ import {el,button} from './ui.js';
 import {currentLocale,formatDay,formatMoney,translate} from './i18n.js';
 import {priorityLabs,repeats,repeatLabel,daysUntil} from './features/records/lab-experience.js';
 import {repeatDetails} from './features/records/lab-view.js';
-import {confirmed,refill,state,DEMO_NOW} from './features/appointments/service.js';
+import {confirmed,refill,state,medicationSchedule,DEMO_NOW} from './features/appointments/service.js';
 import {requestSafetyReview} from './features/medications/index.js';
 import {patientSafety} from './features/voice/patient-tools.js';
 import {refillGate} from './features/referrals/refill-policy.js';
@@ -38,7 +38,14 @@ function attention(ctx:FeatureContext){
 function refillCard(ctx:FeatureContext){
  const d=ctx.data,ph=pharmacyState(d),upcoming=medList(ctx).map(m=>({m,f:refill(d,m.id,DEMO_NOW)})).filter(x=>x.f.status==='estimated'&&x.f.days!==undefined&&x.f.days<=7).sort((a,b)=>(a.f.days??0)-(b.f.days??0));
  if(!upcoming.length)return card('amber',heading(t('Próximas reposiciones','Upcoming refills','Prochains renouvellements'),'medications'),el('p','home-muted',t('No hay reposiciones próximas estimadas.','No upcoming refills estimated.','Aucun renouvellement proche estimé.')),link(t('Ver mis medicamentos','View my medications','Voir mes médicaments'),()=>ctx.go('medications','current-medications')));
- const rows=upcoming.slice(0,2).map(({m,f})=>{const days=f.days??0;return el('div','home-refill-row',el('div','',el('strong','',m.name),el('p','home-muted',f.synthetic?t('Estimación de demostración','Demo estimate','Estimation fictive'):t('Existencias registradas','Recorded supply','Stock enregistré'))),el('div','home-refill-value',el('strong','',num(days)),el('span','',t(days===1?'día':'días',days===1?'day':'days',days===1?'jour':'jours'))));});
+ const inventory=state(d).inventory;
+ const rows=upcoming.slice(0,2).map(({m,f})=>{
+  const days=f.days??0,sc=medicationSchedule(d,m.id),inv=inventory.find(i=>i.medicationId===m.id&&i.enabled);
+  const strength=m.ingredients.map(i=>(m.ingredients.length>1?i.name+' ':'')+num(i.strength,3)+' '+i.unit).join(' / ');
+  const schedule=sc&&!sc.synthetic&&sc.mode==='fixed'&&sc.times.length?[sc.quantity&&sc.unit?num(sc.quantity,3)+' '+translate(sc.unit)+' '+t('por toma','per dose','par prise'):'',sc.times.join(', ')].filter(Boolean).join(' · '):'';
+  const stock=inv?.packageQuantity&&inv.packageQuantity>0?t('Envase: ','Pack: ','Boîte : ')+num(inv.packageQuantity,3)+' '+translate(inv.unit):inv?.quantity!=null?num(inv.quantity,3)+' '+translate(inv.unit)+' '+t('registradas','recorded','enregistrées'):'';
+  return el('div','home-refill-row',el('div','',el('strong','',m.name),el('p','home-muted home-refill-strength',strength),schedule||stock?el('p','home-muted home-refill-detail',schedule||stock):null),el('div','home-refill-value',el('strong','',num(days)),el('span','',t(days===1?'día estimado':'días estimados',days===1?'day estimated':'days estimated',days===1?'jour estimé':'jours estimés'))));
+ });
  const blocked=upcoming.some(({m})=>refillGate(d,m.id)!=='allowed');
  return card('amber',heading(t('Próximas reposiciones','Upcoming refills','Prochains renouvellements'),'medications'),...rows,upcoming.length>2?el('p','home-muted',t('Hay más medicamentos en tu lista.','More medications are in your list.','D’autres médicaments figurent dans votre liste.')):null,blocked?el('p','home-muted',t('Revisa tu tratamiento antes de solicitar una reposición.','Review your treatment before requesting a refill.','Vérifiez votre traitement avant de demander un renouvellement.')):null,button(ph.enabled?t('Consultar reposiciones','Check refills','Consulter les renouvellements'):t('Ver mis medicamentos','View my medications','Voir mes médicaments'),()=>ph.enabled?ctx.go('commercial','pharmacy-refills'):ctx.go('medications','current-medications'),'button home-primary'));
 }

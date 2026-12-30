@@ -11,6 +11,12 @@ try{
   await page.goto(base+'#/appointments');await page.locator('.ag-columns').waitFor();
   const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+width);
   await fit();
+  await page.evaluate(()=>location.hash='/home');await page.locator('.home-refill-row').first().waitFor();
+  assert.match(await page.locator('.home-refill-strength').first().innerText(),/5 mg/);
+  assert.doesNotMatch(await page.locator('.home-refill-row').first().innerText(),/estimación de demostración|demo estimate/i);
+  const productLayout=await page.locator('.home-product').evaluateAll(cards=>cards.map(c=>{const art=c.querySelector('.home-product-art'),img=art.querySelector('img'),title=c.querySelector('.home-product-title'),price=c.querySelector('.home-product-price'),size=c.querySelector('.home-product-size'),a=art.getBoundingClientRect(),i=img?.getBoundingClientRect(),s=getComputedStyle(title);return {clamp:s.webkitLineClamp,lines:title.getBoundingClientRect().height/parseFloat(s.lineHeight),fit:!i||(i.top>=a.top-.5&&i.bottom<=a.bottom+.5&&i.left>=a.left-.5&&i.right<=a.right+.5&&getComputedStyle(img).objectFit==='contain'),gap:price.getBoundingClientRect().top-(size||title).getBoundingClientRect().bottom};}));
+  assert.equal(productLayout.length,2);assert.ok(productLayout.every(p=>p.clamp==='2'&&p.lines<=2.1&&p.fit&&p.gap<=10),'home product image and title layout '+JSON.stringify(productLayout));
+  await page.evaluate(()=>location.hash='/appointments');await page.locator('.ag-columns').waitFor();
   assert.equal(await page.locator('.shared-pharmacy-header .shop-pharmacy').count(),1);
   assert.equal(await page.locator('.topbar .mi-top-title,.sidebar-wordmark .pharmacy-demo-contact,.sidebar-wordmark .pharmacy-shell-brand small').count(),0);
   assert.equal(await page.locator('.sidebar-wordmark .demo-switch').count(),1);
