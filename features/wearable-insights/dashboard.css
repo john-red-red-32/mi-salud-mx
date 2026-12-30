@@ -20,13 +20,13 @@
 .daily-dialog .daily-weigh-in>.field input[type=number]{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
 .daily-fasted{padding:0;border:0;margin:0;min-width:0}
 .daily-fasted legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
-.daily-fasted-options{display:grid;grid-template-columns:1fr 1fr minmax(0,1.5fr);gap:6px}
+.daily-fasted-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .daily-fasted-option{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 5px;min-height:48px;border:1px solid #d4e0ea;border-radius:11px;background:white;color:#284e70;cursor:pointer;font-size:14px;font-weight:600;line-height:1.25;text-align:center}
 .daily-fasted-option input{accent-color:#285c85;width:17px;height:17px;flex:none;margin:0}
 .daily-fasted-option:has(input:checked){border-color:#285c85;background:#e4eff8}
 .daily-dialog .daily-fasted-help{font-size:12px;color:#536e82;margin-top:8px;line-height:1.45}
-.daily-extra{border-top:1px solid #dbe5ed;border-bottom:1px solid #dbe5ed;padding:5px 0}
-.daily-extra summary{font-size:14px;font-weight:600;color:#285c85;cursor:pointer;padding:10px 2px;min-height:44px}
-.daily-extra[open] .daily-fields{padding:4px 0 12px}
+ .daily-dialog .daily-extra{border:1px solid #dbe5ed;border-radius:13px;padding:6px 12px;min-width:0}
+.daily-extra summary{font-size:14px;font-weight:600;color:#285c85;cursor:pointer;padding:10px 0;min-height:44px}
+.daily-extra[open] .daily-fields{padding:4px 0 10px;min-width:0}
 .daily-extra .daily-fields>.wd-small{align-self:end}
-@media(max-width:350px){.daily-fasted-options{grid-template-columns:1fr 1fr}.daily-fasted-option:last-child{grid-column:1/-1}}
+@media(max-width:520px){dialog.daily-dialog{width:100%;max-width:100%;margin-inline:auto;padding-inline:16px} .daily-dialog .daily-extra{padding-inline:12px}.daily-dialog .daily-fasted-option{padding:10px 8px}}

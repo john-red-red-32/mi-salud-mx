@@ -296,3 +296,32 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 .shop-chain-footer{border-top:1px solid #dce7ef;padding-top:12px;margin-top:8px;display:grid;justify-items:start;gap:4px}.shop-chain-footer p{margin:0;font-size:12px}
 .shop-chain-switch{min-height:44px;white-space:normal;text-align:left;color:#245c91}
 @media(max-width:760px){#app .shop-change.button{white-space:normal;line-height:1.2;max-width:100px;min-height:44px}.shop-branch-option{gap:8px;padding:10px}.shop-branch-option .shop-branch-action{max-width:108px;font-size:12px}}
+
+/* Mobile pharmacy identity becomes the actual header, not a standalone card. */
+#app .shop-page .shop-pharmacy>.menu{display:none}
+@media(max-width:760px){
+ #app .main>.shop-mobile-navigation:empty{display:none}
+ #app .main>.shared-pharmacy-header{grid-template-columns:44px minmax(0,1fr);align-items:start;column-gap:10px;row-gap:6px;margin-bottom:16px}
+ #app .shared-pharmacy-header>.menu{grid-column:1;grid-row:1;align-self:start}
+ #app .shared-pharmacy-header>.shop-pharmacy{grid-column:2;grid-row:1}
+ #app .shared-pharmacy-header>.mi-header-actions{grid-column:2;grid-row:2;min-height:44px}
+ #app .main .shop-pharmacy{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;gap:3px 7px;grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+ #app .main .shop-pharmacy>.shop-pharmacy-logo{grid-column:1;grid-row:1;width:32px;height:32px;border:0;background:transparent}
+ #app .shop-pharmacy-copy{display:contents}
+ #app .shop-pharmacy .shop-pharmacy-name{grid-column:2/-1;grid-row:1;min-height:36px;gap:5px}
+ #app .main .shop-pharmacy-name .shop-brand-name{font-size:16px;line-height:1.2;overflow-wrap:normal}
+ #app .shop-pharmacy .shop-info-icon{width:16px;height:16px;font-size:11px}
+ #app .shop-pharmacy .shop-branch-summary{grid-column:1/3;grid-row:2;margin:0;font-size:12px;line-height:1.3;min-width:0}
+ #app .shop-pharmacy .shop-branch-summary:has(.shop-branch-label) .shop-preferred-label{display:none}
+ #app .shop-pharmacy .shop-change.button{grid-column:3;grid-row:2;justify-self:end;padding:5px 2px;min-height:44px;max-width:100px;border:0;background:transparent;box-shadow:none;color:#245c91;font-size:12px;font-weight:600;line-height:1.2;text-decoration:underline;text-underline-offset:3px;text-align:right}
+ #app .main[data-route="commercial"] .shop-page>.shop-pharmacy:has(>.menu){grid-template-columns:44px 32px minmax(0,1fr) auto;gap:3px 8px;padding:0 0 7px;border:0;background:transparent}
+ #app .shop-page .shop-pharmacy>.menu{display:flex;grid-column:1;grid-row:1/3;align-self:start;justify-content:center;width:44px;min-width:44px;min-height:44px;padding:8px;border:1px solid #d5e1ed;border-radius:12px;background:#fff;color:#245c91}
+ #app .main .shop-pharmacy>.menu .mi-menu-label,#app .shared-pharmacy-header>.menu .mi-menu-label{display:none}
+ #app .shared-pharmacy-header>.menu{width:44px;min-width:44px;justify-content:center;padding:8px}
+ #app .shop-page .shop-pharmacy>.menu svg{width:20px;height:20px}
+ #app .shop-page .shop-pharmacy:has(>.menu)>.shop-pharmacy-logo{grid-column:2}
+ #app .shop-page .shop-pharmacy:has(>.menu) .shop-pharmacy-name{grid-column:3/-1}
+ #app .shop-page .shop-pharmacy:has(>.menu) .shop-branch-summary{grid-column:2/4}
+ #app .shop-page .shop-pharmacy:has(>.menu) .shop-change.button{grid-column:4}
+}
+@media(max-width:350px){#app .main .shop-pharmacy-name .shop-brand-name{font-size:15px}#app .shop-pharmacy .shop-change.button{max-width:78px;font-size:11px}}
