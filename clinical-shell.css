@@ -109,3 +109,14 @@ dialog.msv-live-demo[open]{display:flex;flex-direction:column;gap:12px}dialog.ms
 .shop-packshot{height:100%;width:100%;object-fit:contain;object-position:center;display:block;max-height:100%;padding:3px}
 .shop-product-detail .shop-product-art.has-photo{height:160px}
 @media(max-width:760px){.shop-repeat-list{grid-auto-columns: minmax(137px,43%);gap:9px}.shop-repeat-list .shop-product-art{height:72px}.shop-repeat-list .shop-product-copy{padding:8px}.shop-shelf-heading h2,.shop-popular-title{font-size:19px}.shop-popular-heading .shop-results{margin-left:0;width:100%}.shop-repeat-shelf{padding-top:8px}}
+
+/* Contain packshots independently of their intrinsic dimensions and give the store a white canvas. */
+body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]){background:#fff}
+.shop-product-art{position:relative;overflow:hidden;min-height:0;isolation:isolate;height:148px}
+.shop-repeat-list .shop-product-art{height:126px}
+.shop-product-art.has-photo{display:block}
+.shop-product-art.has-photo>.shop-packshot{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;display:block;padding:6px;box-sizing:border-box}
+.shop-product-copy{position:relative;min-height:0;flex:1 1 auto}
+.shop-product-detail .shop-product-art.has-photo{height:180px}
+@media(max-width:760px){.shop-product-art{height:110px}.shop-repeat-list .shop-product-art{height:106px}}
+@media(max-width:350px){.shop-product-art,.shop-repeat-list .shop-product-art{height:91px}}

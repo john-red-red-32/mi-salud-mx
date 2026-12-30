@@ -30,7 +30,7 @@ test('product cards show only sourced package sizes and retain full unsplit titl
 test('photo records match cached assets and repeat purchase history is fictional and collection-eligible',async()=>{
  const {readFile}=await import('node:fs/promises');
  const photos=JSON.parse(await readFile(new URL('../assets/shop/reference-photos.json',import.meta.url),'utf8'));
- assert.equal(photos.length,19);
+ assert.equal(photos.length,94);assert.equal(catalogue.filter(p=>p.photo).length,photos.length);assert.equal(new Set(photos.map(p=>p.id)).size,photos.length);for(const id of ['019','020','022','062','101'])assert.ok(catalogue.find(p=>p.id==='fg-reference-'+id)?.photo);
  for(const photo of photos){const p=catalogue.find(x=>x.id===photo.id);assert.ok(p?.photo&&p.photoSource===photo.source);const bytes=await readFile(new URL('../dist/assets/shop/'+photo.id+'.webp',import.meta.url));assert.equal(bytes.toString('ascii',0,4),'RIFF');}
  assert.equal(repeatPurchaseProducts().length,5);assert.ok(repeatPurchaseProducts().every(p=>!p.referenceOnly&&p.photo));
  assert.ok(filterCatalogue('paracetamol','medicine')[0].referenceOnly);
