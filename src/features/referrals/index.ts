@@ -1,4 +1,4 @@
-import {filterCatalogue,productPresentation,type CatalogueCategory} from './catalogue.js';
+import {filterCatalogue,productPresentation,repeatPurchaseProducts,type CatalogueCategory,type CatalogueProduct} from './catalogue.js';
 import {pharmacyContext} from '../pharmacy-context.js';
 import type {ReferralService,Store} from '../../contracts.js';
 import type {FeatureContext} from '../shared.js';
@@ -66,7 +66,7 @@ function serviceTiles(ctx:FeatureContext){const section=el('section','pharmacy-s
 export function membership(ctx:FeatureContext){const s=c.read(ctx.data);return card(el('span','eyebrow','MEMBRESÍA FICTICIA'),el('h2','','Mi Salud Plus'),el('p','','Gratis: alertas de seguridad y fuentes verificadas, medicamentos, expediente y funciones básicas.'),el('p','','Plus: almacenamiento ampliado, seguimiento de investigación, voz adicional y visualizaciones avanzadas. Funciones propuestas; no se desbloquean servicios reales.'),el('h3','',money(79)+' / mes · ejemplo hipotético'),button(s.plus?'Volver a Gratis (demo)':'Probar Plus (sin cobro)',()=>change(ctx,t=>{t.plus=!t.plus;}),'button secondary'),el('p','muted',s.plus?'Plus simulado activo':'Plan Gratis · seguridad siempre disponible'));}
 
 // Category icons are illustrative, not photographs of the listed product.
-function shopArt(category:CatalogueCategory){
+function shopArt(category:CatalogueCategory,product?:CatalogueProduct){
  const icons:Record<CatalogueCategory,string[]>={
  sun:['M20 8v4m-2-2h4M7 3v4M5 5h4','M10 11h8l2 3v12H8V14z','M11 15h6M14 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4'],
  skin:['M8 13h12v13H8z','M7 13v-3h14v3','M12 10V6h5l2 2','M12 19h4'],
@@ -76,7 +76,7 @@ function shopArt(category:CatalogueCategory){
  home:['M11 9h7v4l3 4v9H7V17l4-4z','M10 9V5h10l2 2h-6v2','M11 20h6']
  };
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 28 32');svg.setAttribute('width','54');svg.setAttribute('height','62');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.45');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');for(const d of icons[category]){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}
- const node=el('div','shop-product-art',svg);node.dataset.kind=category;return node;
+ const node=el('div','shop-product-art',svg);node.dataset.kind=category;if(product?.photo){const img=el('img','shop-packshot');img.src=product.photo;img.alt=product.name;img.width=320;img.height=320;img.loading='lazy';img.decoding='async';node.classList.add('has-photo');img.addEventListener('error',()=>{node.classList.remove('has-photo');node.replaceChildren(svg);},{once:true});node.replaceChildren(img);}return node;
 }
 function miniStore(ctx:FeatureContext){
  const locale=ctx.data.patient.locale;
@@ -89,40 +89,45 @@ function miniStore(ctx:FeatureContext){
  const categoriesBar=el('div','shop-categories');categoriesBar.setAttribute('role','group');categoriesBar.setAttribute('aria-label',t('Categorías de productos','Product categories','Catégories de produits'));
  let category:CatalogueCategory|'all'='all';const filters=new Map<CatalogueCategory|'all',HTMLButtonElement>();
  const list=el('div','shop-product-grid');const count=el('p','shop-result-count');count.setAttribute('role','status');
+ const repeatList=el('div','shop-repeat-list');repeatList.setAttribute('aria-label',t('Compras anteriores de ejemplo','Example previous purchases','Exemples d’achats précédents'));repeatList.tabIndex=0;
+ const repeatShelf=el('section','shop-repeat-shelf',el('div','shop-shelf-heading',el('h2','',t('¿Volver a comprar?','Buy again?','Racheter ?')),el('p','muted',t('Compras anteriores de ejemplo','Example previous purchases','Exemples d’achats précédents'))),repeatList);
+ const popularTitle=el('h2','shop-popular-title');
  const pageSize=12;let shown=pageSize;
  const sort=el('select','shop-sort');sort.setAttribute('aria-label',t('Ordenar productos','Sort products','Trier les produits'));
  for(const [key,label] of [['featured',t('Destacados','Featured','À la une')],['asc',t('Menor precio','Lowest price','Prix croissant')],['desc',t('Mayor precio','Highest price','Prix décroissant')]]){const o=el('option','',label);o.value=key;sort.append(o);}
  const more=button(t('Ver más productos','Show more products','Voir plus de produits'),()=>{shown+=pageSize;refresh();},'button secondary shop-more');
  for(const key of ['all',...options] as const){const b=button(key==='all'?t('Todos','All','Tous'):categories[key],()=>{category=key;reset();},'shop-category');filters.set(key,b);categoriesBar.append(b);}
- function refresh(){
-  for(const [key,b] of filters)b.setAttribute('aria-pressed',String(key===category));
-  let matches=filterCatalogue(q.value,category);
-  if(sort.value==='asc'||sort.value==='desc')matches=matches.slice().sort((a,b)=>sort.value==='asc'?a.price-b.price:b.price-a.price);
-  else if(category==='all'&&!q.value.trim()){
-   const groups=options.map(key=>matches.filter(p=>p.category===key));matches=[];
-   for(let i=0;i<Math.max(...groups.map(g=>g.length));i++)for(const group of groups)if(group[i])matches.push(group[i]);
-  }
-  count.textContent=matches.length+' '+t('productos','products','produits');list.replaceChildren();
-  for(const p of matches.slice(0,shown)){
+ function makeTile(p:CatalogueProduct,repeat=false){
    const stock=p.local?t('Disponible en tu sucursal: ','Available at your branch: ','Disponible dans votre agence : ')+p.local:t('Agotado en tu sucursal','Out of stock at your branch','Épuisé dans votre agence');
    const nearby=t('Disponibles a menos de 3 km: ','Available within 3 km: ','Disponibles à moins de 3 km : ')+p.nearby;
    const price=formatMoney(p.price,locale),presentation=productPresentation(p.name);
    const priceLabel=t('Precio de referencia: ','Reference price: ','Prix indicatif : ')+price;
    const detail=()=>{
-    const body=el('div','stack shop-product-detail',shopArt(p.category),el('p','muted',categories[p.category]),el('h3','',presentation.title),presentation.size?el('p','muted',presentation.size):null,el('strong','shop-price',price),el('p','',stock),el('p','',nearby),el('p','',name+' · '+t('Sucursal cercana (demo)','Nearby branch (demo)','Agence proche (démo)')),el('p','muted',t('Existencias ficticias. Precio público de referencia, no una oferta de tu farmacia.','Fictional stock. Public reference price, not an offer from your pharmacy.','Stocks fictifs. Prix public indicatif, pas une offre de votre pharmacie.')),el('p','muted',t('Fuente: Farmacias Guadalajara · 29 dic 2026','Source: Farmacias Guadalajara · 29 Dec 2026','Source : Farmacias Guadalajara · 29 déc. 2026')));
+    const body=el('div','stack shop-product-detail',shopArt(p.category,p),el('p','muted',categories[p.category]),el('h3','',presentation.title),presentation.size?el('p','muted',presentation.size):null,el('strong','shop-price',price),el('p','',stock),el('p','',nearby),el('p','',name+' · '+t('Sucursal cercana (demo)','Nearby branch (demo)','Agence proche (démo)')),el('p','muted',t('Existencias ficticias. Precio público de referencia, no una oferta de tu farmacia.','Fictional stock. Public reference price, not an offer from your pharmacy.','Stocks fictifs. Prix public indicatif, pas une offre de votre pharmacie.')),el('p','muted',t('Fuente: Farmacias Guadalajara · diciembre 2026','Source: Farmacias Guadalajara · December 2026','Source : Farmacias Guadalajara · décembre 2026')));
+    if(p.photoSource)body.append(el('p','muted',t('Foto de referencia: ','Reference photo: ','Photo de référence : ')+new URL(p.photoSource).hostname));
     if(p.referenceOnly){body.append(el('p','muted',t('Solo referencia. Consulta al personal de farmacia; no se puede solicitar este producto en la demo.','Reference only. Ask pharmacy staff; this product cannot be requested in the demo.','À titre indicatif. Consultez le personnel de pharmacie ; ce produit ne peut pas être demandé dans la démo.')));}
     else {const request=button(t('Simular solicitud de recogida','Simulate collection request','Simuler une demande de retrait'),()=>{request.disabled=true;body.append(alert(t('Solicitud simulada. No se ha enviado ni reservado ningún producto.','Simulated request. No product has been sent or reserved.','Demande simulée. Aucun produit envoyé ni réservé.')));});body.append(request);}
     modal(p.name,body,'commercial');
    };
    const status=el('p','shop-stock',el('span','shop-stock-dot'),p.local?t('En tu sucursal','At your branch','Dans votre agence'):t('En sucursal cercana','At a nearby branch','Dans une agence proche'));status.dataset.nearby=String(!p.local);
-   const action=button(t('Ver producto','View product','Voir le produit'),detail,'button secondary shop-product-action');
-   const tile=el('article','shop-product',shopArt(p.category),el('div','shop-product-copy',el('p','shop-product-brand',p.brand),el('h3','shop-product-title',presentation.title),presentation.size?el('p','shop-product-size',presentation.size):null,el('p','shop-price',price),status,p.referenceOnly?el('p','shop-reference-only',t('Consulta en farmacia','Ask at pharmacy','Consultez la pharmacie')):null,action));tile.dataset.catalogueId=p.id;tile.querySelector('.shop-price')?.setAttribute('aria-label',priceLabel);list.append(tile);
+   const action=button(repeat?t('Volver a comprar','Buy again','Racheter'):t('Ver producto','View product','Voir le produit'),detail,'button secondary shop-product-action');
+   const tile=el('article','shop-product',shopArt(p.category,p),el('div','shop-product-copy',el('p','shop-product-brand',p.brand),el('h3','shop-product-title',presentation.title),presentation.size?el('p','shop-product-size',presentation.size):null,el('p','shop-price',price),status,p.referenceOnly?el('p','shop-reference-only',t('Consulta en farmacia','Ask at pharmacy','Consultez la pharmacie')):null,action));if(repeat)tile.dataset.repeatId=p.id;else tile.dataset.catalogueId=p.id;tile.querySelector('.shop-price')?.setAttribute('aria-label',priceLabel);return tile;
   }
+ function refresh(){
+  for(const [key,b] of filters)b.setAttribute('aria-pressed',String(key===category));
+  let matches=filterCatalogue(q.value,category);
+  if(sort.value==='asc'||sort.value==='desc')matches=matches.slice().sort((a,b)=>sort.value==='asc'?a.price-b.price:b.price-a.price);
+  else if(category==='all'&&!q.value.trim()){
+   const groups=options.map(key=>matches.filter(p=>p.category===key).sort((a,b)=>key==='medicine'?(b.id==='fg-reference-101'?1:0)-(a.id==='fg-reference-101'?1:0):Number(!!b.photo)-Number(!!a.photo)));matches=[];
+   for(let i=0;i<Math.max(...groups.map(g=>g.length));i++)for(const group of groups)if(group[i])matches.push(group[i]);
+  }
+  const showRepeat=category==='all'&&!q.value.trim()&&sort.value==='featured';repeatShelf.hidden=!showRepeat;repeatList.replaceChildren(...(showRepeat?repeatPurchaseProducts().map(p=>makeTile(p,true)):[]));popularTitle.textContent=showRepeat?t('Productos populares','Popular products','Produits populaires'):t('Resultados','Results','Résultats');count.textContent=matches.length+' '+t('productos','products','produits');list.replaceChildren(...matches.slice(0,shown).map(p=>makeTile(p)));
+
   if(!matches.length)list.append(el('p','shop-empty',t('No encontramos productos. Prueba otro nombre o categoría.','No products found. Try another name or category.','Aucun produit trouvé. Essayez un autre nom ou une autre catégorie.')));
   more.hidden=matches.length<=shown;
  }
  function reset(){shown=pageSize;refresh();}q.addEventListener('input',reset);sort.addEventListener('change',reset);refresh();
- return el('section','shop-storefront',search,categoriesBar,el('div','shop-results',count,sort),el('p','shop-demo-note',t('Precios de referencia · existencias de demostración','Reference prices · demo stock','Prix indicatifs · stocks fictifs')),list,more,el('p','shop-source',t('Catálogo de referencia de Farmacias Guadalajara, sin afiliación.','Reference catalogue from Farmacias Guadalajara, no affiliation.','Catalogue de référence de Farmacias Guadalajara, sans affiliation.')));
+ return el('section','shop-storefront',search,categoriesBar,repeatShelf,el('div','shop-popular-heading',popularTitle,el('div','shop-results',count,sort)),el('p','shop-demo-note',t('Precios de referencia · existencias de demostración','Reference prices · demo stock','Prix indicatifs · stocks fictifs')),list,more,el('p','shop-source',t('Catálogo de referencia de Farmacias Guadalajara, sin afiliación.','Reference catalogue from Farmacias Guadalajara, no affiliation.','Catalogue de référence de Farmacias Guadalajara, sans affiliation.')));
 }
 
 let refillsExpanded=false;
