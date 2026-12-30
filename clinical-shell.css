@@ -325,3 +325,33 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
  #app .shop-page .shop-pharmacy:has(>.menu) .shop-change.button{grid-column:4}
 }
 @media(max-width:350px){#app .main .shop-pharmacy-name .shop-brand-name{font-size:15px}#app .shop-pharmacy .shop-change.button{max-width:78px;font-size:11px}}
+
+/* Mobile: the pharmacy identity stays available during scrolling; global actions do not. */
+#app .shared-pharmacy-header .shop-pharmacy>.menu{display:none}
+@media(max-width:760px){
+ #app>.main{padding-top:0}
+ #app .main>.shared-pharmacy-header{display:contents}
+ #app .main>.shared-pharmacy-header>.mi-header-actions{display:flex;justify-content:flex-end;margin:8px 0 16px;min-height:44px}
+ #app .main .shared-pharmacy-header>.shop-pharmacy,
+ #app .main[data-route="commercial"] .shop-page>.shop-pharmacy:has(>.menu){
+  position:sticky;top:0;z-index:30;align-self:start;
+  width:calc(100% + 26px);margin-inline:-13px;box-sizing:border-box;
+  grid-template-columns:44px 32px minmax(0,1fr) auto;grid-template-rows:minmax(44px,auto) auto;
+  gap:3px 8px;align-items:center;
+  padding:10px 13px 6px;background:var(--mi-ivory,#f7f5ee);
+  border:0;border-bottom:1px solid #e2e3e0;border-radius:0;
+ }
+ #app .main[data-route="commercial"] .shop-page>.shop-pharmacy:has(>.menu){background:#fff;margin-bottom:0}
+ #app .main .shop-pharmacy>.menu{
+  display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1;align-self:center;
+  width:44px;min-width:44px;height:44px;min-height:44px;padding:8px;
+  border:1px solid #d5e1ed;border-radius:12px;background:#fff;color:#245c91
+ }
+ #app .main .shop-pharmacy>.menu svg{width:20px;height:20px}
+ #app .main .shop-pharmacy:has(>.menu)>.shop-pharmacy-logo{grid-column:2;grid-row:1;align-self:center}
+ #app .main .shop-pharmacy:has(>.menu) .shop-pharmacy-name{grid-column:3/-1;grid-row:1;align-self:center}
+ #app .main .shop-pharmacy:has(>.menu) .shop-branch-summary{grid-column:2/4;grid-row:2}
+ #app .main .shop-pharmacy:has(>.menu) .shop-change.button{grid-column:4;grid-row:2}
+ #app .main>.shop-mobile-navigation:not(:empty){position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e2e3e0;padding:8px 0;height:auto}
+ #app .main [data-action],#app .main .msv-chat-log [data-turn-id]{scroll-margin-top:116px}
+}
