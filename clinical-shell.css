@@ -226,7 +226,7 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 #app .home-notice-copy{flex:1;display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
 #app .home-notice-copy strong{font-size:14px;font-weight:600}#app .home-notice-copy span{font-size:12px;line-height:1.35}
 #app .home-notice>svg{width:17px;height:17px;flex:none}
-#app .home-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:12px;min-width:0}
+#app :is(.home-columns,.home-attention-footer){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:12px;min-width:0}
 #app .home-column{display:flex;flex-direction:column;gap:12px;min-width:0}
 #app .home-card{--home-bg:#f4f3ee;--home-ink:#3e5b67;--home-muted:#506571;--home-action:#3d647a;--home-line:#d9e4e9;display:grid;gap:10px;min-width:0;width:100%;border:0;border-radius:20px;background:var(--home-bg);color:var(--home-ink);padding:15px;align-content:start}
 #app .home-amber{--home-bg:#f3e9d8;--home-ink:#77531e;--home-muted:#7a674a;--home-action:#805d2c;--home-line:#e8d9bf}
@@ -274,7 +274,13 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
 #app .home-shortcuts .home-link:first-child{border-top:0;padding-top:0}
 #app .home-dashboard :is(button,.home-link):focus-visible{outline:2px solid #245c91;outline-offset:3px}
 @media(min-width:1000px){#app .home-notice-list{grid-template-columns:repeat(2,minmax(0,1fr))}#app .home-notice-list>.home-safety{grid-column:1/-1}}
-@media(max-width:900px){#app .home-columns{grid-template-columns:minmax(0,1fr)}#app .home-column{gap:12px}}
+@media(max-width:900px){#app :is(.home-columns,.home-attention-footer){grid-template-columns:minmax(0,1fr)}#app .home-column{gap:12px}}
 @media(max-width:600px){#app .home-intro{align-items:stretch;flex-direction:column;gap:9px}#app .home-intro .home-scan{align-self:flex-start}#app .home-card{padding:13px;gap:9px}#app .home-metric{padding:9px 6px}#app .home-metric-value{font-size:17px}#app .home-product-art{height:112px}}
 
 #app .home-refill-value span{text-align:right;max-width:95px;line-height:1.3}
+
+/* Compact lab follow-up tiles below the main home dashboard; verified medication safety remains above. */
+#app .home-attention-footer .home-notice-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;align-items:stretch}
+#app .home-attention-footer .home-notice{min-height:88px;padding:10px;gap:7px;align-items:flex-start}
+#app .home-attention-footer .home-notice-copy strong{font-size:13px;line-height:1.3}
+#app .home-attention-footer .home-notice>svg{align-self:center;width:14px;height:14px}

@@ -28,12 +28,12 @@ function attention(ctx:FeatureContext){
  const d=ctx.data,alerts=patientSafety(d).findings.filter(x=>x.finding.reference?.verifiedAt&&['interaction','contraindication','precaution','duplicate','contextual'].includes(x.finding.type));
  const groups=priorityLabs(d).filter(g=>g.status==='low'||g.status==='high');
  const repeat=profile(d.patient).repeatReminders?repeats(d).find(r=>daysUntil(r.due)<=30):undefined;
- if(!alerts.length&&!groups.length&&!repeat)return null;
- const rows=el('div','home-notice-list');
- if(alerts.length){const b=button('',()=>{requestSafetyReview();ctx.go('medications');},'home-notice home-safety');b.append(icon('warning'),el('div','home-notice-copy',el('strong','',t('Revisa tus alertas de medicamentos','Review your medication alerts','Vérifiez vos alertes de médicaments')),el('span','',t('Hay información de seguridad por revisar.','There is safety information to review.','Des informations de sécurité sont à vérifier.'))),lineIcon('arrow'));rows.append(b);}
+ const rows=el('div','home-notice-list'),safetyRows=el('div','home-notice-list');
+ if(alerts.length){const b=button('',()=>{requestSafetyReview();ctx.go('medications');},'home-notice home-safety');b.append(icon('warning'),el('div','home-notice-copy',el('strong','',t('Revisa tus alertas de medicamentos','Review your medication alerts','Vérifiez vos alertes de médicaments')),el('span','',t('Hay información de seguridad por revisar.','There is safety information to review.','Des informations de sécurité sont à vérifier.'))),lineIcon('arrow'));safetyRows.append(b);}
  if(groups.length){const b=button('',()=>ctx.go('labs'),'home-notice home-lab-notice');const count=groups.length;b.append(icon('labs'),el('div','home-notice-copy',el('strong','',t('Resultados fuera del intervalo de referencia','Results outside the reference range','Résultats hors de l’intervalle de référence')),el('span','',num(count)+' '+t(count===1?'resultado para revisar':'resultados para revisar',count===1?'result to review':'results to review',count===1?'résultat à vérifier':'résultats à vérifier'))),lineIcon('arrow'));rows.append(b);}
  if(repeat){const b=button('',()=>repeatDetails(ctx,repeat),'home-notice home-lab-notice');b.append(icon('appointments'),el('div','home-notice-copy',el('strong','',t('Seguimiento de análisis','Test follow-up','Suivi des analyses')),el('span','',translate(repeat.analyte)+' · '+translate(repeatLabel(repeat)))),lineIcon('arrow'));rows.append(b);}
- return el('section','home-attention',el('h2','home-section-title',t('Por revisar','Needs attention','À vérifier')),rows);
+ const title=t('Por revisar','Needs attention','À vérifier');
+ return {safety:alerts.length?el('section','home-attention home-safety-attention',el('h2','home-section-title',title),safetyRows):null,labs:groups.length||repeat?el('section','home-attention home-lab-attention',el('h2','home-section-title',alerts.length?t('Mis análisis','My blood tests','Mes analyses'):title),rows):null};
 }
 function refillCard(ctx:FeatureContext){
  const d=ctx.data,ph=pharmacyState(d),upcoming=medList(ctx).map(m=>({m,f:refill(d,m.id,DEMO_NOW)})).filter(x=>x.f.status==='estimated'&&x.f.days!==undefined&&x.f.days<=7).sort((a,b)=>(a.f.days??0)-(b.f.days??0));
@@ -84,6 +84,7 @@ export function dashboard(ctx:FeatureContext){
  const portrait=el('img','home-portrait');portrait.width=60;portrait.height=60;portrait.src=photoFor(d.patient);portrait.alt='';
  const intro=el('section','home-intro',el('div','home-greeting',portrait,el('div','',el('h1','',t('Hola, ','Hello, ','Bonjour, ')+displayName(d.patient)+'.'),el('p','home-muted',t('Lo más importante de tu salud, en un solo lugar.','What matters most about your health, in one place.','L’essentiel de votre santé, au même endroit.')))),button(t('Escanear medicamento','Scan medication','Scanner un médicament'),ctx.scan,'button home-scan'));
  const notices=attention(ctx);
- root.append(intro);if(notices)root.append(notices);
- root.append(el('div','home-columns',el('div','home-column',refillCard(ctx),dailyCard(ctx),appointmentCard(ctx)),el('div','home-column',pharmacyCard(ctx),assistantCard(ctx),shortcuts(ctx))));return root;
+ root.append(intro);if(notices.safety)root.append(notices.safety);
+ root.append(el('div','home-columns',el('div','home-column',refillCard(ctx),dailyCard(ctx),appointmentCard(ctx)),el('div','home-column',pharmacyCard(ctx),assistantCard(ctx),shortcuts(ctx))));
+ if(notices.labs)root.append(el('div','home-attention-footer',notices.labs));return root;
 }
