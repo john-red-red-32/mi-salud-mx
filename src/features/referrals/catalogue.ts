@@ -10,7 +10,7 @@ export const catalogueSources={
  vitamins:'https://www.farmaciasguadalajara.com/vitaminas-y-suplementos.html'
 } as const;
 export type CatalogueCategory=keyof typeof catalogueSources;
-export interface CatalogueProduct {id:string;name:string;brand:string;price:number;category:CatalogueCategory;local:number;nearby:number;referenceOnly:boolean}
+export interface CatalogueProduct {id:string;name:string;brand:string;price:number;category:CatalogueCategory;local:number;nearby:number;referenceOnly:boolean;photo?:string;photoSource?:string}
 const records:readonly (readonly [string,string,number,CatalogueCategory])[]=[
  ["Protector Solar Facial Nivea Sun FPS50+ Control Manchas Luminous 630, 40 ml.","NIVEA",347.5,"sun"],
  ["Nivea Sun Protect & Refresh Sport Protector Solar FPS 50, 200 ml.","NIVEA",390,"sun"],
@@ -111,13 +111,17 @@ const records:readonly (readonly [string,string,number,CatalogueCategory])[]=[
  ["Detergente en Polvo Ariel Poder y Cuidado, 4.5 kg.","ARIEL",164,"home"],
  ["Lysol Toallitas Desinfectantes para Superficies Citrus Scent, 35 pzas.","LYSOL",75,"home"],
  ["Detergente Líquido MAS Color Cuidado y Renovación, 4.65 l.","MAS COLOR",207,"home"],
- ["Detergente Líquido MAS Color Colores Intensos, 830 ml.","MAS COLOR",42,"home"]
+ ["Detergente Líquido MAS Color Colores Intensos, 830 ml.","MAS COLOR",42,"home"],
+ ["Paracetamol 500 mg, 20 Tabletas Pharmalife.","PHARMALIFE",13.50,"medicine"]
 ];
+const photoSources:Readonly<Record<string,string>>={"fg-reference-001":"https://farmaciacoyoacan.com/products/protector-solar-facial-nivea-sun-spf-50-control-manchas-40-ml","fg-reference-002":"https://www.farmaciasguadalajara.com/higiene-y-belleza/bloqueadores-y-bronceadores/nivea-sun-protect-%26-refresh-sport-protector-solar-fps-50--200-ml.-1074474.html","fg-reference-003":"https://costofarma.mx/products/banana-boat-humect-aloe-vera-gel-230g","fg-reference-004":"https://openfarma.mx/products/protector-nuvel-ultra-50fps-120-ml","fg-reference-005":"https://www.chedraui.com.mx/protector-solar-corporal-nivea-sun-protect--moisture-fps50-200ml-3377533/p","fg-reference-025":"https://dermamedic.com.mx/producto/cetaphil-crema-hidratante-tarro-453g/","fg-reference-026":"https://www.sanborns.com.mx/producto/189905/cetaphil-barra-dermolimpiadora-de-limpieza-suave-127g","fg-reference-028":"https://www.farmacialeloir.com.ar/7-avene-agua-termal-spray-hidratante-calmante","fg-reference-029":"https://sanapiel.com.mx/products/dexeryl-crema-para-pieles-secas-500-g-1","fg-reference-030":"https://www.heb.com.mx/la-roche-posay-la-roche-posay-cicaplast-baume-b5--la-roche-posa-30-ml-901054/p","fg-reference-038":"https://www.dermaexpress.com.mx/products/mustela-hydrabebe-locion-corporal-300ml","fg-reference-046":"https://www.chedraui.com.mx/panales-kleenbebe-comodisec-unisex-etapa-6-talla-extra-jumbo-40-panales-3706600/p","fg-reference-048":"https://www.chedraui.com.mx/toallitas-humedas-para-bebe-huggies-cuidado-hidratante-80-toallitas-3078920/p","fg-reference-049":"https://www.klyns.mx/huggies-u-conf-et-6-nina-c-40/p","fg-reference-084":"https://despensa.bodegaaurrera.com.mx/ip/detergente-liquido-ariel-revitacolor-limpieza-profunda-en-colores-con-tecnologia-inteligente-2-8-l/00750043513994","fg-reference-085":"https://despensa.bodegaaurrera.com.mx/ip/detergente-en-polvo-roma-multiusos-biodegradable-1-kg/00750102600460","fg-reference-086":"https://www.chedraui.com.mx/detergente-liquido-foca-biodegradable-1l-3063878/p","fg-reference-088":"https://www.walmart.com.mx/ip/limpiador-multiusos-pinol-el-original-1-l/00750102540303","fg-reference-089":"https://www.chedraui.com.mx/detergente-liquido-ariel-expert-45-lavadas-28l-3803137/p"};
 export const catalogue:readonly CatalogueProduct[]=records.map(([name,brand,price,category],i)=>({
  id:'fg-reference-'+String(i+1).padStart(3,'0'),name,brand,price,category,
  // Deterministic fictional branch quantities. The first item illustrates a recovered sale.
  local:i===0||i%5===0?0:1+(i*7)%12,nearby:i===0?5:2+(i*11)%19,
- referenceOnly:category==='medicine'||category==='vitamins'||name.startsWith('Heliocare 360°,')
+ referenceOnly:category==='medicine'||category==='vitamins'||name.startsWith('Heliocare 360°,'),
+ photo:photoSources['fg-reference-'+String(i+1).padStart(3,'0')]?'./assets/shop/fg-reference-'+String(i+1).padStart(3,'0')+'.webp':undefined,
+ photoSource:photoSources['fg-reference-'+String(i+1).padStart(3,'0')]
 }));
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function filterCatalogue(query:string,category:CatalogueCategory|'all'='all'){
@@ -130,3 +134,8 @@ export function productPresentation(name:string):{title:string;size:string}{
  const match=name.match(/,\s*((?:\d[\d.,]*\s*(?:ml|gr?\.?|kg|l|pzas?\.?|piezas?|tabletas?|cápsulas?|comprimidos?|ampoll?etas?|ámpulas?|pañales?|aplicadores?|sobres?|frascos?)(?:\b|\.)[^,]*))\s*$/iu);
  return match?{title:name.slice(0,match.index).trim(),size:match[1].replace(/\.$/,'') }:{title:name.replace(/\.$/,''),size:''};
 }
+
+// Explicit fictional purchase examples, not medication recommendations or inferred health data.
+export const repeatPurchaseExamples=['fg-reference-025','fg-reference-048','fg-reference-001','fg-reference-003','fg-reference-026'] as const;
+export function repeatPurchaseProducts(){return repeatPurchaseExamples.flatMap(id=>{const p=catalogue.find(item=>item.id===id&&!item.referenceOnly);return p?[p]:[];});}
+export const extraProductSource='https://www.farmaciasguadalajara.com/medicina/analgesicos/paracetamol-500-mg--20-tabletas-pharmalife.-871664.html';

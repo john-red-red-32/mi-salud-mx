@@ -46,3 +46,8 @@ if(release&&/^[a-f0-9]{40}$/.test(release)){
 }
 
 await copyFile('landing/cercavia-logo.svg','dist/cercavia-logo.svg');
+
+// Decode the reviewed product thumbnails once at build time. No runtime image calls.
+const shopPhotos=JSON.parse(await readFile('assets/shop/reference-photos.json','utf8'));
+await mkdir('dist/assets/shop',{recursive:true});
+for(const photo of shopPhotos){if(!/^fg-reference-\d{3}$/.test(photo.id))throw Error('Invalid catalogue photo id');await writeFile('dist/assets/shop/'+photo.id+'.webp',Buffer.from(photo.b64,'base64'));}
