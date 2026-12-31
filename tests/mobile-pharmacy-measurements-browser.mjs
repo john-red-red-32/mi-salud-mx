@@ -21,7 +21,13 @@ try {
     assert.ok(Math.abs((await identity.boundingBox()).y)<=1,'pharmacy identity remains at the viewport top '+width+' '+name);
     if(name!=='commercial')assert.ok((await page.locator('.mi-header-actions').boundingBox()).y<0,'quick actions scroll away');
     await page.evaluate(()=>window.scrollTo(0,0));
-    assert.ok((await change.boundingBox()).height>=44,'branch action touch target');
+    assert.equal(await change.isVisible(),false,'branch change is hidden from mobile header');
+    assert.equal(await page.locator('.shop-pharmacy .shop-branch-summary').isVisible(),false,'branch summary is hidden from mobile header');
+    const h=await identity.boundingBox();assert.ok(Math.abs(a.y-h.y-(h.height-a.height-(a.y-h.y)-1))<=1,'even header padding');
+    await brand.click();const details=page.locator('dialog[open]');await details.locator('.shop-info-change').waitFor();
+    assert.ok((await details.locator('.shop-info-change').boundingBox()).height>=44,'branch change touch target in info dialog');
+    await details.locator('.shop-info-change').click();await page.locator('dialog[open] .shop-info-change').waitFor({state:'hidden'});
+    await page.locator('dialog[open] .mi-popup-close').click();
     await menu.click();await page.locator('.sidebar.open').waitFor();
     await page.locator('.drawer-close').click();await page.locator('.sidebar.open').waitFor({state:'hidden'});
    }else assert.equal(await menu.isVisible(),false);
