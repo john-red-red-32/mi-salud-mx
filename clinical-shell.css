@@ -355,3 +355,18 @@ body:has(.main[data-route="commercial"]),#app:has(.main[data-route="commercial"]
  #app .main>.shop-mobile-navigation:not(:empty){position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e2e3e0;padding:8px 0;height:auto}
  #app .main [data-action],#app .main .msv-chat-log [data-turn-id]{scroll-margin-top:116px}
 }
+
+/* Mobile sticky identity: branch details and selection live in the information dialog. */
+.shop-pharmacy-details .shop-detail-branch{color:#244c70;margin:0;font-size:15px}
+.shop-pharmacy-details .shop-info-change{width:100%;min-height:44px;margin-top:4px}
+@media(max-width:760px){
+ #app .main .shared-pharmacy-header>.shop-pharmacy,
+ #app .main[data-route="commercial"] .shop-page>.shop-pharmacy:has(>.menu){
+  grid-template-columns:44px 32px minmax(0,1fr);grid-template-rows:minmax(44px,auto);
+  padding:10px 13px;gap:8px;
+ }
+ #app .main .shop-pharmacy .shop-branch-summary,
+ #app .main .shop-pharmacy .shop-change.button{display:none}
+ #app .main .shop-pharmacy:has(>.menu) .shop-pharmacy-name{grid-column:3;grid-row:1;min-height:44px}
+ #app .main [data-action],#app .main .msv-chat-log [data-turn-id]{scroll-margin-top:90px}
+}
