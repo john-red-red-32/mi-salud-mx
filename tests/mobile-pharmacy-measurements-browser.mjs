@@ -6,14 +6,21 @@ try {
  for(const width of [320,390,430,1280]){
   const page=await browser.newPage({viewport:{width,height:844}});
   await page.route('**/api/demo-profile',route=>route.fulfill({json:{id:'similares-mobile-test',name:'Farmacias Similares',branchName:'Sucursal Centro',postalCode:'48300'}}));
-  for(const name of ['commercial','wearable']){
+  for(const name of ['home','commercial','wearable']){
    await page.goto(base+'#/'+name);
    await page.locator('main[data-route="'+name+'"] .shop-pharmacy').waitFor();
    const brand=page.locator('.shop-pharmacy-name'),menu=page.locator('main .menu'),change=page.locator('.shop-change');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+width+' '+name);
    if(width<=760){
-    const a=await menu.boundingBox(),b=await brand.boundingBox();
-    assert.ok(a&&b&&a.x+a.width<=b.x+1&&Math.abs(a.y-b.y)<18,'menu beside pharmacy '+width+' '+name);
+    const a=await menu.boundingBox(),b=await brand.boundingBox(),logo=await page.locator('.shop-pharmacy-logo').boundingBox();
+    assert.ok(a&&b&&logo&&a.x+a.width<=logo.x+1&&Math.abs((a.y+a.height/2)-(logo.y+logo.height/2))<=1&&Math.abs((a.y+a.height/2)-(b.y+b.height/2))<=1,'menu, logo and name vertically aligned '+width+' '+name);
+    const identity=page.locator('.shop-pharmacy');
+    assert.equal(await identity.evaluate(el=>getComputedStyle(el).borderBottomWidth),'1px');
+    await page.evaluate(()=>window.scrollTo(0,400));
+    await page.waitForFunction(()=>window.scrollY>0);
+    assert.ok(Math.abs((await identity.boundingBox()).y)<=1,'pharmacy identity remains at the viewport top '+width+' '+name);
+    if(name!=='commercial')assert.ok((await page.locator('.mi-header-actions').boundingBox()).y<0,'quick actions scroll away');
+    await page.evaluate(()=>window.scrollTo(0,0));
     assert.ok((await change.boundingBox()).height>=44,'branch action touch target');
     await menu.click();await page.locator('.sidebar.open').waitFor();
     await page.locator('.drawer-close').click();await page.locator('.sidebar.open').waitFor({state:'hidden'});
