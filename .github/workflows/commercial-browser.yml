@@ -1,0 +1,42 @@
+name: Commercial cross-feature and browser checks
+on:
+  push:
+    branches: [feat/commercial-partners]
+    paths:
+      - 'src/features/referrals/**'
+      - 'tests/commercial-*.mjs'
+      - '.github/workflows/commercial-browser.yml'
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Load pinned sibling feature snapshots in CI only
+        run: |
+          git fetch --depth=1 origin 9c3dcda195cfaf275139ef6698bed656f771aee4 7b66c6c2b7339ade97984491126cf22e4f34ce92
+          for file in service.ts index.ts; do
+            git show 9c3dcda195cfaf275139ef6698bed656f771aee4:src/features/appointments/$file > src/features/appointments/$file
+          done
+          mkdir -p features/medication-safety
+          for file in core.mjs core.d.mts; do
+            git show 7b66c6c2b7339ade97984491126cf22e4f34ce92:features/medication-safety/$file > features/medication-safety/$file
+          done
+          git show 7b66c6c2b7339ade97984491126cf22e4f34ce92:src/features/safety/adapter.ts > src/features/safety/adapter.ts
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: node --test tests/commercial-integration.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install chromium
+      - name: Run local browser walkthrough
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/commercial-browser.mjs

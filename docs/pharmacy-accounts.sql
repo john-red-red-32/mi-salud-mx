@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS pharmacy_accounts (id TEXT PRIMARY KEY, pharmacy_id TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('demo','live')), created_at INTEGER NOT NULL, enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1))); CREATE INDEX IF NOT EXISTS pharmacy_accounts_tenant ON pharmacy_accounts(pharmacy_id,mode);

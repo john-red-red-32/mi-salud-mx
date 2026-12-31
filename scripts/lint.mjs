@@ -1,0 +1,2 @@
+import {readdir,readFile} from 'node:fs/promises';
+let count=0; async function walk(dir){for(const e of await readdir(dir,{withFileTypes:true})){const p=dir+'/'+e.name;if(e.isDirectory()) await walk(p);else if(p.endsWith('.ts')){const s=await readFile(p,'utf8');if(/\b(innerHTML|outerHTML|eval)\b|\bany\b/.test(s)) throw Error('Unsafe DOM or untyped escape: '+p);count++;}}} await walk('src');console.log(`Lint: ${count} TypeScript files checked (unsafe DOM/untyped escapes).`);

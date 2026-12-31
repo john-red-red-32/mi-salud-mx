@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeCoreSafetyAdapter,toSafetyInput} from '../dist/src/features/safety/adapter.js';
+import {safetyEngine} from '../features/medication-safety/core.mjs';
+import {seed} from '../dist/src/demo.js';
+const war=seed.medications[0];
+const ibu={id:'ibu',patientId:seed.patient.id,name:'Ibuprofeno',status:'active',ingredients:[{name:'Ibuprofeno',strength:400,unit:'mg',confirmedAt:'2026-12-10'}]};
+const request={medications:[war,ibu],medicationContext:{[war.id]:{route:'oral'},ibu:{form:'Tabletas'}},history:{conditionsReviewed:true,allergiesReviewed:true,conditions:[],allergies:[]}};
+test('platform fixture plus confirmed oral candidate triggers verified interaction',async()=>{const r=await makeCoreSafetyAdapter(safetyEngine).evaluateDetailed(request);assert.equal(r.status,'findings');assert.ok(r.findings.some(f=>f.id==='MS-DDI-001'&&f.severity==='not-graded'));});
+test('core missing route is insufficient, not a negative safety finding',async()=>{const r=await makeCoreSafetyAdapter(safetyEngine).evaluateDetailed({medications:[war,ibu]});assert.equal(r.status,'insufficient');assert.ok(!r.findings.some(f=>f.type==='interaction'));});
+test('unconfirmed core ingredient remains unconfirmed',()=>{const r=toSafetyInput({...request,medications:[{...ibu,ingredients:[{...ibu.ingredients[0],confirmedAt:''}]}]});assert.equal(r.medications[0].confirmed,false);});
+test('provider failure unavailable',async()=>{const r=await makeCoreSafetyAdapter({evaluate(){throw Error('offline')}}).evaluateDetailed(request);assert.equal(r.status,'unavailable');});

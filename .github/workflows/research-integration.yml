@@ -1,0 +1,33 @@
+name: Research cross-feature integration
+on:
+  push:
+    branches: [feat/research-radar]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble pinned sibling modules in temporary checkout
+        run: |
+          git fetch --no-tags origin d922a5dd14188ed449d53da9bab6e62e69ed6140 9c3dcda195cfaf275139ef6698bed656f771aee4
+          git checkout d922a5dd14188ed449d53da9bab6e62e69ed6140 -- src/features/voice
+          git checkout 9c3dcda195cfaf275139ef6698bed656f771aee4 -- src/features/appointments tests/appointments.test.mjs
+          node scripts/wire-research-integration.mjs
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install chromium
+      - name: Test combined browser flow
+        run: |
+          node scripts/serve.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/research-integration-browser.mjs

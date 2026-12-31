@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {safetyEngine as e} from './core.mjs';
+import {createSafetyHandoff} from './handoff.mjs';
+const med=(id,name,strength)=>({id,confirmed:true,form:'Tabletas',ingredients:[{name,strength,unit:'mg'}]});
+const opts={patientId:'mariana-demo',fictional:true};
+const review=()=>{const h=createSafetyHandoff(e,opts);const r=h.scannerAdapter({candidate:med('ibu','ibuprofeno',400),medications:[med('war','warfarina',5)]});const f=r.findings.find(x=>x.id==='MS-DDI-001');return {h,r,f,s:h.open(f)}};
+test('handoff returns exact clinical content and question',()=>{const {f,s}=review();const a=s.services.read('getMedicationSafetyFinding',f.id);assert.equal(a.text,f.explanation);assert.equal(a.data.finding.reference.url,f.reference.url);assert.equal(a.data.finding.type,'interaction');assert.equal(s.services.read('preparePharmacistQuestion',f.id).card.body,f.question);});
+test('wrong ID and modified content rejected',()=>{const {h,f,s}=review();assert.equal(s.services.read('getMedicationSafetyFinding','MS-CON-001').status,'missing');assert.equal(h.open({...f,explanation:'changed'}),null);});
+test('stale session revoked',()=>{const {h,f,s}=review();h.clear();assert.equal(s.services.read('getMedicationSafetyFinding',f.id).status,'unavailable');});
+test('non-fictional profile refused',()=>assert.throws(()=>createSafetyHandoff(e,{patientId:'real',fictional:false})));
+test('duplicate classification preserved across legacy scanner mapping',()=>{const h=createSafetyHandoff(e,opts);const r=h.scannerAdapter({candidate:med('a','paracetamol',500),medications:[med('b','acetaminofen',325)]});const f=r.findings.find(x=>x.id==='MS-DUP-001');assert.equal(f.type,'precaution');const s=h.open(f);assert.equal(s.services.read('getMedicationSafetyFinding',f.id).data.finding.type,'duplicate');});
+test('no-match cannot open a voice finding',()=>{const {h,f}=review();h.scannerAdapter({candidate:med('ibu','ibuprofeno',400),medications:[]});assert.equal(h.open(f),null);});
