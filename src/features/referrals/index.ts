@@ -51,8 +51,11 @@ function shopName(ctx:FeatureContext){const s=c.read(ctx.data),partner=c.partner
 export function pharmacyHeader(ctx:FeatureContext,storeHeading=true){
  const s=c.read(ctx.data),selected=c.partners.find(p=>p.id===s.preference),brand=pharmacyBranch(s.preference),name=shopName(ctx);
  const locale=ctx.data.patient.locale,t=(es:string,en:string,fr:string)=>locale==='fr-FR'?fr:locale==='en-GB'?en:es;
+ const preferred=chainBranches(pharmacyContext(),s.preference).find(b=>b.id===s.preference),branchName=preferred?branchLabel(preferred.name,preferred.address,preferred.postalCode):!isBrandedDemo(pharmacyContext())?selected?.area:undefined;
+ const changeLabel=s.preference||s.custom?t('Cambiar sucursal','Change branch','Changer de succursale'):t('Elegir farmacia','Choose pharmacy','Choisir une pharmacie');
  const details=()=>{
-  const body=el('div','stack');
+  const body=el('div','stack shop-pharmacy-details');
+  if(branchName)body.append(el('p','shop-detail-branch',el('strong','',branchName)));
   if(brand?.address)body.append(el('p','',t('Dirección: ','Address: ','Adresse : ')+brand.address));
   if(brand?.hours)body.append(el('p','',t('Horario: ','Opening hours: ','Horaires : ')+brand.hours));
   else if(!brand&&selected)body.append(el('p','',t('Zona: ','Area: ','Quartier : ')+selected.area),el('p','',t('Horario: ','Opening hours: ','Horaires : ')+selected.hours));
@@ -64,12 +67,12 @@ export function pharmacyHeader(ctx:FeatureContext,storeHeading=true){
   if(brand?.email)body.append(el('p','',brand.email));
   if(!brand&&selected)body.append(el('p','muted',selected.access),el('p','muted',selected.options.join(' · ')));
   if(isBrandedDemo(pharmacyContext()))body.append(el('p','muted',t('Demostración independiente; sin afiliación ni existencias reales.','Independent demonstration; no affiliation or live stock.','Démonstration indépendante ; aucune affiliation ni stock réel.')));if(selected)body.append(el('p','muted',selected.commercial?c.disclosure:t('Sin comisión en este ejemplo.','No commission in this example.','Sans commission dans cet exemple.')));
+  body.append(button(changeLabel,()=>{document.querySelector<HTMLDialogElement>('dialog[open]')?.close();choosePharmacy(ctx);},'button secondary shop-info-change'));
   modal(name,body,'commercial');
  };
  const title=button('',details,'shop-pharmacy-name');title.append(storeHeading?el('h1','shop-brand-name',name):el('span','shop-brand-name',name),el('span','shop-info-icon','i'));title.setAttribute('aria-label',t('Información de mi farmacia','My pharmacy information','Informations sur ma pharmacie'));
- const changeButton=button(s.preference||s.custom?t('Cambiar sucursal','Change branch','Changer de succursale'):t('Elegir farmacia','Choose pharmacy','Choisir une pharmacie'),()=>choosePharmacy(ctx),'button secondary shop-change');
+ const changeButton=button(changeLabel,()=>choosePharmacy(ctx),'button secondary shop-change');
  const logoUrl=brand?.compactLogoUrl||brand?.logoUrl;const logo=logoUrl?el('img','shop-pharmacy-logo'):null;if(logo&&logoUrl){logo.src=logoUrl;logo.alt='';logo.width=48;logo.height=48;}
- const preferred=chainBranches(pharmacyContext(),s.preference).find(b=>b.id===s.preference),branchName=preferred?branchLabel(preferred.name,preferred.address,preferred.postalCode):!isBrandedDemo(pharmacyContext())?selected?.area:undefined;
  return el('section','shop-pharmacy',logo||el('div','shop-pharmacy-logo',lineIcon('commercial')),el('div','shop-pharmacy-copy',title,el('p','muted shop-branch-summary',branchName?el('strong','shop-branch-label',branchName):null,el('span','shop-preferred-label',branchName?' · ':null,t('Mi farmacia preferida','My preferred pharmacy','Ma pharmacie préférée')))),changeButton);
 }
 function restocks(ctx:FeatureContext){const s=c.read(ctx.data),port=inventory(),selected=c.partners.find(p=>p.id===s.preference),data=structuredClone(ctx.data),section=el('section','pharmacy-section',el('h2','','Próximas reposiciones')),list=el('div','pharmacy-refills');const records=ctx.data.medications.filter(m=>m.patientId===ctx.data.patient.id&&m.status==='active'&&m.ingredients.length&&m.ingredients.every(i=>i.confirmedAt&&i.strength>0&&i.unit));
